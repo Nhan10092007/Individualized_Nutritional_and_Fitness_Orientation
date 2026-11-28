@@ -89,6 +89,9 @@ def generate_meal_plan(
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
+    db.query(MealPlan).filter(MealPlan.user_id == current_user.id).delete()
+    db.flush()
+    
     new_plan = MealPlan(
         user_id=current_user.id,
         generated_date=date.today(),
