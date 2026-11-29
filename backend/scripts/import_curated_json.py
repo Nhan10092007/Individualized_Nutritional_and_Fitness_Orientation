@@ -20,6 +20,7 @@ from app.database import DATABASE_URL, SessionLocal, init_db
 from app.models.exercise import Exercise
 from app.models.food import Food
 from app.models.meal import FoodLog, MealPlan, MealPlanItem
+from app.models.progress import ExerciseSetLog, WorkoutSessionLog
 from app.models.user import User
 from app.models.workout import WorkoutLog, WorkoutPlan
 
@@ -42,6 +43,8 @@ def reset_and_import(reset_users: bool = False) -> None:
     db = SessionLocal()
     try:
         # Xóa bảng phụ thuộc trước để không vướng khóa ngoại RESTRICT
+        db.query(ExerciseSetLog).delete()
+        db.query(WorkoutSessionLog).delete()
         db.query(MealPlanItem).delete()
         db.query(MealPlan).delete()
         db.query(FoodLog).delete()
@@ -51,6 +54,8 @@ def reset_and_import(reset_users: bool = False) -> None:
         db.query(Exercise).delete()
 
         reset_tables = [
+            "exercise_set_logs",
+            "workout_session_logs",
             "meal_plan_items",
             "meal_plans",
             "food_logs",

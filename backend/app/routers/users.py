@@ -33,6 +33,7 @@ def get_user_profile(current_user: User = Depends(get_current_user)):
         "email": current_user.email,
         "full_name": current_user.full_name,
         "is_onboarded": current_user.is_onboarded,
+        "created_at": current_user.created_at,
         "biometrics": {
             "gender": current_user.gender,
             "age": current_user.age,
