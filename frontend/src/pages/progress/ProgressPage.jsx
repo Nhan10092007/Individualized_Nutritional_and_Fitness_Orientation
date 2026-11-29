@@ -1,11 +1,9 @@
 import {
-  CalendarDays,
   CheckCircle2,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   ChevronUp,
-  Dumbbell,
   Plus,
   Save,
   Trash2,
@@ -539,9 +537,6 @@ export default function ProgressPage() {
         <div className="progress-unified-section">
           <div className="progress-cal-topbar">
           <div className="progress-cal-title-group">
-            <span className="progress-cal-icon-wrap">
-              <CalendarDays size={18} />
-            </span>
             <div>
               <h1 className="progress-cal-month">{headerMonthLabel}</h1>
               <p className="progress-cal-sub">
@@ -678,9 +673,6 @@ export default function ProgressPage() {
           className="progress-exercise-nav-card progress-unified-divider"
         >
           <div className="progress-exercise-trigger-left">
-            <span className="progress-cal-icon-wrap">
-              <Dumbbell size={18} />
-            </span>
             <div style={{ textAlign: "left" }}>
               <h2 className="card-title" style={{ margin: 0 }}>
                 Exercises
