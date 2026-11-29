@@ -1,3 +1,4 @@
+import { ChevronDown, Flame, RotateCcw, Search, ShieldCheck, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import ExerciseDetailModal from "../../components/exercises/ExerciseDetailModal";
@@ -120,12 +121,6 @@ export default function ExercisesPage() {
     setSafeOnly(false);
   }
 
-  const hasActiveFilters =
-    Boolean(searchText.trim()) ||
-    selectedMuscle !== "ALL" ||
-    selectedIntensity !== "ALL" ||
-    safeOnly;
-
   const userConditions = Array.isArray(user?.constraints?.medical_conditions)
     ? user.constraints.medical_conditions
     : [];
@@ -133,173 +128,184 @@ export default function ExercisesPage() {
 
   return (
     <div className="dash-stack">
-      {/* Header / Hero */}
-      <section className="dash-hero">
-        <div>
-          <div className="dash-hero-badges">
-            <span className="badge badge-success">
-              {exercises.length} bài tập hiển thị
-            </span>
-            <span className="badge">{muscles.length} nhóm cơ</span>
-            {userConditions.length > 0 && (
-              <span className="badge badge-warning">
-                Lọc y khoa: {safeCount}/{exercises.length} bài an toàn
+      {/* Header + Search & Intensity Controls in First Block */}
+      <section className="dash-hero exercises-hero">
+        <div className="exercises-hero-header">
+          <div>
+            <div className="dash-hero-badges">
+              <span className="badge badge-success">
+                {exercises.length} bài tập hiển thị
               </span>
+              {userConditions.length > 0 && (
+                <span className="badge badge-warning">
+                  Lọc y khoa: {safeCount}/{exercises.length} bài an toàn
+                </span>
+              )}
+            </div>
+            <h1 className="dash-hero-title" style={{ marginBottom: 0 }}>
+              Kho lưu trữ bài tập
+            </h1>
+          </div>
+        </div>
+
+        <div className="exercises-hero-controls">
+          <div className="exercises-search-wrap">
+            <Search size={17} className="exercises-control-icon" />
+            <input
+              id="ex-search"
+              type="text"
+              className="exercises-search-input"
+              placeholder="Tìm theo tên bài tập, dụng cụ, mô tả..."
+              aria-label="Tìm kiếm bài tập"
+              value={searchText}
+              onChange={(e) => setSearchText(e.target.value)}
+            />
+            {searchText && (
+              <button
+                type="button"
+                className="exercises-clear-search"
+                onClick={() => setSearchText("")}
+                aria-label="Xóa từ khóa"
+              >
+                <X size={15} />
+              </button>
             )}
           </div>
-          <h1 className="dash-hero-title">Kho lưu trữ bài tập</h1>
-          <p className="dash-hero-desc">
-            Tra cứu thông tin bài tập theo nhóm cơ, mức độ vận động, dụng cụ tập
-            và cảnh báo chống chỉ định theo hồ sơ sức khỏe.
-          </p>
+
+          <div className="exercises-intensity-wrap">
+            <Flame size={17} className="exercises-control-icon" />
+            <select
+              id="ex-intensity"
+              className="exercises-intensity-select"
+              aria-label="Chọn mức độ vận động"
+              value={selectedIntensity}
+              onChange={(e) => setSelectedIntensity(e.target.value)}
+            >
+              <option value="ALL">Tất cả mức độ</option>
+              <option value="Light">Mức độ: Nhẹ (Light)</option>
+              <option value="Moderate">Mức độ: Trung bình (Moderate)</option>
+              <option value="Vigorous">Mức độ: Cao (Vigorous)</option>
+            </select>
+            <ChevronDown size={16} className="exercises-select-chevron" />
+          </div>
+
+          {userConditions.length > 0 && (
+            <button
+              type="button"
+              className={
+                safeOnly
+                  ? "exercises-safe-toggle active"
+                  : "exercises-safe-toggle"
+              }
+              aria-pressed={safeOnly}
+              onClick={() => setSafeOnly((prev) => !prev)}
+            >
+              <ShieldCheck size={17} />
+              <span>An toàn y khoa</span>
+            </button>
+          )}
+
+          <button
+            type="button"
+            className="exercises-reset-icon-btn"
+            onClick={handleResetFilters}
+            title="Đặt lại bộ lọc"
+            aria-label="Đặt lại bộ lọc"
+          >
+            <RotateCcw size={17} />
+          </button>
         </div>
       </section>
 
       {error && <div className="alert alert-error">{error}</div>}
 
-      {/* Left: Search/Filter Panel | Right: Exercises Grid */}
-      <section className="exercises-layout">
-        <aside className="card exercises-filter-sidebar">
-          <div className="exercises-sidebar-header">
-            <h2 className="exercises-sidebar-title">Tìm kiếm &amp; Bộ lọc</h2>
-            {hasActiveFilters && (
-              <button
-                type="button"
-                className="exercises-reset-btn"
-                onClick={handleResetFilters}
-              >
-                Đặt lại
-              </button>
-            )}
-          </div>
+      {/* Muscle Group Cards */}
+      <section className="exercises-muscle-section" aria-label="Lọc theo nhóm cơ">
+        <div className="exercises-muscle-grid">
+          <button
+            type="button"
+            className={
+              selectedMuscle === "ALL"
+                ? "exercises-muscle-card active"
+                : "exercises-muscle-card"
+            }
+            onClick={() => setSelectedMuscle("ALL")}
+          >
+            <span className="exercises-muscle-label">Tất cả nhóm cơ</span>
+          </button>
 
-          <div className="exercises-filter-group">
-            <label htmlFor="ex-search" className="exercises-filter-label">
-              Từ khóa
-            </label>
-            <input
-              id="ex-search"
-              type="text"
-              className="input"
-              placeholder="Tên bài tập, dụng cụ, mô tả..."
-              value={searchText}
-              onChange={(e) => setSearchText(e.target.value)}
-            />
-          </div>
-
-          <div className="exercises-filter-group">
-            <label htmlFor="ex-intensity" className="exercises-filter-label">
-              Cường độ
-            </label>
-            <select
-              id="ex-intensity"
-              className="input"
-              value={selectedIntensity}
-              onChange={(e) => setSelectedIntensity(e.target.value)}
+          {muscles.map((muscle) => (
+            <button
+              key={muscle}
+              type="button"
+              className={
+                selectedMuscle === muscle
+                  ? "exercises-muscle-card active"
+                  : "exercises-muscle-card"
+              }
+              onClick={() => setSelectedMuscle(muscle)}
             >
-              <option value="ALL">Tất cả cường độ</option>
-              <option value="Light">Nhẹ (Light)</option>
-              <option value="Moderate">Trung bình (Moderate)</option>
-              <option value="Vigorous">Cao (Vigorous)</option>
-            </select>
-          </div>
-
-          <div className="exercises-filter-group">
-            <span className="exercises-filter-label">Nhóm cơ</span>
-            <div className="workout-tabs">
-              <button
-                type="button"
-                className={
-                  selectedMuscle === "ALL" ? "workout-tab active" : "workout-tab"
-                }
-                onClick={() => setSelectedMuscle("ALL")}
-              >
-                Tất cả nhóm cơ
-              </button>
-              {muscles.map((muscle) => (
-                <button
-                  key={muscle}
-                  type="button"
-                  className={
-                    selectedMuscle === muscle
-                      ? "workout-tab active"
-                      : "workout-tab"
-                  }
-                  onClick={() => setSelectedMuscle(muscle)}
-                >
-                  {MUSCLE_LABELS[muscle] || muscle}
-                </button>
-              ))}
-              {userConditions.length > 0 && (
-                <button
-                  type="button"
-                  className={safeOnly ? "workout-tab active" : "workout-tab"}
-                  aria-pressed={safeOnly}
-                  onClick={() => setSafeOnly((prev) => !prev)}
-                >
-                  An toàn
-                </button>
-              )}
-            </div>
-          </div>
-        </aside>
-
-        <div className="exercises-main-col">
-          {loading ? (
-            <div className="card">
-              <p className="page-description">Đang tải kho bài tập...</p>
-            </div>
-          ) : exercises.length === 0 ? (
-            <div className="card workout-empty">
-              <h2 className="workout-empty-title">
-                Không tìm thấy bài tập phù hợp
-              </h2>
-              <p className="workout-empty-desc">
-                Hãy thử xóa bớt từ khóa tìm kiếm hoặc chọn lại bộ lọc nhóm cơ /
-                cường độ.
-              </p>
-            </div>
-          ) : (
-            <div className="exercises-grid">
-              {exercises.map((ex) => {
-                const isSelected = selectedExercise?.id === ex.id;
-                return (
-                  <button
-                    key={ex.id}
-                    type="button"
-                    onClick={() => handleSelectExercise(ex)}
-                    className={[
-                      "exercises-item-card",
-                      isSelected ? "active" : "",
-                    ]
-                      .filter(Boolean)
-                      .join(" ")}
-                  >
-                    <ExerciseThumbnail src={ex.image} alt={ex.name_en} />
-                    <div className="exercises-item-top">
-                      <span className="exercises-item-name">{ex.name_en}</span>
-                    </div>
-                    <div className="exercises-item-sub">{ex.name_vi}</div>
-                    <div className="exercises-item-meta">
-                      <span className="badge">
-                        {ex.target_muscle
-                          ? MUSCLE_LABELS[ex.target_muscle] || ex.target_muscle
-                          : ex.category}
-                      </span>
-                      <span className="badge">
-                        {INTENSITY_LABELS[ex.intensity_level] ||
-                          ex.intensity_level}
-                      </span>
-                      {ex.equipment && (
-                        <span className="badge">{ex.equipment}</span>
-                      )}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          )}
+              <span className="exercises-muscle-label">
+                {MUSCLE_LABELS[muscle] || muscle}
+              </span>
+            </button>
+          ))}
         </div>
+      </section>
+
+      {/* Exercises Grid */}
+      <section className="exercises-main-col">
+        {loading ? (
+          <div className="card">
+            <p className="page-description">Đang tải kho bài tập...</p>
+          </div>
+        ) : exercises.length === 0 ? (
+          <div className="card workout-empty">
+            <h2 className="workout-empty-title">
+              Không tìm thấy bài tập phù hợp
+            </h2>
+            <p className="workout-empty-desc">
+              Hãy thử xóa bớt từ khóa tìm kiếm hoặc chọn lại bộ lọc nhóm cơ /
+              mức độ.
+            </p>
+          </div>
+        ) : (
+          <div className="exercises-grid">
+            {exercises.map((ex) => {
+              const isSelected = selectedExercise?.id === ex.id;
+              return (
+                <button
+                  key={ex.id}
+                  type="button"
+                  onClick={() => handleSelectExercise(ex)}
+                  className={[
+                    "exercises-item-card",
+                    isSelected ? "active" : "",
+                  ]
+                    .filter(Boolean)
+                    .join(" ")}
+                >
+                  <ExerciseThumbnail src={ex.image} alt={ex.name_en} />
+                  <div className="exercises-item-top">
+                    <span className="exercises-item-name">{ex.name_en}</span>
+                  </div>
+                  <div className="exercises-item-sub">{ex.name_vi}</div>
+                  <div className="exercises-item-meta">
+                    <span className="badge">
+                      {ex.target_muscle
+                        ? MUSCLE_LABELS[ex.target_muscle] || ex.target_muscle
+                        : ex.category}
+                    </span>
+                    <span className="badge">
+                      {INTENSITY_LABELS[ex.intensity_level] ||
+                        ex.intensity_level}
+                    </span>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        )}
       </section>
 
       {/* Modal Detail View */}
