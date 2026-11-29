@@ -1,7 +1,1030 @@
+import {
+  CalendarDays,
+  CheckCircle2,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  ChevronUp,
+  Dumbbell,
+  Plus,
+  Save,
+  Trash2,
+  X,
+} from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
+import ToastNotice from "../../components/common/ToastNotice";
+import ExerciseDetailModal from "../../components/exercises/ExerciseDetailModal";
+import { INTENSITY_LABELS, MUSCLE_LABELS } from "../../constants/exerciseLabels";
+import { useAuth } from "../../context/useAuth";
+import { getApiErrorMessage } from "../../services/api";
+import { exerciseService } from "../../services/exerciseService";
+import { progressService } from "../../services/progressService";
+
+const WEEKDAY_SHORT = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
+const WEEKDAY_FULL = [
+  "Chủ nhật",
+  "Thứ 2",
+  "Thứ 3",
+  "Thứ 4",
+  "Thứ 5",
+  "Thứ 6",
+  "Thứ 7",
+];
+
+function toYMD(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+function parseYMD(ymd) {
+  const [y, m, d] = String(ymd).split("-").map(Number);
+  return new Date(y, (m || 1) - 1, d || 1);
+}
+
+function getMondayOfWeek(d) {
+  const copy = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const day = copy.getDay();
+  const diff = day === 0 ? -6 : 1 - day;
+  copy.setDate(copy.getDate() + diff);
+  return copy;
+}
+
+function addDays(d, amount) {
+  const copy = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  copy.setDate(copy.getDate() + amount);
+  return copy;
+}
+
+function formatViDateFull(ymd) {
+  const d = parseYMD(ymd);
+  const wd = WEEKDAY_FULL[d.getDay()];
+  const dd = String(d.getDate()).padStart(2, "0");
+  const mm = String(d.getMonth() + 1).padStart(2, "0");
+  const yyyy = d.getFullYear();
+  return `${wd}, ${dd}/${mm}/${yyyy}`;
+}
+
+function formatViDateShort(ymd) {
+  const d = parseYMD(ymd);
+  const dd = String(d.getDate()).padStart(2, "0");
+  const mm = String(d.getMonth() + 1).padStart(2, "0");
+  const yyyy = d.getFullYear();
+  return `${dd}/${mm}/${yyyy}`;
+}
+
+function formatNumber(val) {
+  const num = Number(val || 0);
+  if (Number.isInteger(num)) return num.toLocaleString("vi-VN");
+  return num.toLocaleString("vi-VN", { maximumFractionDigits: 1 });
+}
+
+function buildMonthGrid(year, monthIndex) {
+  const firstOfMonth = new Date(year, monthIndex, 1);
+  const lastOfMonth = new Date(year, monthIndex + 1, 0);
+  const startGrid = getMondayOfWeek(firstOfMonth);
+  const cells = [];
+  let cursor = new Date(startGrid);
+  // Luôn phủ kín các tuần chứa tháng hiện tại (5 hoặc 6 hàng x 7 cột)
+  while (cursor <= lastOfMonth || cells.length % 7 !== 0) {
+    cells.push(new Date(cursor));
+    cursor = addDays(cursor, 1);
+  }
+  return cells;
+}
+
+function getInitialMinMonthStart(createdAt) {
+  if (createdAt) {
+    const created = new Date(createdAt);
+    if (!Number.isNaN(created.getTime())) {
+      return `${created.getFullYear()}-${String(created.getMonth() + 1).padStart(2, "0")}-01`;
+    }
+  }
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-01`;
+}
+
 export default function ProgressPage() {
+  const { user } = useAuth();
+  const todayStr = useMemo(() => toYMD(new Date()), []);
+
+  const [selectedDate, setSelectedDate] = useState(todayStr);
+  const [calendarExpanded, setCalendarExpanded] = useState(false);
+  const [viewAnchorDate, setViewAnchorDate] = useState(() => parseYMD(todayStr));
+  const [minMonthStart, setMinMonthStart] = useState(() =>
+    getInitialMinMonthStart(user?.created_at)
+  );
+
+  const [calendarDaysMap, setCalendarDaysMap] = useState({});
+  const [dayModalOpen, setDayModalOpen] = useState(false);
+  const [dayData, setDayData] = useState(null);
+  const [draftExercises, setDraftExercises] = useState([]);
+  const [dayLoading, setDayLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
+
+  const [loggedExercises, setLoggedExercises] = useState([]);
+
+  const [error, setError] = useState("");
+  const [toastMsg, setToastMsg] = useState("");
+
+  // 4-Tab Exercise Detail Modal
+  const [modalOpen, setModalOpen] = useState(false);
+  const [modalExercise, setModalExercise] = useState(null);
+  const [modalLoading, setModalLoading] = useState(false);
+  const [modalError, setModalError] = useState("");
+  const [modalRefreshKey, setModalRefreshKey] = useState(0);
+
+  const minMonthDate = useMemo(() => parseYMD(minMonthStart), [minMonthStart]);
+  const todayDate = useMemo(() => parseYMD(todayStr), [todayStr]);
+
+  // Tính danh sách ngày hiển thị trong Calendar (tuần hoặc tháng)
+  const visibleCalendarDates = useMemo(() => {
+    if (!calendarExpanded) {
+      const monday = getMondayOfWeek(viewAnchorDate);
+      return Array.from({ length: 7 }, (_, i) => addDays(monday, i));
+    }
+    return buildMonthGrid(
+      viewAnchorDate.getFullYear(),
+      viewAnchorDate.getMonth()
+    );
+  }, [calendarExpanded, viewAnchorDate]);
+
+  const calendarRangeStart = useMemo(
+    () => toYMD(visibleCalendarDates[0]),
+    [visibleCalendarDates]
+  );
+  const calendarRangeEnd = useMemo(
+    () => toYMD(visibleCalendarDates[visibleCalendarDates.length - 1]),
+    [visibleCalendarDates]
+  );
+
+  // Kiểm tra nút Lùi tuần/tháng có vượt quá tháng tạo tài khoản không
+  const canGoPrev = useMemo(() => {
+    if (!calendarExpanded) {
+      const prevWeekSunday = addDays(getMondayOfWeek(viewAnchorDate), -1);
+      return prevWeekSunday >= minMonthDate;
+    }
+    const prevMonth = new Date(
+      viewAnchorDate.getFullYear(),
+      viewAnchorDate.getMonth() - 1,
+      1
+    );
+    return prevMonth >= minMonthDate;
+  }, [calendarExpanded, viewAnchorDate, minMonthDate]);
+
+  // Chỉ cho phép chuyển sang tuần/tháng tiếp theo nếu có ngày <= hôm nay
+  const canGoNext = useMemo(() => {
+    if (!calendarExpanded) {
+      const nextWeekMonday = addDays(getMondayOfWeek(viewAnchorDate), 7);
+      return nextWeekMonday <= todayDate;
+    }
+    const nextMonth = new Date(
+      viewAnchorDate.getFullYear(),
+      viewAnchorDate.getMonth() + 1,
+      1
+    );
+    return nextMonth <= todayDate;
+  }, [calendarExpanded, viewAnchorDate, todayDate]);
+
+  const fetchCalendarRange = useCallback(async (startStr, endStr) => {
+    try {
+      const data = await progressService.getCalendar(startStr, endStr);
+      if (data?.min_month_start) {
+        setMinMonthStart(data.min_month_start);
+      }
+      const nextMap = {};
+      for (const item of data?.days || []) {
+        nextMap[item.logged_date] = item;
+      }
+      setCalendarDaysMap(nextMap);
+    } catch {
+      // Lỗi sẽ được hiển thị ở phần tải ngày nếu cần
+    }
+  }, []);
+
+  const fetchLoggedExercises = useCallback(async () => {
+    try {
+      const data = await progressService.getLoggedExercises();
+      setLoggedExercises(Array.isArray(data?.exercises) ? data.exercises : []);
+    } catch {
+      setLoggedExercises([]);
+    }
+  }, []);
+
+  const loadDayDetail = useCallback(async (dateStr, sessionIdx = null) => {
+    setDayLoading(true);
+    setError("");
+    try {
+      const data = await progressService.getDayProgress(dateStr, sessionIdx);
+      if (data?.min_month_start) {
+        setMinMonthStart(data.min_month_start);
+      }
+      setDayData(data);
+      const initialDraft = (data?.exercises || []).map((ex) => ({
+        ...ex,
+        draftSets: (ex.logged_sets || []).map((s) => ({
+          weight_kg: s.weight_kg,
+          reps: s.reps,
+        })),
+      }));
+      setDraftExercises(initialDraft);
+    } catch (err) {
+      setError(
+        getApiErrorMessage(err, "Không thể tải dữ liệu tập luyện của ngày này.")
+      );
+    } finally {
+      setDayLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    async function runCalendarLoad() {
+      try {
+        const data = await progressService.getCalendar(
+          calendarRangeStart,
+          calendarRangeEnd
+        );
+        if (!isMounted) return;
+        if (data?.min_month_start) {
+          setMinMonthStart(data.min_month_start);
+        }
+        const nextMap = {};
+        for (const item of data?.days || []) {
+          nextMap[item.logged_date] = item;
+        }
+        setCalendarDaysMap(nextMap);
+      } catch {
+        // Lỗi tải chi tiết sẽ được hiển thị ở phần ngày đang chọn
+      }
+    }
+
+    runCalendarLoad();
+    return () => {
+      isMounted = false;
+    };
+  }, [calendarRangeStart, calendarRangeEnd]);
+
+  useEffect(() => {
+    if (!dayModalOpen) return undefined;
+    let isMounted = true;
+
+    async function runDayLoad() {
+      setDayLoading(true);
+      setError("");
+      try {
+        const data = await progressService.getDayProgress(selectedDate, null);
+        if (!isMounted) return;
+        if (data?.min_month_start) {
+          setMinMonthStart(data.min_month_start);
+        }
+        setDayData(data);
+        setDraftExercises(
+          (data?.exercises || []).map((ex) => ({
+            ...ex,
+            draftSets: (ex.logged_sets || []).map((s) => ({
+              weight_kg: s.weight_kg,
+              reps: s.reps,
+            })),
+          }))
+        );
+      } catch (err) {
+        if (isMounted) {
+          setError(
+            getApiErrorMessage(
+              err,
+              "Không thể tải dữ liệu tập luyện của ngày này."
+            )
+          );
+        }
+      } finally {
+        if (isMounted) {
+          setDayLoading(false);
+        }
+      }
+    }
+
+    runDayLoad();
+    return () => {
+      isMounted = false;
+    };
+  }, [selectedDate, dayModalOpen]);
+
+  useEffect(() => {
+    if (!dayModalOpen) return undefined;
+    function onKeyDown(e) {
+      if (e.key === "Escape" && !modalOpen) {
+        setDayModalOpen(false);
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [dayModalOpen, modalOpen]);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    async function runExercisesLoad() {
+      try {
+        const data = await progressService.getLoggedExercises();
+        if (isMounted) {
+          setLoggedExercises(
+            Array.isArray(data?.exercises) ? data.exercises : []
+          );
+        }
+      } catch {
+        if (isMounted) {
+          setLoggedExercises([]);
+        }
+      }
+    }
+
+    runExercisesLoad();
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  function handlePrevCalendar() {
+    if (!canGoPrev) return;
+    if (!calendarExpanded) {
+      setViewAnchorDate((prev) => addDays(prev, -7));
+    } else {
+      setViewAnchorDate(
+        (prev) => new Date(prev.getFullYear(), prev.getMonth() - 1, 1)
+      );
+    }
+  }
+
+  function handleNextCalendar() {
+    if (!canGoNext) return;
+    if (!calendarExpanded) {
+      setViewAnchorDate((prev) => addDays(prev, 7));
+    } else {
+      setViewAnchorDate(
+        (prev) => new Date(prev.getFullYear(), prev.getMonth() + 1, 1)
+      );
+    }
+  }
+
+  function handleJumpToday() {
+    const todayObj = parseYMD(todayStr);
+    setViewAnchorDate(todayObj);
+    setSelectedDate(todayStr);
+  }
+
+  function handleSelectDay(dateObj) {
+    const str = toYMD(dateObj);
+    if (dateObj < minMonthDate || str > todayStr) return;
+    setSelectedDate(str);
+    setViewAnchorDate(dateObj);
+    setDayModalOpen(true);
+  }
+
+  function handleSwitchSession(sessionIndex) {
+    if (!dayData || dayData.session_index === sessionIndex) return;
+    loadDayDetail(selectedDate, sessionIndex);
+  }
+
+  function handleAddSet(exerciseId) {
+    setDraftExercises((prev) =>
+      prev.map((ex) => {
+        if (ex.exercise_id !== exerciseId) return ex;
+        const lastSet = ex.draftSets[ex.draftSets.length - 1];
+        const nextSet = lastSet
+          ? { weight_kg: lastSet.weight_kg, reps: lastSet.reps }
+          : { weight_kg: 0, reps: ex.planned_reps || 10 };
+        return {
+          ...ex,
+          draftSets: [...ex.draftSets, nextSet],
+        };
+      })
+    );
+  }
+
+  function handleRemoveSet(exerciseId, setIdx) {
+    setDraftExercises((prev) =>
+      prev.map((ex) => {
+        if (ex.exercise_id !== exerciseId) return ex;
+        return {
+          ...ex,
+          draftSets: ex.draftSets.filter((_, idx) => idx !== setIdx),
+        };
+      })
+    );
+  }
+
+  function handleChangeSetField(exerciseId, setIdx, field, rawValue) {
+    setDraftExercises((prev) =>
+      prev.map((ex) => {
+        if (ex.exercise_id !== exerciseId) return ex;
+        return {
+          ...ex,
+          draftSets: ex.draftSets.map((s, idx) =>
+            idx === setIdx ? { ...s, [field]: rawValue } : s
+          ),
+        };
+      })
+    );
+  }
+
+  // Tính % hoàn thành trực tiếp theo số bài đã có ít nhất 1 set hợp lệ (reps > 0)
+  const liveProgress = useMemo(() => {
+    const total = draftExercises.length;
+    if (total === 0) return { completed: 0, total: 0, pct: 0, totalVolume: 0 };
+    let completed = 0;
+    let totalVolume = 0;
+
+    for (const ex of draftExercises) {
+      const validSets = ex.draftSets.filter((s) => Number(s.reps) > 0);
+      if (validSets.length > 0) {
+        completed += 1;
+      }
+      for (const s of validSets) {
+        const w = Math.max(0, Number(s.weight_kg) || 0);
+        const r = Math.max(0, Number(s.reps) || 0);
+        totalVolume += w * r;
+      }
+    }
+
+    return {
+      completed,
+      total,
+      pct: Math.round((completed / total) * 100),
+      totalVolume: Math.round(totalVolume * 10) / 10,
+    };
+  }, [draftExercises]);
+
+  async function handleSaveDay() {
+    if (!dayData?.has_workout_plan || saving || selectedDate > todayStr) return;
+    setSaving(true);
+    setError("");
+    setToastMsg("");
+    try {
+      const payload = {
+        session_index: dayData.session_index,
+        exercises: draftExercises.map((ex) => ({
+          exercise_id: ex.exercise_id,
+          sets: ex.draftSets
+            .filter((s) => Number(s.reps) > 0)
+            .map((s) => ({
+              weight_kg: Math.max(0, Number(s.weight_kg) || 0),
+              reps: Math.max(0, Math.round(Number(s.reps) || 0)),
+            })),
+        })),
+      };
+      const updated = await progressService.saveDayProgress(
+        selectedDate,
+        payload
+      );
+      setDayData(updated);
+      setDraftExercises(
+        (updated?.exercises || []).map((ex) => ({
+          ...ex,
+          draftSets: (ex.logged_sets || []).map((s) => ({
+            weight_kg: s.weight_kg,
+            reps: s.reps,
+          })),
+        }))
+      );
+      await Promise.all([
+        fetchCalendarRange(calendarRangeStart, calendarRangeEnd),
+        fetchLoggedExercises(),
+      ]);
+      setModalRefreshKey((k) => k + 1);
+      setToastMsg(
+        updated?.is_saved
+          ? `Đã lưu buổi tập ngày ${formatViDateShort(selectedDate)} (${updated.completion_pct}% hoàn thành)!`
+          : `Đã xóa nhật ký trống ngày ${formatViDateShort(selectedDate)}.`
+      );
+    } catch (err) {
+      setError(
+        getApiErrorMessage(err, "Không thể lưu nhật ký buổi tập. Vui lòng thử lại.")
+      );
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleOpenExerciseById(exerciseId) {
+    setModalOpen(true);
+    setModalExercise(null);
+    setModalLoading(true);
+    setModalError("");
+    try {
+      const detail = await exerciseService.getExerciseById(exerciseId);
+      setModalExercise(detail);
+    } catch (err) {
+      setModalError(
+        getApiErrorMessage(err, "Không thể tải thông tin chi tiết bài tập.")
+      );
+    } finally {
+      setModalLoading(false);
+    }
+  }
+
+  const headerMonthLabel = `Tháng ${viewAnchorDate.getMonth() + 1}, ${viewAnchorDate.getFullYear()}`;
+
   return (
-    <div className="simple-page-box">
-      <h1 className="page-title">Tiến độ (Progress)</h1>
+    <div className="dash-stack">
+      {toastMsg && (
+        <ToastNotice message={toastMsg} onClose={() => setToastMsg("")} />
+      )}
+
+      {/* KHỐI DUY NHẤT: LỊCH TẬP + MỤC EXERCISES */}
+      <section className="card progress-unified-card">
+        <div className="progress-unified-section">
+          <div className="progress-cal-topbar">
+          <div className="progress-cal-title-group">
+            <span className="progress-cal-icon-wrap">
+              <CalendarDays size={18} />
+            </span>
+            <div>
+              <h1 className="progress-cal-month">{headerMonthLabel}</h1>
+              <p className="progress-cal-sub">
+                Chọn ngày trên lịch để ghi nhận hiệp tập, mức tạ và số reps
+              </p>
+            </div>
+          </div>
+
+          <div className="progress-cal-actions">
+            <button
+              type="button"
+              className="progress-cal-nav-btn"
+              onClick={handlePrevCalendar}
+              disabled={!canGoPrev}
+              aria-label={calendarExpanded ? "Tháng trước" : "Tuần trước"}
+              title={
+                canGoPrev
+                  ? calendarExpanded
+                    ? "Tháng trước"
+                    : "Tuần trước"
+                  : "Đã tới tháng tạo tài khoản"
+              }
+            >
+              <ChevronLeft size={16} />
+            </button>
+            <button
+              type="button"
+              className="progress-cal-today-btn"
+              onClick={handleJumpToday}
+            >
+              Hôm nay
+            </button>
+            <button
+              type="button"
+              className="progress-cal-nav-btn"
+              onClick={handleNextCalendar}
+              disabled={!canGoNext}
+              aria-label={calendarExpanded ? "Tháng sau" : "Tuần sau"}
+              title={
+                canGoNext
+                  ? calendarExpanded
+                    ? "Tháng sau"
+                    : "Tuần sau"
+                  : "Không thể chọn ngày trong tương lai"
+              }
+            >
+              <ChevronRight size={16} />
+            </button>
+
+            <button
+              type="button"
+              className="progress-cal-expand-btn"
+              onClick={() => setCalendarExpanded((prev) => !prev)}
+              aria-expanded={calendarExpanded}
+            >
+              {calendarExpanded ? (
+                <>
+                  <ChevronUp size={15} />
+                  <span>Thu gọn tuần</span>
+                </>
+              ) : (
+                <>
+                  <ChevronDown size={15} />
+                  <span>Mở rộng lịch</span>
+                </>
+              )}
+            </button>
+          </div>
+        </div>
+
+        {/* Lịch dạng iPhone (7 cột T2 -> CN) */}
+        <div className="progress-cal-weekdays">
+          {WEEKDAY_SHORT.map((lbl) => (
+            <div key={lbl} className="progress-cal-weekday">
+              {lbl}
+            </div>
+          ))}
+        </div>
+
+        <div
+          className={
+            calendarExpanded
+              ? "progress-cal-grid expanded"
+              : "progress-cal-grid week"
+          }
+        >
+          {visibleCalendarDates.map((dObj) => {
+            const dStr = toYMD(dObj);
+            const isBeforeAccount = dObj < minMonthDate;
+            const isFuture = dStr > todayStr;
+            const isDisabledDay = isBeforeAccount || isFuture;
+            const isOutsideMonth =
+              calendarExpanded &&
+              dObj.getMonth() !== viewAnchorDate.getMonth();
+            const isSelected = dStr === selectedDate;
+            const isToday = dStr === todayStr;
+            const dayLog = calendarDaysMap[dStr];
+            const pct = dayLog ? Math.round(dayLog.completion_pct || 0) : null;
+
+            return (
+              <button
+                key={dStr}
+                type="button"
+                disabled={isDisabledDay}
+                onClick={() => handleSelectDay(dObj)}
+                className={[
+                  "progress-cal-cell",
+                  isSelected ? "selected" : "",
+                  isToday ? "today" : "",
+                  isDisabledDay ? "disabled" : "",
+                  isOutsideMonth ? "muted" : "",
+                  dayLog ? "logged" : "",
+                  pct === 100 ? "full" : "",
+                ]
+                  .filter(Boolean)
+                  .join(" ")}
+              >
+                <span className="progress-cal-day-num">{dObj.getDate()}</span>
+                {dayLog ? (
+                  <span className="progress-cal-day-pill">
+                    B{dayLog.session_number} · {pct}%
+                  </span>
+                ) : (
+                  <span className="progress-cal-day-dot" aria-hidden="true" />
+                )}
+              </button>
+            );
+          })}
+          </div>
+        </div>
+
+        <Link
+          to="/progress/exercises"
+          className="progress-exercise-nav-card progress-unified-divider"
+        >
+          <div className="progress-exercise-trigger-left">
+            <span className="progress-cal-icon-wrap">
+              <Dumbbell size={18} />
+            </span>
+            <div style={{ textAlign: "left" }}>
+              <h2 className="card-title" style={{ margin: 0 }}>
+                Exercises
+              </h2>
+              <p className="page-description" style={{ margin: "2px 0 0" }}>
+                Xem danh sách các bài tập bạn đã tập, biểu đồ mức tạ, volume và
+                lịch sử chi tiết
+              </p>
+            </div>
+          </div>
+
+          <div className="progress-exercise-trigger-right">
+            <span className="badge badge-success">
+              {loggedExercises.length} bài tập đã ghi nhận
+            </span>
+            <ChevronRight size={18} />
+          </div>
+        </Link>
+      </section>
+
+      {/* Modal trang nhỏ ghi nhận buổi tập khi bấm vào 1 ngày trên lịch */}
+      {dayModalOpen && (
+        <div
+          className="progress-day-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="progress-day-modal-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setDayModalOpen(false);
+          }}
+        >
+          <div className="card progress-day-modal-card">
+            <div className="progress-day-modal-topbar">
+              <div>
+                <div className="progress-session-date-badge">
+                  {formatViDateFull(selectedDate)}
+                </div>
+                <h2
+                  id="progress-day-modal-title"
+                  className="progress-session-title"
+                >
+                  {dayData?.has_workout_plan
+                    ? `Buổi ${dayData.session_number} — ${dayData.session_name}`
+                    : "Ghi nhận buổi tập"}
+                </h2>
+              </div>
+
+              <button
+                type="button"
+                className="ex-modal-close-btn"
+                onClick={() => setDayModalOpen(false)}
+                aria-label="Đóng cửa sổ ghi nhận buổi tập"
+                title="Đóng"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            {error && (
+              <div className="alert alert-error" style={{ marginBottom: 14 }}>
+                {error}
+              </div>
+            )}
+
+            {dayLoading ? (
+              <p className="page-description" style={{ margin: 0 }}>
+                Đang tải lịch tập cho ngày {formatViDateShort(selectedDate)}...
+              </p>
+            ) : !dayData?.has_workout_plan ? (
+              <div className="workout-empty">
+                <h3 className="workout-empty-title">
+                  Bạn chưa có lịch tập luyện
+                </h3>
+                <p className="workout-empty-desc">
+                  Hãy tạo lịch tập cá nhân hóa trước để hệ thống tự động chia
+                  các buổi tập vào lịch theo dõi.
+                </p>
+                <Link
+                  to="/workout"
+                  className="btn btn-primary"
+                  onClick={() => setDayModalOpen(false)}
+                >
+                  Đi tới Lịch tập luyện
+                </Link>
+              </div>
+            ) : (
+              <>
+                <div className="progress-day-modal-controls">
+                  <div className="tag-list">
+                    {(dayData.target_muscles || []).map((m) => (
+                      <span key={m} className="badge">
+                        {MUSCLE_LABELS[m] || m}
+                      </span>
+                    ))}
+                  </div>
+
+                  <div className="progress-session-actions">
+                    <div className="progress-session-switcher">
+                      {(dayData.available_sessions || []).map((s) => (
+                        <button
+                          key={s.session_index}
+                          type="button"
+                          className={
+                            s.session_index === dayData.session_index
+                              ? "progress-session-pill active"
+                              : "progress-session-pill"
+                          }
+                          onClick={() => handleSwitchSession(s.session_index)}
+                          title={s.session_name}
+                        >
+                          Buổi {s.session_number}
+                        </button>
+                      ))}
+                    </div>
+
+                    <button
+                      type="button"
+                      className="btn btn-primary"
+                      onClick={handleSaveDay}
+                      disabled={saving}
+                    >
+                      <Save size={16} />
+                      <span>{saving ? "Đang lưu..." : "Lưu buổi tập"}</span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* Thanh tiến độ % hoàn thành của buổi tập */}
+                <div className="progress-completion-box">
+                  <div className="progress-completion-top">
+                    <span className="progress-completion-label">
+                      Mức độ hoàn thành buổi tập (
+                      <strong>
+                        {liveProgress.completed}/{liveProgress.total}
+                      </strong>{" "}
+                      bài đã tập)
+                    </span>
+                    <div className="progress-completion-right">
+                      <span className="progress-volume-chip">
+                        Tổng Volume: {formatNumber(liveProgress.totalVolume)} kg
+                      </span>
+                      <span className="progress-pct-text">
+                        {liveProgress.pct}%
+                      </span>
+                    </div>
+                  </div>
+                  <div className="progress-bar-track">
+                    <div
+                      className="progress-bar-fill"
+                      style={{ width: `${liveProgress.pct}%` }}
+                    />
+                  </div>
+                </div>
+
+                {/* Danh sách bài tập trong buổi + Bảng Set kiểu Hevy */}
+                <div className="progress-ex-list">
+                  {draftExercises.map((ex, idx) => {
+                    const validSets = ex.draftSets.filter(
+                      (s) => Number(s.reps) > 0
+                    );
+                    const exCompleted = validSets.length > 0;
+                    const exVolume = validSets.reduce(
+                      (acc, s) =>
+                        acc +
+                        Math.max(0, Number(s.weight_kg) || 0) *
+                          Math.max(0, Number(s.reps) || 0),
+                      0
+                    );
+
+                    return (
+                      <article
+                        key={ex.exercise_id}
+                        className={
+                          exCompleted
+                            ? "progress-ex-card completed"
+                            : "progress-ex-card"
+                        }
+                      >
+                        <div className="progress-ex-head">
+                          <div className="progress-ex-title-wrap">
+                            <span className="progress-ex-index">{idx + 1}</span>
+                            <div>
+                              <button
+                                type="button"
+                                className="workout-ex-link progress-ex-name-btn"
+                                onClick={() =>
+                                  handleOpenExerciseById(ex.exercise_id)
+                                }
+                              >
+                                {ex.name_en}
+                              </button>
+                              <div className="progress-ex-meta-row">
+                                <span>{ex.name_vi}</span>
+                                <span>·</span>
+                                <span>
+                                  {MUSCLE_LABELS[ex.target_muscle] ||
+                                    ex.target_muscle}
+                                </span>
+                                <span>·</span>
+                                <span>
+                                  {INTENSITY_LABELS[ex.intensity_level] ||
+                                    ex.intensity_level}
+                                </span>
+                                <span>·</span>
+                                <span>
+                                  Gợi ý: {ex.planned_sets} × {ex.planned_reps}
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="progress-ex-status-group">
+                            {exVolume > 0 && (
+                              <span className="badge">
+                                Volume: {formatNumber(exVolume)} kg
+                              </span>
+                            )}
+                            {exCompleted ? (
+                              <span className="progress-status-pill done">
+                                <CheckCircle2 size={14} />
+                                <span>Đã tập ({validSets.length} sets)</span>
+                              </span>
+                            ) : (
+                              <span className="progress-status-pill pending">
+                                Chưa ghi nhận
+                              </span>
+                            )}
+                          </div>
+                        </div>
+
+                        {ex.draftSets.length > 0 && (
+                          <div className="progress-sets-table-wrap">
+                            <table className="progress-sets-table">
+                              <thead>
+                                <tr>
+                                  <th style={{ width: 64 }}>Set</th>
+                                  <th>Mức tạ (kg)</th>
+                                  <th>Số Reps</th>
+                                  <th>Volume</th>
+                                  <th style={{ width: 48 }}></th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {ex.draftSets.map((s, setIdx) => {
+                                  const vol =
+                                    Math.max(0, Number(s.weight_kg) || 0) *
+                                    Math.max(0, Number(s.reps) || 0);
+                                  return (
+                                    <tr key={setIdx}>
+                                      <td className="progress-set-num">
+                                        {setIdx + 1}
+                                      </td>
+                                      <td>
+                                        <input
+                                          type="number"
+                                          min="0"
+                                          step="0.5"
+                                          className="progress-set-input"
+                                          aria-label={`Mức tạ hiệp ${setIdx + 1}`}
+                                          value={s.weight_kg}
+                                          onChange={(e) =>
+                                            handleChangeSetField(
+                                              ex.exercise_id,
+                                              setIdx,
+                                              "weight_kg",
+                                              e.target.value
+                                            )
+                                          }
+                                        />
+                                      </td>
+                                      <td>
+                                        <input
+                                          type="number"
+                                          min="0"
+                                          step="1"
+                                          className="progress-set-input"
+                                          aria-label={`Số reps hiệp ${setIdx + 1}`}
+                                          value={s.reps}
+                                          onChange={(e) =>
+                                            handleChangeSetField(
+                                              ex.exercise_id,
+                                              setIdx,
+                                              "reps",
+                                              e.target.value
+                                            )
+                                          }
+                                        />
+                                      </td>
+                                      <td className="progress-set-vol">
+                                        {formatNumber(vol)} kg
+                                      </td>
+                                      <td>
+                                        <button
+                                          type="button"
+                                          className="progress-set-del-btn"
+                                          onClick={() =>
+                                            handleRemoveSet(
+                                              ex.exercise_id,
+                                              setIdx
+                                            )
+                                          }
+                                          aria-label={`Xóa hiệp ${setIdx + 1}`}
+                                          title="Xóa set"
+                                        >
+                                          <Trash2 size={15} />
+                                        </button>
+                                      </td>
+                                    </tr>
+                                  );
+                                })}
+                              </tbody>
+                            </table>
+                          </div>
+                        )}
+
+                        <div className="progress-ex-footer">
+                          <button
+                            type="button"
+                            className="progress-add-set-btn"
+                            onClick={() => handleAddSet(ex.exercise_id)}
+                          >
+                            <Plus size={15} />
+                            <span>Thêm set</span>
+                          </button>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Modal 4 phần dùng chung với Kho bài tập */}
+      <ExerciseDetailModal
+        isOpen={modalOpen}
+        exercise={modalExercise}
+        loading={modalLoading}
+        error={modalError}
+        refreshKey={modalRefreshKey}
+        onClose={() => setModalOpen(false)}
+      />
     </div>
   );
 }

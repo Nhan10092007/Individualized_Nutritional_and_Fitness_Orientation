@@ -9,6 +9,7 @@ import ExercisesPage from "./pages/exercises/ExercisesPage";
 import NutritionPage from "./pages/nutrition/NutritionPage";
 import OnboardingPage from "./pages/onboarding/OnboardingPage";
 import ProfilePage from "./pages/profile/ProfilePage";
+import ProgressExercisesPage from "./pages/progress/ProgressExercisesPage";
 import ProgressPage from "./pages/progress/ProgressPage";
 import WorkoutPage from "./pages/workout/WorkoutPage";
 
@@ -34,6 +35,7 @@ export default function App() {
               <Route path="/exercises" element={<ExercisesPage />} />
               <Route path="/nutrition" element={<NutritionPage />} />
               <Route path="/progress" element={<ProgressPage />} />
+              <Route path="/progress/exercises" element={<ProgressExercisesPage />} />
               <Route path="/profile" element={<ProfilePage />} />
             </Route>
           </Route>
