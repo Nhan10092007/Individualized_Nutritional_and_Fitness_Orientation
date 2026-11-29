@@ -1,4 +1,4 @@
-import { ArrowLeft, ChevronRight, Dumbbell } from "lucide-react";
+import { ArrowLeft, ChevronRight } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import ExerciseDetailModal from "../../components/exercises/ExerciseDetailModal";
@@ -83,9 +83,6 @@ export default function ProgressExercisesPage() {
           </div>
 
           <div className="progress-exercises-title-row">
-            <span className="progress-cal-icon-wrap">
-              <Dumbbell size={18} />
-            </span>
             <div>
               <h1 className="progress-cal-month">Exercises</h1>
               <p className="progress-cal-sub">
