@@ -7,6 +7,15 @@ import {
   X,
 } from "lucide-react";
 import { useEffect } from "react";
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 
 function formatNumber(val) {
   const num = Number(val || 0);
@@ -40,6 +49,22 @@ export default function SessionSummaryModal({
   const notices = Array.isArray(summary.exercise_notices)
     ? summary.exercise_notices
     : [];
+  const repProgressions = Array.isArray(summary.rep_progressions)
+    ? summary.rep_progressions
+    : [];
+  const hasPrevComparison = repProgressions.some(
+    (item) => item.prev_avg_reps !== null && item.prev_avg_reps !== undefined
+  );
+  const chartData = repProgressions.map((item) => ({
+    name:
+      String(item.name_en || "").length > 14
+        ? `${String(item.name_en).slice(0, 14)}…`
+        : item.name_en,
+    fullName: item.name_en,
+    prev_avg_reps: item.prev_avg_reps ?? 0,
+    today_avg_reps: item.today_avg_reps,
+    today_max_weight_kg: item.today_max_weight_kg,
+  }));
 
   return (
     <div
@@ -165,6 +190,63 @@ export default function SessionSummaryModal({
             </p>
           )}
         </div>
+
+        {/* Biểu đồ tăng tiến Rep TB đơn giản sau buổi tập */}
+        {chartData.length > 0 && (
+          <div className="progress-summary-chart-box">
+            <div className="progress-summary-section-head">
+              <TrendingUp size={17} className="progress-summary-kpi-icon" />
+              <h3 className="progress-summary-section-title">
+                {hasPrevComparison
+                  ? "Biểu đồ Rep TB / Set (Buổi trước vs Hôm nay)"
+                  : "Biểu đồ Rep TB / Set hôm nay"}
+              </h3>
+            </div>
+            <div style={{ width: "100%", height: 185 }}>
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart
+                  data={chartData}
+                  margin={{ top: 8, right: 12, left: -12, bottom: 4 }}
+                >
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                  <XAxis
+                    dataKey="name"
+                    tick={{ fontSize: 11, fill: "#64748b" }}
+                    axisLine={{ stroke: "#cbd5e1" }}
+                  />
+                  <YAxis
+                    allowDecimals={false}
+                    tick={{ fontSize: 11, fill: "#64748b" }}
+                    axisLine={{ stroke: "#cbd5e1" }}
+                  />
+                  <Tooltip
+                    formatter={(val, name) => [
+                      `${formatNumber(val)} rep/set`,
+                      name === "prev_avg_reps" ? "Buổi trước" : "Hôm nay",
+                    ]}
+                    labelFormatter={(_lbl, payload) =>
+                      payload?.[0]?.payload?.fullName || ""
+                    }
+                  />
+                  {hasPrevComparison && (
+                    <Bar
+                      dataKey="prev_avg_reps"
+                      name="prev_avg_reps"
+                      fill="#cbd5e1"
+                      radius={[4, 4, 0, 0]}
+                    />
+                  )}
+                  <Bar
+                    dataKey="today_avg_reps"
+                    name="today_avg_reps"
+                    fill="#059669"
+                    radius={[4, 4, 0, 0]}
+                  />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+        )}
 
         {/* Tóm tắt ghi chú Rep Max / Min cho các bài đã tập */}
         {notices.length > 0 && (

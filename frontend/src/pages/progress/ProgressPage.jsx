@@ -1,7 +1,6 @@
 import {
   AlertCircle,
   BarChart3,
-  Check,
   CheckCircle2,
   ChevronDown,
   ChevronLeft,
@@ -170,7 +169,10 @@ export default function ProgressPage() {
   );
 
   const [calendarDaysMap, setCalendarDaysMap] = useState({});
+  const [calendarSessionsMap, setCalendarSessionsMap] = useState({});
+  const [weeklySummary, setWeeklySummary] = useState(null);
   const [dayModalOpen, setDayModalOpen] = useState(false);
+  const [makeUpMode, setMakeUpMode] = useState(false);
   const [dayData, setDayData] = useState(null);
   const [draftExercises, setDraftExercises] = useState([]);
   const [dayLoading, setDayLoading] = useState(false);
@@ -192,7 +194,17 @@ export default function ProgressPage() {
   const [summaryModalOpen, setSummaryModalOpen] = useState(false);
 
   const minMonthDate = useMemo(() => parseYMD(minMonthStart), [minMonthStart]);
-  const todayDate = useMemo(() => parseYMD(todayStr), [todayStr]);
+  const isFutureSelected = selectedDate > todayStr;
+  const isRestDaySelected = useMemo(() => {
+    const dObj = parseYMD(selectedDate);
+    const weekdayCode = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][
+      dObj.getDay()
+    ];
+    return (
+      Object.keys(calendarSessionsMap).length > 0 &&
+      !calendarSessionsMap[weekdayCode]
+    );
+  }, [selectedDate, calendarSessionsMap]);
 
   // Tính danh sách ngày hiển thị trong Calendar (tuần hoặc tháng)
   const visibleCalendarDates = useMemo(() => {
@@ -229,19 +241,8 @@ export default function ProgressPage() {
     return prevMonth >= minMonthDate;
   }, [calendarExpanded, viewAnchorDate, minMonthDate]);
 
-  // Chỉ cho phép chuyển sang tuần/tháng tiếp theo nếu có ngày <= hôm nay
-  const canGoNext = useMemo(() => {
-    if (!calendarExpanded) {
-      const nextWeekMonday = addDays(getMondayOfWeek(viewAnchorDate), 7);
-      return nextWeekMonday <= todayDate;
-    }
-    const nextMonth = new Date(
-      viewAnchorDate.getFullYear(),
-      viewAnchorDate.getMonth() + 1,
-      1
-    );
-    return nextMonth <= todayDate;
-  }, [calendarExpanded, viewAnchorDate, todayDate]);
+  // Cho phép chuyển sang tuần/tháng tiếp theo để xem trước các buổi tập sắp tới
+  const canGoNext = true;
 
   const fetchCalendarRange = useCallback(async (startStr, endStr) => {
     try {
@@ -254,6 +255,11 @@ export default function ProgressPage() {
         nextMap[item.logged_date] = item;
       }
       setCalendarDaysMap(nextMap);
+      const nextSessMap = {};
+      for (const s of data?.sessions || []) {
+        if (s.day) nextSessMap[s.day] = s;
+      }
+      setCalendarSessionsMap(nextSessMap);
     } catch {
       // Lỗi sẽ được hiển thị ở phần tải ngày nếu cần
     }
@@ -265,13 +271,24 @@ export default function ProgressPage() {
       setLoggedSessionsCount(
         Number(
           data?.total_days ??
-            (Array.isArray(data?.sessions_by_date)
-              ? data.sessions_by_date.length
-              : 0)
+          (Array.isArray(data?.sessions_by_date)
+            ? data.sessions_by_date.length
+            : 0)
         )
       );
     } catch {
       setLoggedSessionsCount(0);
+    }
+  }, []);
+
+  const anchorDateStr = useMemo(() => toYMD(viewAnchorDate), [viewAnchorDate]);
+
+  const fetchWeeklySummary = useCallback(async (dateStr) => {
+    try {
+      const data = await progressService.getWeeklySummary(dateStr);
+      setWeeklySummary(data);
+    } catch {
+      // Giữ nguyên state hiện tại nếu lỗi tạm thời
     }
   }, []);
 
@@ -312,6 +329,11 @@ export default function ProgressPage() {
           nextMap[item.logged_date] = item;
         }
         setCalendarDaysMap(nextMap);
+        const nextSessMap = {};
+        for (const s of data?.sessions || []) {
+          if (s.day) nextSessMap[s.day] = s;
+        }
+        setCalendarSessionsMap(nextSessMap);
       } catch {
         // Lỗi tải chi tiết sẽ được hiển thị ở phần ngày đang chọn
       }
@@ -381,9 +403,9 @@ export default function ProgressPage() {
           setLoggedSessionsCount(
             Number(
               data?.total_days ??
-                (Array.isArray(data?.sessions_by_date)
-                  ? data.sessions_by_date.length
-                  : 0)
+              (Array.isArray(data?.sessions_by_date)
+                ? data.sessions_by_date.length
+                : 0)
             )
           );
         }
@@ -399,6 +421,28 @@ export default function ProgressPage() {
       isMounted = false;
     };
   }, []);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    async function runWeeklySummaryLoad() {
+      try {
+        const data = await progressService.getWeeklySummary(anchorDateStr);
+        if (isMounted) {
+          setWeeklySummary(data);
+        }
+      } catch {
+        if (isMounted) {
+          setWeeklySummary(null);
+        }
+      }
+    }
+
+    runWeeklySummaryLoad();
+    return () => {
+      isMounted = false;
+    };
+  }, [anchorDateStr]);
 
   function handlePrevCalendar() {
     if (!canGoPrev) return;
@@ -430,7 +474,8 @@ export default function ProgressPage() {
 
   function handleSelectDay(dateObj) {
     const str = toYMD(dateObj);
-    if (dateObj < minMonthDate || str > todayStr) return;
+    if (dateObj < minMonthDate) return;
+    setMakeUpMode(false);
     setSelectedDate(str);
     setViewAnchorDate(dateObj);
     setDayModalOpen(true);
@@ -461,33 +506,6 @@ export default function ProgressPage() {
         return {
           ...ex,
           draftSets: [...ex.draftSets, nextSet],
-        };
-      })
-    );
-  }
-
-  function handleQuickFillSet(exerciseId, setIdx) {
-    setDraftExercises((prev) =>
-      prev.map((ex) => {
-        if (ex.exercise_id !== exerciseId) return ex;
-        return {
-          ...ex,
-          draftSets: ex.draftSets.map((s, idx) => {
-            if (idx !== setIdx) return s;
-            const hasReps = s.reps !== "" && Number(s.reps) > 0;
-            if (hasReps) {
-              return { ...s, weight_kg: "", reps: "" };
-            }
-            return {
-              ...s,
-              weight_kg:
-                s.weight_kg !== "" ? s.weight_kg : s.placeholder_weight || "0",
-              reps:
-                s.reps !== ""
-                  ? s.reps
-                  : s.placeholder_reps || String(ex.planned_reps || 10),
-            };
-          }),
         };
       })
     );
@@ -573,6 +591,7 @@ export default function ProgressPage() {
       await Promise.all([
         fetchCalendarRange(calendarRangeStart, calendarRangeEnd),
         fetchLoggedExercises(),
+        fetchWeeklySummary(anchorDateStr),
       ]);
       setModalRefreshKey((k) => k + 1);
       if (updated?.is_saved && updated?.session_summary) {
@@ -621,137 +640,209 @@ export default function ProgressPage() {
       <section className="card progress-unified-card">
         <div className="progress-unified-section">
           <div className="progress-cal-topbar">
-          <div className="progress-cal-title-group">
-            <div>
-              <h1 className="progress-cal-month">{headerMonthLabel}</h1>
-              <p className="progress-cal-sub">
-                Chọn ngày trên lịch để ghi nhận hiệp tập, mức tạ và số reps
-              </p>
+            <div className="progress-cal-title-group">
+              <div>
+                <h1 className="progress-cal-month">{headerMonthLabel}</h1>
+                <p className="progress-cal-sub">
+                  Chọn ngày trên lịch để ghi nhận hiệp tập, mức tạ và số reps
+                </p>
+              </div>
             </div>
-          </div>
 
-          <div className="progress-cal-actions">
-            <button
-              type="button"
-              className="progress-cal-nav-btn"
-              onClick={handlePrevCalendar}
-              disabled={!canGoPrev}
-              aria-label={calendarExpanded ? "Tháng trước" : "Tuần trước"}
-              title={
-                canGoPrev
-                  ? calendarExpanded
-                    ? "Tháng trước"
-                    : "Tuần trước"
-                  : "Đã tới tháng tạo tài khoản"
-              }
-            >
-              <ChevronLeft size={16} />
-            </button>
-            <button
-              type="button"
-              className="progress-cal-today-btn"
-              onClick={handleJumpToday}
-            >
-              Hôm nay
-            </button>
-            <button
-              type="button"
-              className="progress-cal-nav-btn"
-              onClick={handleNextCalendar}
-              disabled={!canGoNext}
-              aria-label={calendarExpanded ? "Tháng sau" : "Tuần sau"}
-              title={
-                canGoNext
-                  ? calendarExpanded
-                    ? "Tháng sau"
-                    : "Tuần sau"
-                  : "Không thể chọn ngày trong tương lai"
-              }
-            >
-              <ChevronRight size={16} />
-            </button>
-
-            <button
-              type="button"
-              className="progress-cal-expand-btn"
-              onClick={() => setCalendarExpanded((prev) => !prev)}
-              aria-expanded={calendarExpanded}
-            >
-              {calendarExpanded ? (
-                <>
-                  <ChevronUp size={15} />
-                  <span>Thu gọn tuần</span>
-                </>
-              ) : (
-                <>
-                  <ChevronDown size={15} />
-                  <span>Mở rộng lịch</span>
-                </>
-              )}
-            </button>
-          </div>
-        </div>
-
-        {/* Lịch dạng iPhone (7 cột T2 -> CN) */}
-        <div className="progress-cal-weekdays">
-          {WEEKDAY_SHORT.map((lbl) => (
-            <div key={lbl} className="progress-cal-weekday">
-              {lbl}
-            </div>
-          ))}
-        </div>
-
-        <div
-          className={
-            calendarExpanded
-              ? "progress-cal-grid expanded"
-              : "progress-cal-grid week"
-          }
-        >
-          {visibleCalendarDates.map((dObj) => {
-            const dStr = toYMD(dObj);
-            const isBeforeAccount = dObj < minMonthDate;
-            const isFuture = dStr > todayStr;
-            const isDisabledDay = isBeforeAccount || isFuture;
-            const isOutsideMonth =
-              calendarExpanded &&
-              dObj.getMonth() !== viewAnchorDate.getMonth();
-            const isSelected = dStr === selectedDate;
-            const isToday = dStr === todayStr;
-            const dayLog = calendarDaysMap[dStr];
-            const pct = dayLog ? Math.round(dayLog.completion_pct || 0) : null;
-
-            return (
+            <div className="progress-cal-actions">
               <button
-                key={dStr}
                 type="button"
-                disabled={isDisabledDay}
-                onClick={() => handleSelectDay(dObj)}
-                className={[
-                  "progress-cal-cell",
-                  isSelected ? "selected" : "",
-                  isToday ? "today" : "",
-                  isDisabledDay ? "disabled" : "",
-                  isOutsideMonth ? "muted" : "",
-                  dayLog ? "logged" : "",
-                  pct === 100 ? "full" : "",
-                ]
-                  .filter(Boolean)
-                  .join(" ")}
+                className="progress-cal-nav-btn"
+                onClick={handlePrevCalendar}
+                disabled={!canGoPrev}
+                aria-label={calendarExpanded ? "Tháng trước" : "Tuần trước"}
+                title={
+                  canGoPrev
+                    ? calendarExpanded
+                      ? "Tháng trước"
+                      : "Tuần trước"
+                    : "Đã tới tháng tạo tài khoản"
+                }
               >
-                <span className="progress-cal-day-num">{dObj.getDate()}</span>
-                {dayLog ? (
-                  <span className="progress-cal-day-pill">
-                    B{dayLog.session_number} · {pct}%
-                  </span>
+                <ChevronLeft size={16} />
+              </button>
+              <button
+                type="button"
+                className="progress-cal-today-btn"
+                onClick={handleJumpToday}
+              >
+                Hôm nay
+              </button>
+              <button
+                type="button"
+                className="progress-cal-nav-btn"
+                onClick={handleNextCalendar}
+                disabled={!canGoNext}
+                aria-label={calendarExpanded ? "Tháng sau" : "Tuần sau"}
+                title={
+                  canGoNext
+                    ? calendarExpanded
+                      ? "Tháng sau"
+                      : "Tuần sau"
+                    : "Không thể chọn ngày trong tương lai"
+                }
+              >
+                <ChevronRight size={16} />
+              </button>
+
+              <button
+                type="button"
+                className="progress-cal-expand-btn"
+                onClick={() => setCalendarExpanded((prev) => !prev)}
+                aria-expanded={calendarExpanded}
+              >
+                {calendarExpanded ? (
+                  <>
+                    <ChevronUp size={15} />
+                    <span>Thu gọn tuần</span>
+                  </>
                 ) : (
-                  <span className="progress-cal-day-dot" aria-hidden="true" />
+                  <>
+                    <ChevronDown size={15} />
+                    <span>Mở rộng lịch</span>
+                  </>
                 )}
               </button>
-            );
-          })}
+            </div>
+          </div>
+
+          {/* Lịch dạng iPhone (7 cột T2 -> CN) */}
+          <div className="progress-cal-weekdays">
+            {WEEKDAY_SHORT.map((lbl) => (
+              <div key={lbl} className="progress-cal-weekday">
+                {lbl}
+              </div>
+            ))}
+          </div>
+
+          <div
+            className={
+              calendarExpanded
+                ? "progress-cal-grid expanded"
+                : "progress-cal-grid week"
+            }
+          >
+            {visibleCalendarDates.map((dObj) => {
+              const dStr = toYMD(dObj);
+              const isBeforeAccount = dObj < minMonthDate;
+              const isFuture = dStr > todayStr;
+              const isDisabledDay = isBeforeAccount;
+              const isOutsideMonth =
+                calendarExpanded &&
+                dObj.getMonth() !== viewAnchorDate.getMonth();
+              const isSelected = dStr === selectedDate;
+              const isToday = dStr === todayStr;
+              const dayLog = calendarDaysMap[dStr];
+              const pct = dayLog ? Math.round(dayLog.completion_pct || 0) : null;
+              const weekdayCode = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][
+                dObj.getDay()
+              ];
+              const scheduledSess = calendarSessionsMap[weekdayCode];
+
+              return (
+                <button
+                  key={dStr}
+                  type="button"
+                  disabled={isDisabledDay}
+                  onClick={() => handleSelectDay(dObj)}
+                  className={[
+                    "progress-cal-cell",
+                    isSelected ? "selected" : "",
+                    isToday ? "today" : "",
+                    isDisabledDay ? "disabled" : "",
+                    isFuture ? "future" : "",
+                    isOutsideMonth ? "muted" : "",
+                    dayLog ? "logged" : "",
+                    pct === 100 ? "full" : "",
+                  ]
+                    .filter(Boolean)
+                    .join(" ")}
+                >
+                  <span className="progress-cal-day-num">{dObj.getDate()}</span>
+                  {dayLog ? (
+                    <span className="progress-cal-day-pill">
+                      B{dayLog.session_number} · {pct}%
+                    </span>
+                  ) : !isDisabledDay && scheduledSess ? (
+                    <span className="progress-cal-day-pill planned">
+                      B{scheduledSess.session_number} · {scheduledSess.exercise_count} bài
+                    </span>
+                  ) : !isDisabledDay ? (
+                    <span className="progress-cal-day-rest">Nghỉ</span>
+                  ) : (
+                    <span className="progress-cal-day-dot" aria-hidden="true" />
+                  )}
+                </button>
+              );
+            })}
           </div>
         </div>
+
+        {/* KHÉP KÍN VÒNG LẶP: TỔNG QUAN TUẦN & VOLUME THEO SET */}
+        {weeklySummary?.has_workout_plan && (
+          <div className="progress-unified-section progress-unified-divider progress-weekly-overview">
+            <div className="progress-weekly-header">
+              <div>
+                <h2 className="card-title" style={{ margin: 0 }}>
+                  Tổng quan tuần ({formatViDateShort(weeklySummary.week_start)} –{" "}
+                  {formatViDateShort(weeklySummary.week_end)})
+                </h2>
+                <p className="page-description" style={{ margin: "2px 0 0" }}>
+                  Đối chiếu lịch tập thực tế với kế hoạch &amp; tổng số set từng
+                  nhóm cơ (ngưỡng chuẩn: 10–20 sets/tuần)
+                </p>
+              </div>
+              <div className="progress-weekly-kpis">
+                <span className="badge badge-success">
+                  {weeklySummary.completed_sessions}/
+                  {weeklySummary.planned_sessions} buổi (
+                  {Math.round(weeklySummary.adherence_pct || 0)}%)
+                </span>
+                <span className="badge">
+                  {weeklySummary.completed_total_sets}/
+                  {weeklySummary.planned_total_sets} sets
+                </span>
+              </div>
+            </div>
+
+            <div className="progress-weekly-bar-track" aria-hidden="true">
+              <div
+                className="progress-weekly-bar-fill"
+                style={{
+                  width: `${Math.min(100, Math.round(weeklySummary.adherence_pct || 0))}%`,
+                }}
+              />
+            </div>
+
+            {Array.isArray(weeklySummary.muscle_volumes) &&
+              weeklySummary.muscle_volumes.length > 0 && (
+                <div className="progress-muscle-vol-grid">
+                  {weeklySummary.muscle_volumes.map((item) => (
+                    <div
+                      key={item.target_muscle}
+                      className={`progress-muscle-vol-item status-${item.status}`}
+                    >
+                      <span className="progress-muscle-vol-name">
+                        {MUSCLE_LABELS[item.target_muscle] ||
+                          item.target_muscle}
+                      </span>
+                      <div className="progress-muscle-vol-meta">
+                        <strong>{item.sets} sets</strong>
+                        <span className="progress-muscle-vol-tag">
+                          {item.status_label}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+          </div>
+        )}
 
         <Link
           to="/progress/exercises"
@@ -799,7 +890,9 @@ export default function ProgressPage() {
                   id="progress-day-modal-title"
                   className="progress-session-title"
                 >
-                  {dayData?.has_workout_plan
+                  {isRestDaySelected && !dayData?.is_saved && !makeUpMode
+                    ? "Ngày nghỉ ngơi & phục hồi"
+                    : dayData?.has_workout_plan
                     ? `Buổi ${dayData.session_number} — ${dayData.session_name}`
                     : "Ghi nhận buổi tập"}
                 </h2>
@@ -843,6 +936,26 @@ export default function ProgressPage() {
                   Đi tới Lịch tập luyện
                 </Link>
               </div>
+            ) : isRestDaySelected && !dayData?.is_saved && !makeUpMode ? (
+              <div className="workout-empty">
+                <h3 className="workout-empty-title">
+                  Ngày nghỉ ngơi &amp; phục hồi cơ bắp
+                </h3>
+                <p className="workout-empty-desc">
+                  Ngày {formatViDateShort(selectedDate)} không có lịch tập. Hãy
+                  dành thời gian nghỉ ngơi, ăn đủ chất và ngủ đủ giấc để cơ bắp
+                  phục hồi tốt nhất.
+                </p>
+                {!isFutureSelected && (
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    onClick={() => setMakeUpMode(true)}
+                  >
+                    Tập bù vào ngày này
+                  </button>
+                )}
+              </div>
             ) : (
               <>
                 <div className="progress-day-modal-controls">
@@ -876,17 +989,6 @@ export default function ProgressPage() {
                     {dayData?.is_saved && dayData?.session_summary && (
                       <button
                         type="button"
-                        className="btn btn-secondary"
-                        onClick={() => setSummaryModalOpen(true)}
-                      >
-                        <BarChart3 size={16} />
-                        <span>Xem thống kê</span>
-                      </button>
-                    )}
-
-                    {dayData?.is_saved && dayData?.session_summary && (
-                      <button
-                        type="button"
                         className="btn btn-secondary progress-summary-open-btn"
                         onClick={() => setSummaryModalOpen(true)}
                       >
@@ -895,17 +997,33 @@ export default function ProgressPage() {
                       </button>
                     )}
 
-                    <button
-                      type="button"
-                      className="btn btn-primary"
-                      onClick={handleSaveDay}
-                      disabled={saving}
-                    >
-                      <Save size={16} />
-                      <span>{saving ? "Đang lưu..." : "Lưu buổi tập"}</span>
-                    </button>
+                    {!isFutureSelected && (
+                      <button
+                        type="button"
+                        className="btn btn-primary"
+                        onClick={handleSaveDay}
+                        disabled={saving}
+                      >
+                        <Save size={16} />
+                        <span>
+                          {saving ? "Đang hoàn thành..." : "Hoàn thành buổi tập"}
+                        </span>
+                      </button>
+                    )}
                   </div>
                 </div>
+
+                {isFutureSelected && (
+                  <div className="ex-modal-trend-banner tone-info" style={{ marginBottom: 14 }}>
+                    Đang xem trước lịch tập ngày {formatViDateShort(selectedDate)} — Bạn có thể chuyển tab Buổi 1, 2, 3... để xem các buổi tiếp theo và ghi nhận kết quả khi tới ngày tập.
+                  </div>
+                )}
+
+                {!isFutureSelected && isRestDaySelected && !dayData?.is_saved && (
+                  <div className="ex-modal-trend-banner tone-info" style={{ marginBottom: 14 }}>
+                    Ngày {formatViDateShort(selectedDate)} là <strong>ngày nghỉ</strong> theo lịch tuần của bạn — nếu muốn tập bù, bạn có thể chọn buổi bên trên và ghi nhận kết quả.
+                  </div>
+                )}
 
                 {/* Thanh tiến độ % hoàn thành của buổi tập */}
                 <div className="progress-completion-box">
@@ -918,9 +1036,6 @@ export default function ProgressPage() {
                       bài đã tập)
                     </span>
                     <div className="progress-completion-right">
-                      <span className="progress-volume-chip">
-                        Tổng Volume: {formatNumber(liveProgress.totalVolume)} kg
-                      </span>
                       <span className="progress-pct-text">
                         {liveProgress.pct}%
                       </span>
@@ -941,13 +1056,6 @@ export default function ProgressPage() {
                       (s) => Number(s.reps) > 0
                     );
                     const exCompleted = validSets.length > 0;
-                    const exVolume = validSets.reduce(
-                      (acc, s) =>
-                        acc +
-                        Math.max(0, Number(s.weight_kg) || 0) *
-                          Math.max(0, Number(s.reps) || 0),
-                      0
-                    );
                     const repNotice = evaluateExerciseRepNotice(validSets, {
                       ...ex,
                       total_rows: ex.draftSets.length,
@@ -999,11 +1107,6 @@ export default function ProgressPage() {
                           </div>
 
                           <div className="progress-ex-status-group">
-                            {exVolume > 0 && (
-                              <span className="badge">
-                                Volume: {formatNumber(exVolume)} kg
-                              </span>
-                            )}
                             {exCompleted ? (
                               <span className="progress-status-pill done">
                                 <CheckCircle2 size={14} />
@@ -1017,11 +1120,11 @@ export default function ProgressPage() {
                           </div>
                         </div>
 
-                        {!hasLoggedToday && ex.draftSets.length > 0 && (
+                        {!hasLoggedToday && !isFutureSelected && ex.draftSets.length > 0 && (
                           <div className="progress-prefill-hint">
                             {hasPrevCarryover
-                              ? `Số mờ là kết quả gần nhất ngày ${formatViDateShort(ex.previous_logged_date)} — chạm ✓ để điền nhanh hoặc nhập số mới.`
-                              : `Số reps mờ theo lịch tập đã tạo (${ex.planned_reps} reps) — chạm ✓ để điền nhanh hoặc tự nhập.`}
+                              ? `Số mờ là kết quả gần nhất ngày ${formatViDateShort(ex.previous_logged_date)} của cùng buổi tập này — nhập số liệu mới bên dưới.`
+                              : `Số reps mờ theo lịch tập đã tạo (${ex.planned_reps} reps) — nhập số liệu thực tế của bạn bên dưới.`}
                           </div>
                         )}
 
@@ -1033,19 +1136,15 @@ export default function ProgressPage() {
                                   <th style={{ width: 52 }}>Set</th>
                                   <th>Tạ (kg)</th>
                                   <th>Reps</th>
-                                  <th className="progress-col-vol">Volume</th>
-                                  <th style={{ width: 44 }} aria-label="Chốt nhanh"></th>
-                                  <th style={{ width: 42 }} aria-label="Xóa"></th>
+                                  {!isFutureSelected && (
+                                    <th style={{ width: 42 }} aria-label="Xóa"></th>
+                                  )}
                                 </tr>
                               </thead>
                               <tbody>
                                 {ex.draftSets.map((s, setIdx) => {
                                   const isSetDone =
                                     s.reps !== "" && Number(s.reps) > 0;
-                                  const vol = isSetDone
-                                    ? Math.max(0, Number(s.weight_kg) || 0) *
-                                      Math.max(0, Number(s.reps) || 0)
-                                    : 0;
                                   return (
                                     <tr
                                       key={setIdx}
@@ -1065,6 +1164,7 @@ export default function ProgressPage() {
                                           step="0.5"
                                           inputMode="decimal"
                                           className="progress-set-input"
+                                          disabled={isFutureSelected}
                                           aria-label={`Mức tạ hiệp ${setIdx + 1}`}
                                           placeholder={
                                             s.placeholder_weight ?? "0"
@@ -1087,6 +1187,7 @@ export default function ProgressPage() {
                                           step="1"
                                           inputMode="numeric"
                                           className="progress-set-input"
+                                          disabled={isFutureSelected}
                                           aria-label={`Số reps hiệp ${setIdx + 1}`}
                                           placeholder={
                                             s.placeholder_reps ??
@@ -1103,55 +1204,24 @@ export default function ProgressPage() {
                                           }
                                         />
                                       </td>
-                                      <td className="progress-set-vol progress-col-vol">
-                                        {isSetDone
-                                          ? `${formatNumber(vol)} kg`
-                                          : "—"}
-                                      </td>
-                                      <td>
-                                        <button
-                                          type="button"
-                                          className={
-                                            isSetDone
-                                              ? "progress-set-check-btn done"
-                                              : "progress-set-check-btn"
-                                          }
-                                          onClick={() =>
-                                            handleQuickFillSet(
-                                              ex.exercise_id,
-                                              setIdx
-                                            )
-                                          }
-                                          aria-label={
-                                            isSetDone
-                                              ? `Bỏ chọn hiệp ${setIdx + 1}`
-                                              : `Áp dụng nhanh hiệp ${setIdx + 1}`
-                                          }
-                                          title={
-                                            isSetDone
-                                              ? "Đã nhập (nhấn để xóa nhanh)"
-                                              : "Chạm để áp dụng số mờ"
-                                          }
-                                        >
-                                          <Check size={15} />
-                                        </button>
-                                      </td>
-                                      <td>
-                                        <button
-                                          type="button"
-                                          className="progress-set-del-btn"
-                                          onClick={() =>
-                                            handleRemoveSet(
-                                              ex.exercise_id,
-                                              setIdx
-                                            )
-                                          }
-                                          aria-label={`Xóa hiệp ${setIdx + 1}`}
-                                          title="Xóa set"
-                                        >
-                                          <Trash2 size={15} />
-                                        </button>
-                                      </td>
+                                      {!isFutureSelected && (
+                                        <td>
+                                          <button
+                                            type="button"
+                                            className="progress-set-del-btn"
+                                            onClick={() =>
+                                              handleRemoveSet(
+                                                ex.exercise_id,
+                                                setIdx
+                                              )
+                                            }
+                                            aria-label={`Xóa hiệp ${setIdx + 1}`}
+                                            title="Xóa set"
+                                          >
+                                            <Trash2 size={15} />
+                                          </button>
+                                        </td>
+                                      )}
                                     </tr>
                                   );
                                 })}
@@ -1188,16 +1258,18 @@ export default function ProgressPage() {
                           </div>
                         )}
 
-                        <div className="progress-ex-footer">
-                          <button
-                            type="button"
-                            className="progress-add-set-btn"
-                            onClick={() => handleAddSet(ex.exercise_id)}
-                          >
-                            <Plus size={15} />
-                            <span>Thêm set</span>
-                          </button>
-                        </div>
+                        {!isFutureSelected && (
+                          <div className="progress-ex-footer">
+                            <button
+                              type="button"
+                              className="progress-add-set-btn"
+                              onClick={() => handleAddSet(ex.exercise_id)}
+                            >
+                              <Plus size={15} />
+                              <span>Thêm set</span>
+                            </button>
+                          </div>
+                        )}
                       </article>
                     );
                   })}
