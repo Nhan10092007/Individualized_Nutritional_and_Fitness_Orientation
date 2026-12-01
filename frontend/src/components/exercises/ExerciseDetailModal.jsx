@@ -42,11 +42,16 @@ function ExerciseDetailModalInner({
   loading,
   error,
   refreshKey,
+  hideMedicalTab,
   onClose,
 }) {
   const [activeTab, setActiveTab] = useState("overview");
   const [progressData, setProgressData] = useState(null);
   const [progressLoading, setProgressLoading] = useState(false);
+
+  const visibleTabs = hideMedicalTab
+    ? MODAL_TABS.filter((tab) => tab.key !== "medical")
+    : MODAL_TABS;
 
   const exerciseId = exercise?.id;
 
@@ -96,7 +101,7 @@ function ExerciseDetailModalInner({
       {/* Top 4-Tab Bar + Close Button */}
       <div className="ex-modal-topbar">
         <div className="ex-modal-tabs" role="tablist" aria-label="Thông tin bài tập">
-          {MODAL_TABS.map((tab) => {
+          {visibleTabs.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.key;
             return (
@@ -506,6 +511,7 @@ export default function ExerciseDetailModal({
   loading = false,
   error = "",
   refreshKey = 0,
+  hideMedicalTab = false,
   onClose,
 }) {
   useEffect(() => {
@@ -537,6 +543,7 @@ export default function ExerciseDetailModal({
         loading={loading}
         error={error}
         refreshKey={refreshKey}
+        hideMedicalTab={hideMedicalTab}
         onClose={onClose}
       />
     </div>

@@ -1,17 +1,10 @@
-import { ArrowLeft, ChevronRight } from "lucide-react";
+import { ArrowLeft, Calendar, ChevronRight } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import ExerciseDetailModal from "../../components/exercises/ExerciseDetailModal";
 import { MUSCLE_LABELS } from "../../constants/exerciseLabels";
 import { getApiErrorMessage } from "../../services/api";
 import { progressService } from "../../services/progressService";
-
-function formatViDateShort(ymd) {
-  if (!ymd) return "-";
-  const [y, m, d] = String(ymd).split("-");
-  if (!y || !m || !d) return ymd;
-  return `${d}/${m}/${y}`;
-}
 
 function formatNumber(val) {
   const num = Number(val || 0);
@@ -20,7 +13,8 @@ function formatNumber(val) {
 }
 
 export default function ProgressExercisesPage() {
-  const [exercises, setExercises] = useState([]);
+  const [sessionsByDate, setSessionsByDate] = useState([]);
+  const [totalExercisesCount, setTotalExercisesCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -36,14 +30,17 @@ export default function ProgressExercisesPage() {
       try {
         const data = await progressService.getLoggedExercises();
         if (isMounted) {
-          setExercises(Array.isArray(data?.exercises) ? data.exercises : []);
+          setSessionsByDate(
+            Array.isArray(data?.sessions_by_date) ? data.sessions_by_date : []
+          );
+          setTotalExercisesCount(Number(data?.total || 0));
         }
       } catch (err) {
         if (isMounted) {
           setError(
             getApiErrorMessage(
               err,
-              "Không thể tải danh sách bài tập đã ghi nhận."
+              "Không thể tải lịch sử lưu trữ buổi tập."
             )
           );
         }
@@ -78,16 +75,17 @@ export default function ProgressExercisesPage() {
             </Link>
 
             <span className="badge badge-success">
-              {exercises.length} bài tập đã ghi nhận
+              {sessionsByDate.length} buổi tập đã ghi nhận ·{" "}
+              {totalExercisesCount} bài tập
             </span>
           </div>
 
           <div className="progress-exercises-title-row">
             <div>
-              <h1 className="progress-cal-month">Exercises</h1>
+              <h1 className="progress-cal-month">Các buổi tập đã ghi nhận</h1>
               <p className="progress-cal-sub">
-                Danh sách các bài tập bạn đã tập. Bấm vào từng bài để xem biểu đồ
-                mức tạ, volume và lịch sử chi tiết.
+                Các buổi tập đã lưu được sắp xếp theo từng ngày. Bấm vào từng
+                bài tập để xem biểu đồ mức tạ, volume và lịch sử chi tiết.
               </p>
             </div>
           </div>
@@ -97,62 +95,104 @@ export default function ProgressExercisesPage() {
           {loading ? (
             <div className="progress-unified-section">
               <p className="page-description" style={{ margin: 0 }}>
-                Đang tải danh sách bài tập...
+                Đang tải lịch sử các ngày tập...
               </p>
             </div>
-          ) : exercises.length === 0 ? (
+          ) : sessionsByDate.length === 0 ? (
             <div className="progress-unified-section workout-empty">
               <h2 className="workout-empty-title">
-                Chưa có bài tập nào được ghi nhận
+                Chưa có buổi tập nào được lưu trữ
               </h2>
               <p className="workout-empty-desc">
                 Hãy quay lại trang Tiến độ, chọn một ngày trên lịch và lưu các
-                set tập để theo dõi tại đây.
+                set tập để xem lại lịch sử theo ngày tại đây.
               </p>
               <Link to="/progress" className="btn btn-primary">
                 Quay lại ghi nhận buổi tập
               </Link>
             </div>
           ) : (
-            <div className="progress-ex-vertical-list">
-              {exercises.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  className="progress-ex-list-row"
-                  onClick={() => handleOpenExercise(item)}
+            <div className="progress-archive-days">
+              {sessionsByDate.map((dayGroup) => (
+                <div
+                  key={dayGroup.logged_date}
+                  className="progress-archive-day-card"
                 >
-                  <div className="progress-ex-list-left">
-                    <div className="progress-ex-list-name">{item.name_en}</div>
-                    <div className="progress-ex-list-sub">
-                      <span>{item.name_vi}</span>
-                      <span>·</span>
-                      <span>
-                        {MUSCLE_LABELS[item.target_muscle] || item.target_muscle}
+                  <div className="progress-archive-day-head">
+                    <div className="progress-archive-day-title">
+                      <span className="progress-archive-day-date">
+                        <Calendar size={15} aria-hidden="true" />
+                        <span>{dayGroup.date_display}</span>
+                      </span>
+                      <span className="progress-archive-day-session">
+                        Buổi {dayGroup.session_number} — {dayGroup.session_name}
+                      </span>
+                    </div>
+
+                    <div className="progress-archive-day-badges">
+                      <span className="badge badge-success">
+                        {Math.round(dayGroup.completion_pct || 0)}% hoàn thành
+                      </span>
+                      <span className="badge">
+                        {dayGroup.exercises.length} bài · {dayGroup.total_sets}{" "}
+                        sets
                       </span>
                     </div>
                   </div>
 
-                  <div className="progress-ex-list-right">
-                    <span className="progress-ex-list-metric">
-                      Tạ cao nhất:{" "}
-                      <strong>{formatNumber(item.max_weight_kg)} kg</strong>
-                    </span>
-                    <span className="progress-ex-list-metric">
-                      Volume cao nhất:{" "}
-                      <strong>
-                        {formatNumber(item.max_session_volume_kg)} kg
-                      </strong>
-                    </span>
-                    <span className="progress-ex-list-metric muted">
-                      {item.sessions_count} buổi · {item.total_sets} sets
-                    </span>
-                    <span className="progress-ex-list-metric muted">
-                      Gần nhất: {formatViDateShort(item.last_logged_date)}
-                    </span>
-                    <ChevronRight size={18} className="progress-ex-list-arrow" />
+                  <div className="progress-ex-vertical-list">
+                    {dayGroup.exercises.map((item) => {
+                      const repsSummary = (item.sets || [])
+                        .map((s) => s.reps)
+                        .join(", ");
+                      return (
+                        <button
+                          key={`${dayGroup.logged_date}-${item.id}`}
+                          type="button"
+                          className="progress-ex-list-row"
+                          onClick={() => handleOpenExercise(item)}
+                        >
+                          <div className="progress-ex-list-left">
+                            <div className="progress-ex-list-name">
+                              {item.name_en}
+                            </div>
+                            <div className="progress-ex-list-sub">
+                              <span>{item.name_vi}</span>
+                              <span>·</span>
+                              <span>
+                                {MUSCLE_LABELS[item.target_muscle] ||
+                                  item.target_muscle}
+                              </span>
+                            </div>
+                          </div>
+
+                          <div className="progress-ex-list-right">
+                            <span className="progress-ex-list-metric">
+                              Tạ cao nhất:{" "}
+                              <strong>
+                                {formatNumber(item.max_weight_kg)} kg
+                              </strong>
+                            </span>
+                            <span className="progress-ex-list-metric">
+                              Volume:{" "}
+                              <strong>
+                                {formatNumber(item.total_volume_kg)} kg
+                              </strong>
+                            </span>
+                            <span className="progress-ex-list-metric muted">
+                              {item.sets_count} sets
+                              {repsSummary ? ` (${repsSummary} reps)` : ""}
+                            </span>
+                            <ChevronRight
+                              size={18}
+                              className="progress-ex-list-arrow"
+                            />
+                          </div>
+                        </button>
+                      );
+                    })}
                   </div>
-                </button>
+                </div>
               ))}
             </div>
           )}
@@ -162,6 +202,7 @@ export default function ProgressExercisesPage() {
       <ExerciseDetailModal
         isOpen={modalOpen}
         exercise={selectedExercise}
+        hideMedicalTab
         onClose={() => setModalOpen(false)}
       />
     </div>

@@ -1,4 +1,7 @@
 import {
+  AlertCircle,
+  BarChart3,
+  Check,
   CheckCircle2,
   ChevronDown,
   ChevronLeft,
@@ -6,18 +9,22 @@ import {
   ChevronUp,
   Plus,
   Save,
+  Sparkles,
   Trash2,
+  TrendingUp,
   X,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import ToastNotice from "../../components/common/ToastNotice";
 import ExerciseDetailModal from "../../components/exercises/ExerciseDetailModal";
+import SessionSummaryModal from "../../components/progress/SessionSummaryModal";
 import { INTENSITY_LABELS, MUSCLE_LABELS } from "../../constants/exerciseLabels";
 import { useAuth } from "../../context/useAuth";
 import { getApiErrorMessage } from "../../services/api";
 import { exerciseService } from "../../services/exerciseService";
 import { progressService } from "../../services/progressService";
+import { evaluateExerciseRepNotice } from "../../utils/progressionHelper";
 
 const WEEKDAY_SHORT = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
 const WEEKDAY_FULL = [
@@ -104,6 +111,53 @@ function getInitialMinMonthStart(createdAt) {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-01`;
 }
 
+function buildDraftExercisesFromDay(exercises) {
+  return (exercises || []).map((ex) => {
+    const loggedSets = ex.logged_sets || [];
+    const prevSets = ex.previous_sets || [];
+    const plannedSetsCount = Math.max(1, Number(ex.planned_sets) || 3);
+    const plannedRepsStr = String(ex.planned_reps || 10);
+
+    if (loggedSets.length > 0) {
+      return {
+        ...ex,
+        draftSets: loggedSets.map((s, idx) => ({
+          weight_kg: String(s.weight_kg),
+          reps: String(s.reps),
+          placeholder_weight:
+            prevSets[idx] != null ? String(prevSets[idx].weight_kg) : "0",
+          placeholder_reps:
+            prevSets[idx] != null
+              ? String(prevSets[idx].reps)
+              : plannedRepsStr,
+        })),
+      };
+    }
+
+    if (prevSets.length > 0) {
+      return {
+        ...ex,
+        draftSets: prevSets.map((ps) => ({
+          weight_kg: "",
+          reps: "",
+          placeholder_weight: String(ps.weight_kg),
+          placeholder_reps: String(ps.reps),
+        })),
+      };
+    }
+
+    return {
+      ...ex,
+      draftSets: Array.from({ length: plannedSetsCount }, () => ({
+        weight_kg: "",
+        reps: "",
+        placeholder_weight: "0",
+        placeholder_reps: plannedRepsStr,
+      })),
+    };
+  });
+}
+
 export default function ProgressPage() {
   const { user } = useAuth();
   const todayStr = useMemo(() => toYMD(new Date()), []);
@@ -122,7 +176,7 @@ export default function ProgressPage() {
   const [dayLoading, setDayLoading] = useState(false);
   const [saving, setSaving] = useState(false);
 
-  const [loggedExercises, setLoggedExercises] = useState([]);
+  const [loggedSessionsCount, setLoggedSessionsCount] = useState(0);
 
   const [error, setError] = useState("");
   const [toastMsg, setToastMsg] = useState("");
@@ -133,6 +187,9 @@ export default function ProgressPage() {
   const [modalLoading, setModalLoading] = useState(false);
   const [modalError, setModalError] = useState("");
   const [modalRefreshKey, setModalRefreshKey] = useState(0);
+
+  // Modal thống kê tổng kết sau buổi tập
+  const [summaryModalOpen, setSummaryModalOpen] = useState(false);
 
   const minMonthDate = useMemo(() => parseYMD(minMonthStart), [minMonthStart]);
   const todayDate = useMemo(() => parseYMD(todayStr), [todayStr]);
@@ -205,9 +262,16 @@ export default function ProgressPage() {
   const fetchLoggedExercises = useCallback(async () => {
     try {
       const data = await progressService.getLoggedExercises();
-      setLoggedExercises(Array.isArray(data?.exercises) ? data.exercises : []);
+      setLoggedSessionsCount(
+        Number(
+          data?.total_days ??
+            (Array.isArray(data?.sessions_by_date)
+              ? data.sessions_by_date.length
+              : 0)
+        )
+      );
     } catch {
-      setLoggedExercises([]);
+      setLoggedSessionsCount(0);
     }
   }, []);
 
@@ -220,14 +284,7 @@ export default function ProgressPage() {
         setMinMonthStart(data.min_month_start);
       }
       setDayData(data);
-      const initialDraft = (data?.exercises || []).map((ex) => ({
-        ...ex,
-        draftSets: (ex.logged_sets || []).map((s) => ({
-          weight_kg: s.weight_kg,
-          reps: s.reps,
-        })),
-      }));
-      setDraftExercises(initialDraft);
+      setDraftExercises(buildDraftExercisesFromDay(data?.exercises));
     } catch (err) {
       setError(
         getApiErrorMessage(err, "Không thể tải dữ liệu tập luyện của ngày này.")
@@ -280,15 +337,7 @@ export default function ProgressPage() {
           setMinMonthStart(data.min_month_start);
         }
         setDayData(data);
-        setDraftExercises(
-          (data?.exercises || []).map((ex) => ({
-            ...ex,
-            draftSets: (ex.logged_sets || []).map((s) => ({
-              weight_kg: s.weight_kg,
-              reps: s.reps,
-            })),
-          }))
-        );
+        setDraftExercises(buildDraftExercisesFromDay(data?.exercises));
       } catch (err) {
         if (isMounted) {
           setError(
@@ -314,13 +363,13 @@ export default function ProgressPage() {
   useEffect(() => {
     if (!dayModalOpen) return undefined;
     function onKeyDown(e) {
-      if (e.key === "Escape" && !modalOpen) {
+      if (e.key === "Escape" && !modalOpen && !summaryModalOpen) {
         setDayModalOpen(false);
       }
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [dayModalOpen, modalOpen]);
+  }, [dayModalOpen, modalOpen, summaryModalOpen]);
 
   useEffect(() => {
     let isMounted = true;
@@ -329,13 +378,18 @@ export default function ProgressPage() {
       try {
         const data = await progressService.getLoggedExercises();
         if (isMounted) {
-          setLoggedExercises(
-            Array.isArray(data?.exercises) ? data.exercises : []
+          setLoggedSessionsCount(
+            Number(
+              data?.total_days ??
+                (Array.isArray(data?.sessions_by_date)
+                  ? data.sessions_by_date.length
+                  : 0)
+            )
           );
         }
       } catch {
         if (isMounted) {
-          setLoggedExercises([]);
+          setLoggedSessionsCount(0);
         }
       }
     }
@@ -392,12 +446,48 @@ export default function ProgressPage() {
       prev.map((ex) => {
         if (ex.exercise_id !== exerciseId) return ex;
         const lastSet = ex.draftSets[ex.draftSets.length - 1];
-        const nextSet = lastSet
-          ? { weight_kg: lastSet.weight_kg, reps: lastSet.reps }
-          : { weight_kg: 0, reps: ex.planned_reps || 10 };
+        const nextSet = {
+          weight_kg: "",
+          reps: "",
+          placeholder_weight:
+            lastSet?.weight_kg !== "" && lastSet?.weight_kg != null
+              ? String(lastSet.weight_kg)
+              : lastSet?.placeholder_weight || "0",
+          placeholder_reps:
+            lastSet?.reps !== "" && lastSet?.reps != null
+              ? String(lastSet.reps)
+              : lastSet?.placeholder_reps || String(ex.planned_reps || 10),
+        };
         return {
           ...ex,
           draftSets: [...ex.draftSets, nextSet],
+        };
+      })
+    );
+  }
+
+  function handleQuickFillSet(exerciseId, setIdx) {
+    setDraftExercises((prev) =>
+      prev.map((ex) => {
+        if (ex.exercise_id !== exerciseId) return ex;
+        return {
+          ...ex,
+          draftSets: ex.draftSets.map((s, idx) => {
+            if (idx !== setIdx) return s;
+            const hasReps = s.reps !== "" && Number(s.reps) > 0;
+            if (hasReps) {
+              return { ...s, weight_kg: "", reps: "" };
+            }
+            return {
+              ...s,
+              weight_kg:
+                s.weight_kg !== "" ? s.weight_kg : s.placeholder_weight || "0",
+              reps:
+                s.reps !== ""
+                  ? s.reps
+                  : s.placeholder_reps || String(ex.planned_reps || 10),
+            };
+          }),
         };
       })
     );
@@ -479,20 +569,15 @@ export default function ProgressPage() {
         payload
       );
       setDayData(updated);
-      setDraftExercises(
-        (updated?.exercises || []).map((ex) => ({
-          ...ex,
-          draftSets: (ex.logged_sets || []).map((s) => ({
-            weight_kg: s.weight_kg,
-            reps: s.reps,
-          })),
-        }))
-      );
+      setDraftExercises(buildDraftExercisesFromDay(updated?.exercises));
       await Promise.all([
         fetchCalendarRange(calendarRangeStart, calendarRangeEnd),
         fetchLoggedExercises(),
       ]);
       setModalRefreshKey((k) => k + 1);
+      if (updated?.is_saved && updated?.session_summary) {
+        setSummaryModalOpen(true);
+      }
       setToastMsg(
         updated?.is_saved
           ? `Đã lưu buổi tập ngày ${formatViDateShort(selectedDate)} (${updated.completion_pct}% hoàn thành)!`
@@ -675,18 +760,18 @@ export default function ProgressPage() {
           <div className="progress-exercise-trigger-left">
             <div style={{ textAlign: "left" }}>
               <h2 className="card-title" style={{ margin: 0 }}>
-                Exercises
+                Các buổi tập đã ghi nhận
               </h2>
               <p className="page-description" style={{ margin: "2px 0 0" }}>
-                Xem danh sách các bài tập bạn đã tập, biểu đồ mức tạ, volume và
-                lịch sử chi tiết
+                Xem lại lịch sử các buổi tập đã lưu theo từng ngày, biểu đồ mức
+                tạ và volume chi tiết
               </p>
             </div>
           </div>
 
           <div className="progress-exercise-trigger-right">
             <span className="badge badge-success">
-              {loggedExercises.length} bài tập đã ghi nhận
+              {loggedSessionsCount} buổi tập đã ghi nhận
             </span>
             <ChevronRight size={18} />
           </div>
@@ -788,6 +873,28 @@ export default function ProgressPage() {
                       ))}
                     </div>
 
+                    {dayData?.is_saved && dayData?.session_summary && (
+                      <button
+                        type="button"
+                        className="btn btn-secondary"
+                        onClick={() => setSummaryModalOpen(true)}
+                      >
+                        <BarChart3 size={16} />
+                        <span>Xem thống kê</span>
+                      </button>
+                    )}
+
+                    {dayData?.is_saved && dayData?.session_summary && (
+                      <button
+                        type="button"
+                        className="btn btn-secondary progress-summary-open-btn"
+                        onClick={() => setSummaryModalOpen(true)}
+                      >
+                        <BarChart3 size={15} />
+                        <span>Xem thống kê</span>
+                      </button>
+                    )}
+
                     <button
                       type="button"
                       className="btn btn-primary"
@@ -841,6 +948,13 @@ export default function ProgressPage() {
                           Math.max(0, Number(s.reps) || 0),
                       0
                     );
+                    const repNotice = evaluateExerciseRepNotice(validSets, {
+                      ...ex,
+                      total_rows: ex.draftSets.length,
+                    });
+                    const hasLoggedToday = (ex.logged_sets || []).length > 0;
+                    const hasPrevCarryover =
+                      !hasLoggedToday && Boolean(ex.previous_logged_date);
 
                     return (
                       <article
@@ -903,25 +1017,44 @@ export default function ProgressPage() {
                           </div>
                         </div>
 
+                        {!hasLoggedToday && ex.draftSets.length > 0 && (
+                          <div className="progress-prefill-hint">
+                            {hasPrevCarryover
+                              ? `Số mờ là kết quả gần nhất ngày ${formatViDateShort(ex.previous_logged_date)} — chạm ✓ để điền nhanh hoặc nhập số mới.`
+                              : `Số reps mờ theo lịch tập đã tạo (${ex.planned_reps} reps) — chạm ✓ để điền nhanh hoặc tự nhập.`}
+                          </div>
+                        )}
+
                         {ex.draftSets.length > 0 && (
                           <div className="progress-sets-table-wrap">
                             <table className="progress-sets-table">
                               <thead>
                                 <tr>
-                                  <th style={{ width: 64 }}>Set</th>
-                                  <th>Mức tạ (kg)</th>
-                                  <th>Số Reps</th>
-                                  <th>Volume</th>
-                                  <th style={{ width: 48 }}></th>
+                                  <th style={{ width: 52 }}>Set</th>
+                                  <th>Tạ (kg)</th>
+                                  <th>Reps</th>
+                                  <th className="progress-col-vol">Volume</th>
+                                  <th style={{ width: 44 }} aria-label="Chốt nhanh"></th>
+                                  <th style={{ width: 42 }} aria-label="Xóa"></th>
                                 </tr>
                               </thead>
                               <tbody>
                                 {ex.draftSets.map((s, setIdx) => {
-                                  const vol =
-                                    Math.max(0, Number(s.weight_kg) || 0) *
-                                    Math.max(0, Number(s.reps) || 0);
+                                  const isSetDone =
+                                    s.reps !== "" && Number(s.reps) > 0;
+                                  const vol = isSetDone
+                                    ? Math.max(0, Number(s.weight_kg) || 0) *
+                                      Math.max(0, Number(s.reps) || 0)
+                                    : 0;
                                   return (
-                                    <tr key={setIdx}>
+                                    <tr
+                                      key={setIdx}
+                                      className={
+                                        isSetDone
+                                          ? "progress-set-row done"
+                                          : "progress-set-row"
+                                      }
+                                    >
                                       <td className="progress-set-num">
                                         {setIdx + 1}
                                       </td>
@@ -930,8 +1063,12 @@ export default function ProgressPage() {
                                           type="number"
                                           min="0"
                                           step="0.5"
+                                          inputMode="decimal"
                                           className="progress-set-input"
                                           aria-label={`Mức tạ hiệp ${setIdx + 1}`}
+                                          placeholder={
+                                            s.placeholder_weight ?? "0"
+                                          }
                                           value={s.weight_kg}
                                           onChange={(e) =>
                                             handleChangeSetField(
@@ -948,8 +1085,13 @@ export default function ProgressPage() {
                                           type="number"
                                           min="0"
                                           step="1"
+                                          inputMode="numeric"
                                           className="progress-set-input"
                                           aria-label={`Số reps hiệp ${setIdx + 1}`}
+                                          placeholder={
+                                            s.placeholder_reps ??
+                                            String(ex.planned_reps || 10)
+                                          }
                                           value={s.reps}
                                           onChange={(e) =>
                                             handleChangeSetField(
@@ -961,8 +1103,38 @@ export default function ProgressPage() {
                                           }
                                         />
                                       </td>
-                                      <td className="progress-set-vol">
-                                        {formatNumber(vol)} kg
+                                      <td className="progress-set-vol progress-col-vol">
+                                        {isSetDone
+                                          ? `${formatNumber(vol)} kg`
+                                          : "—"}
+                                      </td>
+                                      <td>
+                                        <button
+                                          type="button"
+                                          className={
+                                            isSetDone
+                                              ? "progress-set-check-btn done"
+                                              : "progress-set-check-btn"
+                                          }
+                                          onClick={() =>
+                                            handleQuickFillSet(
+                                              ex.exercise_id,
+                                              setIdx
+                                            )
+                                          }
+                                          aria-label={
+                                            isSetDone
+                                              ? `Bỏ chọn hiệp ${setIdx + 1}`
+                                              : `Áp dụng nhanh hiệp ${setIdx + 1}`
+                                          }
+                                          title={
+                                            isSetDone
+                                              ? "Đã nhập (nhấn để xóa nhanh)"
+                                              : "Chạm để áp dụng số mờ"
+                                          }
+                                        >
+                                          <Check size={15} />
+                                        </button>
                                       </td>
                                       <td>
                                         <button
@@ -988,6 +1160,34 @@ export default function ProgressPage() {
                           </div>
                         )}
 
+                        {repNotice && (
+                          <div
+                            className={`progress-rep-notice ${repNotice.tone}`}
+                            role="status"
+                          >
+                            <div
+                              className="progress-rep-notice-icon"
+                              aria-hidden="true"
+                            >
+                              {repNotice.tone === "success" ? (
+                                <TrendingUp size={16} />
+                              ) : repNotice.tone === "warning" ? (
+                                <AlertCircle size={16} />
+                              ) : (
+                                <Sparkles size={16} />
+                              )}
+                            </div>
+                            <div className="progress-rep-notice-body">
+                              <strong className="progress-rep-notice-title">
+                                {repNotice.title}
+                              </strong>
+                              <p className="progress-rep-notice-msg">
+                                {repNotice.message}
+                              </p>
+                            </div>
+                          </div>
+                        )}
+
                         <div className="progress-ex-footer">
                           <button
                             type="button"
@@ -1008,14 +1208,28 @@ export default function ProgressPage() {
         </div>
       )}
 
-      {/* Modal 4 phần dùng chung với Kho bài tập */}
+      {/* Modal 3 phần (ẩn Chống chỉ định y khoa vì các bài trong lịch đã được lọc an toàn) */}
       <ExerciseDetailModal
         isOpen={modalOpen}
         exercise={modalExercise}
         loading={modalLoading}
         error={modalError}
         refreshKey={modalRefreshKey}
+        hideMedicalTab
         onClose={() => setModalOpen(false)}
+      />
+
+      {/* Modal thống kê tổng kết sau buổi tập */}
+      <SessionSummaryModal
+        isOpen={summaryModalOpen}
+        summary={dayData?.session_summary || null}
+        sessionTitle={
+          dayData?.has_workout_plan
+            ? `Buổi ${dayData.session_number} — ${dayData.session_name}`
+            : ""
+        }
+        dateDisplay={formatViDateFull(selectedDate)}
+        onClose={() => setSummaryModalOpen(false)}
       />
     </div>
   );
