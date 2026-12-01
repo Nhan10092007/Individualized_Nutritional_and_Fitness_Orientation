@@ -108,6 +108,11 @@ export default function Sidebar() {
           );
         })}
       </nav>
+
+      <div className="sidebar-footer" title="PIZZA 4'P TEAM">
+        <span className="sidebar-brand-full">PIZZA 4&apos;P TEAM</span>
+        <span className="sidebar-brand-short">PIZZA4P</span>
+      </div>
     </aside>
   );
 }
