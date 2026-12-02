@@ -117,10 +117,12 @@ def build_session_summary(
     total_sets_planned = 0
     new_prs: List[Dict[str, Any]] = []
     exercise_notices: List[Dict[str, Any]] = []
+    rep_progressions: List[Dict[str, Any]] = []
 
     for ex in exercises_payload:
         ex_id = int(ex["exercise_id"])
         logged_sets = ex.get("logged_sets") or []
+        prev_sets = ex.get("previous_sets") or []
         total_sets_planned += int(ex.get("planned_sets") or 0)
 
         if logged_sets:
@@ -129,6 +131,25 @@ def build_session_summary(
 
             today_max_w = round(
                 max(float(s.get("weight_kg") or 0.0) for s in logged_sets), 2
+            )
+            today_avg_reps = round(
+                sum(int(s.get("reps") or 0) for s in logged_sets) / len(logged_sets), 1
+            )
+            prev_avg_reps = (
+                round(
+                    sum(int(s.get("reps") or 0) for s in prev_sets) / len(prev_sets), 1
+                )
+                if prev_sets
+                else None
+            )
+            rep_progressions.append(
+                {
+                    "exercise_id": ex_id,
+                    "name_en": ex.get("name_en"),
+                    "today_avg_reps": today_avg_reps,
+                    "prev_avg_reps": prev_avg_reps,
+                    "today_max_weight_kg": today_max_w,
+                }
             )
             prev_max_w = historical_max_weights.get(ex_id)
 
@@ -184,4 +205,5 @@ def build_session_summary(
         "total_sets_planned": total_sets_planned,
         "new_prs": new_prs,
         "exercise_notices": exercise_notices,
+        "rep_progressions": rep_progressions,
     }

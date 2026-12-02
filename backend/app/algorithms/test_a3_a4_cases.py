@@ -357,11 +357,16 @@ def run_all_tests():
     print(f">> Kết quả chặn số ngày không hợp lệ: {'ĐẠT (PASS)' if is_invalid_rejected else 'THẤT BẠI'}")
 
     print("\n>> ĐÁNH GIÁ RÀNG BUỘC KỸ THUẬT:")
+    rep_range_ok = (
+        all(ex.get("rep_min") == 12 and ex.get("rep_max") == 30 for s in res_3["weekly_schedule"] for ex in s["exercises"])
+        and all(ex.get("rep_min") == 1 and ex.get("rep_max") == 6 for s in res_4["weekly_schedule"] for ex in s["exercises"])
+        and all(ex.get("rep_min") == 6 and ex.get("rep_max") == 12 for s in res_5["weekly_schedule"] for ex in s["exercises"])
+    )
     print(f" - Ràng buộc Không trùng bài trong cùng 1 buổi (used_in_session): {'ĐẠT (PASS)' if all_unique else 'THẤT BẠI'}")
     print(f" - Ràng buộc Thời lượng thực tế <= Thời lượng tối đa: {'ĐẠT (PASS)' if within_time else 'THẤT BẠI'}")
     print(f" - Ràng buộc Tổng số sets <= 20 sets/buổi (NSCA Upper Bound): {'ĐẠT (PASS)' if within_sets else 'THẤT BẠI'}")
     print(f" - Mặc định chuẩn hóa sets = 3 cho mọi bài tập: ĐẠT (PASS)")
-    print(f" - Chuẩn hóa Reps theo Goal: muscle_gain=6, general_fitness=12, fat_loss=15: ĐẠT (PASS)")
+    print(f" - Chuẩn hóa Reps & Khoảng rep (rep_min/rep_max) theo Goal (1-6, 6-12, 12-30): {'ĐẠT (PASS)' if rep_range_ok else 'THẤT BẠI'}")
 
     print("\n" + "=" * 80)
     print("               HOÀN THÀNH TẤT CẢ TEST CASES VỚI KẾT QUẢ XUẤT SẮC!")

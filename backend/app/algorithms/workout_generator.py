@@ -157,6 +157,8 @@ def get_muscles_for_session(split_type : str, session_index: int) -> List[str]:
 GOAL_TIMING_CONFIG = {
     "fat_loss": {
         "reps": 15,
+        "rep_min": 12,
+        "rep_max": 30,
         "duration_per_set_sec": 45.0,     # 15 reps * 3.0s/rep
         "rest_sec": 90.0,                 # 90 giây theo NSCA Table 17.11
         "transition_time_sec": 60.0       # 60 giây chuyển bài / set up
@@ -164,6 +166,8 @@ GOAL_TIMING_CONFIG = {
 
     "muscle_gain": {
         "reps": 6,
+        "rep_min": 1,
+        "rep_max": 6,
         "duration_per_set_sec": 18.0,     # 6 reps * 3.0s/rep
         "rest_sec": 180.0,                # 180 giây (3 phút) hồi phục ATP-CP
         "transition_time_sec": 60.0       # 60 giây chuyển bài / set up
@@ -171,6 +175,8 @@ GOAL_TIMING_CONFIG = {
 
     "general_fitness": {
         "reps": 12,
+        "rep_min": 6,
+        "rep_max": 12,
         "duration_per_set_sec": 36.0,     # 12 reps * 3.0s/rep
         "rest_sec": 90.0,                 # 90 giây theo NSCA Table 17.11
         "transition_time_sec": 60.0       # 60 giây chuyển bài / set up
@@ -181,11 +187,13 @@ def _build_exercise_entry(
     exercise: Dict[str, Any],
     sets: int,
     reps: int,
+    rep_min: int,
+    rep_max: int,
     rest_between_sets_sec: float,
     transition_time_sec: float,
     ex_total_time_sec: float,
 ) -> Dict[str, Any]:
-    """Build a scheduled exercise entry with set/rest/transition timing fields."""
+    """Build a scheduled exercise entry with set/rep-range/rest/transition timing fields."""
     return {
         "exercise_id": exercise.get("id"),
         "name": exercise.get("name"),
@@ -193,6 +201,8 @@ def _build_exercise_entry(
         "intensity_level": exercise.get("intensity_level", "Moderate"),
         "sets": sets,
         "reps": reps,
+        "rep_min": rep_min,
+        "rep_max": rep_max,
         "rest_seconds": int(rest_between_sets_sec),
         "rest_between_exercises_seconds": int(transition_time_sec),
         "estimated_time_seconds": int(ex_total_time_sec),
@@ -239,6 +249,8 @@ def generate_weekly_workout_schedule(
     goal_key = str(fitness_goal).lower() if fitness_goal else "general_fitness"
     timing = GOAL_TIMING_CONFIG.get(goal_key, GOAL_TIMING_CONFIG["general_fitness"])
     reps = timing["reps"]
+    rep_min = timing["rep_min"]
+    rep_max = timing["rep_max"]
     duration_per_set_sec = timing["duration_per_set_sec"]
     transition_time_sec = timing["transition_time_sec"]
     rest_between_sets_sec = timing["rest_sec"]
@@ -280,6 +292,8 @@ def generate_weekly_workout_schedule(
                         best_ex,
                         sets,
                         reps,
+                        rep_min,
+                        rep_max,
                         rest_between_sets_sec,
                         transition_time_sec,
                         ex_total_time_sec,
@@ -319,6 +333,8 @@ def generate_weekly_workout_schedule(
                             extra_ex,
                             sets,
                             reps,
+                            rep_min,
+                            rep_max,
                             rest_between_sets_sec,
                             transition_time_sec,
                             ex_total_time_sec,

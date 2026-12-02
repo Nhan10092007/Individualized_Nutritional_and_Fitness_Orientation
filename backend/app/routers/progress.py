@@ -27,7 +27,7 @@ from app.models.exercise import Exercise
 from app.models.progress import ExerciseSetLog, WorkoutSessionLog
 from app.models.user import User
 from app.models.workout import WorkoutPlan
-from app.schemas.progress import SaveDayProgressRequest
+from app.schemas.progress import DeleteSessionsRequest, SaveDayProgressRequest
 
 router = APIRouter(prefix="/api/progress", tags=["Progress"])
 
@@ -82,6 +82,7 @@ def _build_available_sessions(schedule: List[Dict[str, Any]], split_type: str) -
             {
                 "session_index": idx,
                 "session_number": idx + 1,
+                "day": sess.get("day"),
                 "session_name": _clean_session_name(sess.get("session_name"), split_type, idx),
                 "target_muscles": sess.get("target_muscles") or [],
                 "exercise_count": len(sess.get("exercises") or []),
@@ -99,11 +100,10 @@ def _resolve_day_session_index(
     existing_log: Optional[WorkoutSessionLog] = None,
 ) -> int:
     """
-    Xác định buổi tập cho 1 ngày trong tuần ISO (Thứ 2 - Chủ nhật):
+    Xác định buổi tập cho 1 ngày trong tuần ISO (Thứ 2 - Chủ nhật) theo thứ tự Buổi 1, 2, 3...:
     1. Nếu client chọn đích danh `session_index` hợp lệ -> dùng luôn.
     2. Nếu ngày đó đã từng lưu `WorkoutSessionLog` -> giữ nguyên `session_index` đã lưu.
-    3. Ngược lại -> lấy các `session_index` đã dùng trong tuần đó (trừ ngày hiện tại)
-       và chọn buổi chưa tập nhỏ nhất theo thứ tự (0, 1, 2...).
+    3. Ngược lại -> chọn buổi chưa tập nhỏ nhất theo thứ tự trong tuần (0, 1, 2...).
     """
     if requested_session_index is not None and 0 <= requested_session_index < total_sessions:
         return requested_session_index
@@ -209,7 +209,16 @@ def _build_day_response(
             }
         )
 
-    # Batch query 1: Lấy số liệu của buổi tập gần nhất trước ngày `logged_date` cho từng bài (Auto-Carryover placeholder)
+    # Batch query 1: Chỉ lấy số liệu của buổi tập CÙNG LOẠI gần nhất trước đó (VD: Upper <-> Upper, Lower <-> Lower)
+    active_muscles_sig = tuple(sorted(str(m).lower() for m in (session.get("target_muscles") or [])))
+    matching_session_indices = [
+        idx
+        for idx, sess in enumerate(schedule)
+        if tuple(sorted(str(m).lower() for m in (sess.get("target_muscles") or []))) == active_muscles_sig
+    ]
+    if active_session_index not in matching_session_indices:
+        matching_session_indices.append(active_session_index)
+
     prev_date_by_ex: Dict[int, date] = {}
     prev_sets_by_ex: Dict[int, List[Dict[str, Any]]] = {}
     historical_max_weight_by_ex: Dict[int, Optional[float]] = {}
@@ -222,10 +231,12 @@ def _build_day_response(
                 func.max(ExerciseSetLog.logged_date).label("last_date"),
                 func.max(ExerciseSetLog.weight_kg).label("hist_max_weight"),
             )
+            .join(WorkoutSessionLog, WorkoutSessionLog.id == ExerciseSetLog.session_log_id)
             .filter(
                 ExerciseSetLog.user_id == current_user.id,
                 ExerciseSetLog.exercise_id.in_(unique_ex_ids),
                 ExerciseSetLog.logged_date < logged_date,
+                WorkoutSessionLog.session_index.in_(matching_session_indices),
             )
             .group_by(ExerciseSetLog.exercise_id)
             .all()
@@ -741,6 +752,8 @@ def get_exercise_progress(
             "total_sets": 0,
             "weight_chart": [],
             "volume_chart": [],
+            "rep_chart": [],
+            "rep_trend": None,
             "history": [],
         }
 
@@ -783,6 +796,7 @@ def get_exercise_progress(
     sorted_dates = sorted(by_date.keys())
     weight_chart: List[Dict[str, Any]] = []
     volume_chart: List[Dict[str, Any]] = []
+    rep_chart: List[Dict[str, Any]] = []
     history: List[Dict[str, Any]] = []
 
     max_session_volume = 0.0
@@ -794,12 +808,59 @@ def get_exercise_progress(
         iso = d.isoformat()
         w_val = round(b["max_weight_kg"], 2)
         v_val = round(b["total_volume_kg"], 2)
+        total_reps_day = sum(s["reps"] for s in b["sets"])
+        avg_reps_day = round(total_reps_day / len(b["sets"]), 1) if b["sets"] else 0.0
         if v_val > max_session_volume:
             max_session_volume = v_val
         total_sets += len(b["sets"])
 
         weight_chart.append({"date": iso, "label": label, "max_weight_kg": w_val})
         volume_chart.append({"date": iso, "label": label, "total_volume_kg": v_val})
+        rep_chart.append(
+            {
+                "date": iso,
+                "label": label,
+                "avg_reps": avg_reps_day,
+                "total_reps": total_reps_day,
+                "max_weight_kg": w_val,
+            }
+        )
+
+    if len(rep_chart) < 2:
+        rep_trend = {
+            "status": "first_session",
+            "tone": "info",
+            "message": "Buổi đầu tiên được ghi nhận — hãy lưu thêm buổi tiếp theo để xem xu hướng tăng tiến.",
+        }
+    else:
+        prev_pt = rep_chart[-2]
+        curr_pt = rep_chart[-1]
+        delta_reps = round(curr_pt["avg_reps"] - prev_pt["avg_reps"], 1)
+        delta_weight = round(curr_pt["max_weight_kg"] - prev_pt["max_weight_kg"], 2)
+
+        if delta_weight > 0 or delta_reps > 0:
+            parts = []
+            if delta_weight > 0:
+                parts.append(f"+{delta_weight:g} kg")
+            if delta_reps > 0:
+                parts.append(f"+{delta_reps:g} rep TB")
+            rep_trend = {
+                "status": "progressing",
+                "tone": "success",
+                "message": f"Đang tăng tiến tốt ({' / '.join(parts)} so với buổi trước).",
+            }
+        elif delta_weight == 0 and delta_reps == 0:
+            rep_trend = {
+                "status": "maintaining",
+                "tone": "info",
+                "message": "Đang giữ mức ổn định.",
+            }
+        else:
+            rep_trend = {
+                "status": "adjusting",
+                "tone": "warning",
+                "message": "Nhịp rep/tạ giảm nhẹ so với buổi trước — ưu tiên giữ chuẩn kỹ thuật và nghỉ đủ.",
+            }
 
     for d in reversed(sorted_dates):
         b = by_date[d]
@@ -825,5 +886,137 @@ def get_exercise_progress(
         "total_sets": total_sets,
         "weight_chart": weight_chart,
         "volume_chart": volume_chart,
+        "rep_chart": rep_chart,
+        "rep_trend": rep_trend,
         "history": history,
     }
+
+
+def _classify_weekly_volume_status(sets_count: int) -> Dict[str, str]:
+    """Phân loại trạng thái volume tuần theo ngưỡng tham chiếu 10 - 20 sets/nhóm cơ/tuần."""
+    if sets_count <= 0:
+        return {"status": "not_started", "label": "Chưa tập"}
+    if sets_count < 10:
+        return {"status": "low", "label": "Cần thêm"}
+    if sets_count <= 20:
+        return {"status": "optimal", "label": "Đạt chuẩn"}
+    return {"status": "high", "label": "Cao"}
+
+
+@router.get("/weekly-summary", summary="Thống kê tuân thủ kế hoạch và volume theo set của tuần")
+def get_weekly_summary(
+    anchor_date: Optional[date] = Query(default=None, description="Ngày bất kỳ trong tuần cần xem (YYYY-MM-DD)"),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> Dict[str, Any]:
+    target_day = anchor_date or date.today()
+    week_start = target_day - timedelta(days=target_day.weekday())
+    week_end = week_start + timedelta(days=6)
+
+    plan = db.query(WorkoutPlan).filter(WorkoutPlan.user_id == current_user.id).first()
+    schedule = plan.schedule_json if (plan and isinstance(plan.schedule_json, list)) else []
+    planned_sessions = len(schedule)
+
+    planned_total_sets = 0
+    planned_muscles_order: List[str] = []
+    seen_muscles: set[str] = set()
+    for sess in schedule:
+        for ex in sess.get("exercises") or []:
+            planned_total_sets += int(ex.get("sets") or 3)
+            m = ex.get("target_muscle")
+            if m and m not in seen_muscles:
+                seen_muscles.add(m)
+                planned_muscles_order.append(m)
+
+    session_logs = (
+        db.query(WorkoutSessionLog)
+        .filter(
+            WorkoutSessionLog.user_id == current_user.id,
+            WorkoutSessionLog.logged_date >= week_start,
+            WorkoutSessionLog.logged_date <= week_end,
+        )
+        .all()
+    )
+    completed_sessions = len(session_logs)
+    adherence_pct = (
+        min(100.0, round((completed_sessions / planned_sessions) * 100.0, 1))
+        if planned_sessions > 0
+        else 0.0
+    )
+
+    set_rows = (
+        db.query(ExerciseSetLog, Exercise.target_muscle)
+        .join(Exercise, Exercise.id == ExerciseSetLog.exercise_id)
+        .filter(
+            ExerciseSetLog.user_id == current_user.id,
+            ExerciseSetLog.logged_date >= week_start,
+            ExerciseSetLog.logged_date <= week_end,
+        )
+        .all()
+    )
+
+    sets_by_muscle: Dict[str, int] = {}
+    for _, muscle in set_rows:
+        m_key = muscle or "Other"
+        sets_by_muscle[m_key] = sets_by_muscle.get(m_key, 0) + 1
+
+    # Gộp cả nhóm cơ đã tập lẫn nhóm cơ có trong lịch tuần (0 sets) để user dễ theo dõi
+    all_muscles = list(planned_muscles_order)
+    for m_key in sets_by_muscle:
+        if m_key not in seen_muscles:
+            seen_muscles.add(m_key)
+            all_muscles.append(m_key)
+
+    muscle_volumes: List[Dict[str, Any]] = []
+    for m_key in all_muscles:
+        cnt = sets_by_muscle.get(m_key, 0)
+        status_info = _classify_weekly_volume_status(cnt)
+        muscle_volumes.append(
+            {
+                "target_muscle": m_key,
+                "sets": cnt,
+                "status": status_info["status"],
+                "status_label": status_info["label"],
+            }
+        )
+
+    muscle_volumes.sort(key=lambda item: (-item["sets"], item["target_muscle"]))
+
+    return {
+        "week_start": week_start.isoformat(),
+        "week_end": week_end.isoformat(),
+        "has_workout_plan": planned_sessions > 0,
+        "planned_sessions": planned_sessions,
+        "completed_sessions": completed_sessions,
+        "adherence_pct": adherence_pct,
+        "planned_total_sets": planned_total_sets,
+        "completed_total_sets": len(set_rows),
+        "muscle_volumes": muscle_volumes,
+    }
+
+
+@router.delete("/sessions", summary="Xóa các buổi tập đã ghi nhận theo danh sách ngày")
+def delete_progress_sessions(
+    payload: DeleteSessionsRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> Dict[str, Any]:
+    target_dates = list(set(payload.logged_dates))
+    if not target_dates:
+        return {"deleted_count": 0}
+
+    db.query(ExerciseSetLog).filter(
+        ExerciseSetLog.user_id == current_user.id,
+        ExerciseSetLog.logged_date.in_(target_dates),
+    ).delete(synchronize_session=False)
+
+    deleted_sessions = (
+        db.query(WorkoutSessionLog)
+        .filter(
+            WorkoutSessionLog.user_id == current_user.id,
+            WorkoutSessionLog.logged_date.in_(target_dates),
+        )
+        .delete(synchronize_session=False)
+    )
+    db.commit()
+    return {"deleted_count": int(deleted_sessions)}
