@@ -89,6 +89,7 @@ export default function WorkoutPage() {
 
   const [loading, setLoading] = useState(true);
   const [generating, setGenerating] = useState(false);
+  const [confirmGenerateOpen, setConfirmGenerateOpen] = useState(false);
   const [isBubbleAnimating, setIsBubbleAnimating] = useState(false);
   const [generationKey, setGenerationKey] = useState(0);
   const [error, setError] = useState("");
@@ -243,8 +244,18 @@ export default function WorkoutPage() {
     };
   }, []);
 
+  function handleRequestGenerate() {
+    if (generating || isBubbleAnimating) return;
+    if (hasPlan) {
+      setConfirmGenerateOpen(true);
+    } else {
+      handleGenerate();
+    }
+  }
+
   async function handleGenerate() {
     if (generating || isBubbleAnimating) return;
+    setConfirmGenerateOpen(false);
     setError("");
     setSuccessMsg("");
     setGenerating(true);
@@ -299,11 +310,11 @@ export default function WorkoutPage() {
   const avgDuration =
     weeklySchedule.length > 0
       ? (
-          weeklySchedule.reduce(
-            (sum, s) => sum + Number(s.actual_duration_mins || 0),
-            0
-          ) / weeklySchedule.length
-        ).toFixed(1)
+        weeklySchedule.reduce(
+          (sum, s) => sum + Number(s.actual_duration_mins || 0),
+          0
+        ) / weeklySchedule.length
+      ).toFixed(1)
       : "0";
 
   const totalExercisesWeek = weeklySchedule.reduce(
@@ -327,142 +338,142 @@ export default function WorkoutPage() {
               Buổi {sessionIdx + 1} —{" "}
               {formatSessionName(session.session_name, plan.split_type)}
             </h2>
-              <div className="tag-list" style={{ marginTop: "8px" }}>
-                {(session.target_muscles || []).map((muscle) => (
-                  <span key={muscle} className="badge">
-                    {MUSCLE_LABELS[muscle] || muscle}
-                  </span>
-                ))}
-              </div>
-            </div>
-
-            <div className="workout-session-meta">
-              <span className="badge badge-success">
-                {session.actual_duration_mins} / {session.max_allowed_mins} phút
-              </span>
-              <span className="badge">
-                {session.exercise_count ?? session.exercises?.length ?? 0} bài
-                tập
-              </span>
+            <div className="tag-list" style={{ marginTop: "8px" }}>
+              {(session.target_muscles || []).map((muscle) => (
+                <span key={muscle} className="badge">
+                  {MUSCLE_LABELS[muscle] || muscle}
+                </span>
+              ))}
             </div>
           </div>
 
-          <div className="workout-table-wrap">
-            <table className="workout-table">
-              <thead>
-                <tr>
-                  <th style={{ width: "52px" }}>STT</th>
-                  <th>Tên bài tập</th>
-                  <th>Nhóm cơ</th>
-                  <th>Hiệp x Số lần</th>
-                  <th>Nghỉ giữa hiệp</th>
-                  <th>Nghỉ giữa các bài</th>
-                  <th>Thời gian dự kiến</th>
-                  <th style={{ width: "112px" }}>Thao tác</th>
-                </tr>
-              </thead>
-              <tbody>
-                {(session.exercises || []).map((ex, eIdx) => {
-                  const warning = getExerciseWarning(ex, targets.fitness_level);
-                  const rowWarningClass =
-                    warning?.type === "danger"
-                      ? "workout-row-warning-danger"
-                      : warning?.type === "easy"
+          <div className="workout-session-meta">
+            <span className="badge badge-success">
+              {session.actual_duration_mins} / {session.max_allowed_mins} phút
+            </span>
+            <span className="badge">
+              {session.exercise_count ?? session.exercises?.length ?? 0} bài
+              tập
+            </span>
+          </div>
+        </div>
+
+        <div className="workout-table-wrap">
+          <table className="workout-table">
+            <thead>
+              <tr>
+                <th style={{ width: "52px" }}>STT</th>
+                <th>Tên bài tập</th>
+                <th>Nhóm cơ</th>
+                <th>Hiệp x Số lần</th>
+                <th>Nghỉ giữa hiệp</th>
+                <th>Nghỉ giữa các bài</th>
+                <th>Thời gian dự kiến</th>
+                <th style={{ width: "112px" }}>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody>
+              {(session.exercises || []).map((ex, eIdx) => {
+                const warning = getExerciseWarning(ex, targets.fitness_level);
+                const rowWarningClass =
+                  warning?.type === "danger"
+                    ? "workout-row-warning-danger"
+                    : warning?.type === "easy"
                       ? "workout-row-warning-easy"
                       : "";
 
-                  return (
-                    <tr
-                      key={`${ex.exercise_id}-${eIdx}`}
-                      className={rowWarningClass}
-                    >
-                      <td>{eIdx + 1}</td>
-                      <td className="workout-ex-name">
-                        <div className="workout-ex-cell-wrap">
-                          <button
-                            type="button"
-                            className="workout-ex-link"
-                            title="Xem hướng dẫn chi tiết bài tập"
-                            onClick={() => handleOpenExercise(ex.exercise_id)}
-                          >
-                            {formatExerciseName(ex.name)}
-                          </button>
-                          {warning && (
-                            <span
-                              className={
-                                warning.type === "danger"
-                                  ? "workout-intensity-alert-danger"
-                                  : "workout-intensity-alert-easy"
-                              }
-                              title={warning.message}
-                            >
-                              {warning.type === "danger" ? (
-                                <AlertTriangle size={13} aria-hidden="true" />
-                              ) : (
-                                <CheckCircle2 size={13} aria-hidden="true" />
-                              )}
-                              <span>{warning.label}</span>
-                            </span>
-                          )}
-                        </div>
-                      </td>
-                      <td>
-                        <div className="tag-list">
-                          <span className="badge">
-                            {MUSCLE_LABELS[ex.target_muscle] ||
-                              ex.target_muscle}
-                          </span>
-                          {ex.intensity_level && (
-                            <span
-                              className={
-                                ex.intensity_level === "Vigorous"
-                                  ? "badge badge-danger"
-                                  : ex.intensity_level === "Light"
-                                  ? "badge badge-success"
-                                  : "badge"
-                              }
-                            >
-                              {INTENSITY_LABELS[ex.intensity_level] ||
-                                ex.intensity_level}
-                            </span>
-                          )}
-                        </div>
-                      </td>
-                      <td>
-                        <strong>{ex.sets}</strong> hiệp ×{" "}
-                        <strong>{ex.reps}</strong> lần
-                      </td>
-                      <td>{ex.rest_seconds ?? 120} giây</td>
-                      <td>
-                        {eIdx < (session.exercises || []).length - 1
-                          ? `${ex.rest_between_exercises_seconds ?? 120} giây`
-                          : "Kết thúc buổi"}
-                      </td>
-                      <td>
-                        {ex.estimated_time_seconds != null
-                          ? `${(ex.estimated_time_seconds / 60).toFixed(1)} phút`
-                          : "-"}
-                      </td>
-                      <td>
+                return (
+                  <tr
+                    key={`${ex.exercise_id}-${eIdx}`}
+                    className={rowWarningClass}
+                  >
+                    <td>{eIdx + 1}</td>
+                    <td className="workout-ex-name">
+                      <div className="workout-ex-cell-wrap">
                         <button
                           type="button"
-                          className="workout-swap-btn"
-                          title="Đổi sang bài tập khác cùng nhóm cơ chính"
-                          onClick={() =>
-                            handleOpenSwap(session.day, eIdx, ex)
-                          }
+                          className="workout-ex-link"
+                          title="Xem hướng dẫn chi tiết bài tập"
+                          onClick={() => handleOpenExercise(ex.exercise_id)}
                         >
-                          <ArrowLeftRight size={14} aria-hidden="true" />
-                          <span>Đổi bài</span>
+                          {formatExerciseName(ex.name)}
                         </button>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </section>
+                        {warning && (
+                          <span
+                            className={
+                              warning.type === "danger"
+                                ? "workout-intensity-alert-danger"
+                                : "workout-intensity-alert-easy"
+                            }
+                            title={warning.message}
+                          >
+                            {warning.type === "danger" ? (
+                              <AlertTriangle size={13} aria-hidden="true" />
+                            ) : (
+                              <CheckCircle2 size={13} aria-hidden="true" />
+                            )}
+                            <span>{warning.label}</span>
+                          </span>
+                        )}
+                      </div>
+                    </td>
+                    <td>
+                      <div className="tag-list">
+                        <span className="badge">
+                          {MUSCLE_LABELS[ex.target_muscle] ||
+                            ex.target_muscle}
+                        </span>
+                        {ex.intensity_level && (
+                          <span
+                            className={
+                              ex.intensity_level === "Vigorous"
+                                ? "badge badge-danger"
+                                : ex.intensity_level === "Light"
+                                  ? "badge badge-success"
+                                  : "badge"
+                            }
+                          >
+                            {INTENSITY_LABELS[ex.intensity_level] ||
+                              ex.intensity_level}
+                          </span>
+                        )}
+                      </div>
+                    </td>
+                    <td>
+                      <strong>{ex.sets}</strong> hiệp ×{" "}
+                      <strong>{ex.reps}</strong> lần
+                    </td>
+                    <td>{ex.rest_seconds ?? 120} giây</td>
+                    <td>
+                      {eIdx < (session.exercises || []).length - 1
+                        ? `${ex.rest_between_exercises_seconds ?? 120} giây`
+                        : "Kết thúc buổi"}
+                    </td>
+                    <td>
+                      {ex.estimated_time_seconds != null
+                        ? `${(ex.estimated_time_seconds / 60).toFixed(1)} phút`
+                        : "-"}
+                    </td>
+                    <td>
+                      <button
+                        type="button"
+                        className="workout-swap-btn"
+                        title="Đổi sang bài tập khác cùng nhóm cơ chính"
+                        onClick={() =>
+                          handleOpenSwap(session.day, eIdx, ex)
+                        }
+                      >
+                        <ArrowLeftRight size={14} aria-hidden="true" />
+                        <span>Đổi bài</span>
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </section>
     );
   }
 
@@ -498,16 +509,16 @@ export default function WorkoutPage() {
           <button
             type="button"
             className="btn btn-primary"
-            onClick={handleGenerate}
+            onClick={handleRequestGenerate}
             disabled={isGenerateDisabled}
           >
             {generating
               ? "Đang sinh lịch tập..."
               : isBubbleAnimating
-              ? "Đang hiển thị lịch tập..."
-              : hasPlan
-              ? "Sinh lại lịch tập mới"
-              : "Tạo lịch tập ngay"}
+                ? "Đang hiển thị lịch tập..."
+                : hasPlan
+                  ? "Sinh lại lịch tập mới"
+                  : "Tạo lịch tập ngay"}
           </button>
         </div>
       </section>
@@ -530,14 +541,14 @@ export default function WorkoutPage() {
           <button
             type="button"
             className="btn btn-primary"
-            onClick={handleGenerate}
+            onClick={handleRequestGenerate}
             disabled={isGenerateDisabled}
           >
             {generating
               ? "Đang sinh lịch tập..."
               : isBubbleAnimating
-              ? "Đang hiển thị lịch tập..."
-              : "Tạo lịch tập ngay"}
+                ? "Đang hiển thị lịch tập..."
+                : "Tạo lịch tập ngay"}
           </button>
         </div>
       ) : (
@@ -687,8 +698,8 @@ export default function WorkoutPage() {
                           warning?.type === "danger"
                             ? " is-warning-danger"
                             : warning?.type === "easy"
-                            ? " is-warning-easy"
-                            : "";
+                              ? " is-warning-easy"
+                              : "";
                         return (
                           <li
                             key={`${ex.exercise_id}-${eIdx}`}
@@ -792,8 +803,8 @@ export default function WorkoutPage() {
         sessionExerciseIds={
           swapTarget
             ? (sessionByDay[swapTarget.day]?.exercises || []).map(
-                (item) => item.exercise_id
-              )
+              (item) => item.exercise_id
+            )
             : []
         }
         fitnessLevel={targets.fitness_level || "beginner"}
@@ -801,6 +812,48 @@ export default function WorkoutPage() {
         onSelectExercise={handleConfirmSwap}
         onClose={handleCloseSwap}
       />
+
+      {confirmGenerateOpen && (
+        <div
+          className="progress-summary-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="confirm-regen-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setConfirmGenerateOpen(false);
+          }}
+        >
+          <div className="card progress-summary-card" style={{ maxWidth: 460 }}>
+            <h2 id="confirm-regen-title" className="progress-summary-title">
+              Xác nhận sinh lại lịch tập mới?
+            </h2>
+            <p className="page-description" style={{ margin: "4px 0 0" }}>
+              Lịch tập tuần hiện tại (bao gồm các bài bạn đã đổi) sẽ được thay
+              thế bằng lịch mới. Lịch sử các buổi tập bạn đã ghi nhận trong mục{" "}
+              <strong>Tiến độ</strong> vẫn được giữ nguyên.
+            </p>
+            <div
+              className="progress-summary-footer"
+              style={{ gap: 10, marginTop: 12 }}
+            >
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => setConfirmGenerateOpen(false)}
+              >
+                Hủy
+              </button>
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={handleGenerate}
+              >
+                Xác nhận sinh lại
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
