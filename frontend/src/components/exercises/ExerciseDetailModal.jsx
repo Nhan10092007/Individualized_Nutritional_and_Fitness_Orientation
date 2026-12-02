@@ -96,6 +96,11 @@ function ExerciseDetailModalInner({
     ? INTENSITY_LABELS[exercise.intensity_level] || exercise.intensity_level
     : "-";
 
+  const maxAvgReps =
+    progressData?.rep_chart?.length > 0
+      ? Math.max(...progressData.rep_chart.map((pt) => Number(pt.avg_reps || 0)))
+      : 0;
+
   return (
     <div className="card exercises-modal-card">
       {/* Top 4-Tab Bar + Close Button */}
@@ -169,10 +174,10 @@ function ExerciseDetailModalInner({
                 </div>
               </div>
 
-              {/* Biểu đồ Tăng tiến theo Rep (đơn giản, dễ nhìn) */}
+              {/* Biểu đồ Tăng tiến Rep, Mức tạ & Volume */}
               {progressLoading ? (
                 <div className="ex-modal-empty-chart">
-                  Đang tải dữ liệu thống kê tiến độ...
+                  Đang tải dữ liệu thống kê tiến độ, mức tạ và volume...
                 </div>
               ) : progressData?.has_data ? (
                 <>
@@ -184,16 +189,14 @@ function ExerciseDetailModalInner({
                     </div>
                   )}
 
+                  {/* Đồ thị 1: Rep trung bình / set */}
                   <div className="ex-modal-chart-card">
                     <div className="ex-modal-chart-head">
                       <h3 className="ex-modal-chart-title">
                         Biểu đồ Tăng tiến (Rep TB / Set)
                       </h3>
-                      <span className="ex-modal-chart-peak weight">
-                        Tạ cao nhất: {formatNumber(progressData.max_weight_kg)} kg
-                        {progressData.max_weight_date
-                          ? ` (${progressData.max_weight_date})`
-                          : ""}
+                      <span className="ex-modal-chart-peak rep">
+                        TB cao nhất: {formatNumber(maxAvgReps)} rep/set
                       </span>
                     </div>
                     <div className="ex-modal-chart-box">
@@ -204,8 +207,8 @@ function ExerciseDetailModalInner({
                         >
                           <defs>
                             <linearGradient id="repFill" x1="0" y1="0" x2="0" y2="1">
-                              <stop offset="5%" stopColor="#059669" stopOpacity={0.25} />
-                              <stop offset="95%" stopColor="#059669" stopOpacity={0.02} />
+                              <stop offset="5%" stopColor="#7c3aed" stopOpacity={0.25} />
+                              <stop offset="95%" stopColor="#7c3aed" stopOpacity={0.02} />
                             </linearGradient>
                           </defs>
                           <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
@@ -237,10 +240,124 @@ function ExerciseDetailModalInner({
                           <Area
                             type="monotone"
                             dataKey="avg_reps"
-                            stroke="#059669"
+                            stroke="#7c3aed"
                             strokeWidth={2.5}
                             fill="url(#repFill)"
+                            dot={{ r: 4, fill: "#7c3aed", strokeWidth: 2, stroke: "#fff" }}
+                            activeDot={{ r: 6 }}
+                          />
+                        </AreaChart>
+                      </ResponsiveContainer>
+                    </div>
+                  </div>
+
+                  {/* Đồ thị 2: Mức tạ theo ngày */}
+                  <div className="ex-modal-chart-card">
+                    <div className="ex-modal-chart-head">
+                      <h3 className="ex-modal-chart-title">
+                        Biểu đồ Mức tạ (kg)
+                      </h3>
+                      <span className="ex-modal-chart-peak weight">
+                        Mức tạ cao nhất: {formatNumber(progressData.max_weight_kg)} kg
+                        {progressData.max_weight_date
+                          ? ` (${progressData.max_weight_date})`
+                          : ""}
+                      </span>
+                    </div>
+                    <div className="ex-modal-chart-box">
+                      <ResponsiveContainer width="100%" height={220}>
+                        <AreaChart
+                          data={progressData.weight_chart || []}
+                          margin={{ top: 10, right: 16, left: 0, bottom: 8 }}
+                        >
+                          <defs>
+                            <linearGradient id="weightFill" x1="0" y1="0" x2="0" y2="1">
+                              <stop offset="5%" stopColor="#059669" stopOpacity={0.25} />
+                              <stop offset="95%" stopColor="#059669" stopOpacity={0.02} />
+                            </linearGradient>
+                          </defs>
+                          <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                          <XAxis
+                            dataKey="label"
+                            tick={{ fontSize: 12, fill: "#64748b" }}
+                            axisLine={{ stroke: "#cbd5e1" }}
+                            tickMargin={10}
+                            padding={{ left: 16, right: 16 }}
+                          />
+                          <YAxis
+                            unit=" kg"
+                            tick={{ fontSize: 12, fill: "#64748b" }}
+                            axisLine={{ stroke: "#cbd5e1" }}
+                            width={62}
+                          />
+                          <Tooltip
+                            formatter={(val) => [`${formatNumber(val)} kg`, "Mức tạ cao nhất"]}
+                            labelFormatter={(lbl, payload) =>
+                              payload?.[0]?.payload?.date || lbl
+                            }
+                          />
+                          <Area
+                            type="monotone"
+                            dataKey="max_weight_kg"
+                            stroke="#059669"
+                            strokeWidth={2.5}
+                            fill="url(#weightFill)"
                             dot={{ r: 4, fill: "#059669", strokeWidth: 2, stroke: "#fff" }}
+                            activeDot={{ r: 6 }}
+                          />
+                        </AreaChart>
+                      </ResponsiveContainer>
+                    </div>
+                  </div>
+
+                  {/* Đồ thị 3: Volume theo ngày */}
+                  <div className="ex-modal-chart-card">
+                    <div className="ex-modal-chart-head">
+                      <h3 className="ex-modal-chart-title">
+                        Biểu đồ Volume (kg)
+                      </h3>
+                      <span className="ex-modal-chart-peak volume">
+                        Volume cao nhất: {formatNumber(progressData.max_volume_kg)} kg
+                      </span>
+                    </div>
+                    <div className="ex-modal-chart-box">
+                      <ResponsiveContainer width="100%" height={220}>
+                        <AreaChart
+                          data={progressData.volume_chart || []}
+                          margin={{ top: 10, right: 16, left: 0, bottom: 8 }}
+                        >
+                          <defs>
+                            <linearGradient id="volumeFill" x1="0" y1="0" x2="0" y2="1">
+                              <stop offset="5%" stopColor="#2563eb" stopOpacity={0.25} />
+                              <stop offset="95%" stopColor="#2563eb" stopOpacity={0.02} />
+                            </linearGradient>
+                          </defs>
+                          <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                          <XAxis
+                            dataKey="label"
+                            tick={{ fontSize: 12, fill: "#64748b" }}
+                            axisLine={{ stroke: "#cbd5e1" }}
+                            tickMargin={10}
+                            padding={{ left: 16, right: 16 }}
+                          />
+                          <YAxis
+                            tick={{ fontSize: 12, fill: "#64748b" }}
+                            axisLine={{ stroke: "#cbd5e1" }}
+                            width={62}
+                          />
+                          <Tooltip
+                            formatter={(val) => [`${formatNumber(val)} kg`, "Tổng Volume"]}
+                            labelFormatter={(lbl, payload) =>
+                              payload?.[0]?.payload?.date || lbl
+                            }
+                          />
+                          <Area
+                            type="monotone"
+                            dataKey="total_volume_kg"
+                            stroke="#2563eb"
+                            strokeWidth={2.5}
+                            fill="url(#volumeFill)"
+                            dot={{ r: 4, fill: "#2563eb", strokeWidth: 2, stroke: "#fff" }}
                             activeDot={{ r: 6 }}
                           />
                         </AreaChart>
@@ -251,7 +368,8 @@ function ExerciseDetailModalInner({
               ) : (
                 <div className="ex-modal-empty-chart">
                   Chưa có dữ liệu tập luyện cho bài tập này. Hãy ghi nhận buổi
-                  tập trong trang <strong>Tiến độ</strong> để theo dõi biểu đồ tăng tiến.
+                  tập trong trang <strong>Tiến độ</strong> để theo dõi biểu đồ tăng tiến,
+                  mức tạ và volume.
                 </div>
               )}
             </div>
@@ -294,6 +412,9 @@ function ExerciseDetailModalInner({
                           <span className="badge">
                             Tạ max: {formatNumber(entry.max_weight_kg)} kg
                           </span>
+                          <span className="badge">
+                            Volume: {formatNumber(entry.total_volume_kg)} kg
+                          </span>
                         </div>
                       </div>
 
@@ -303,6 +424,7 @@ function ExerciseDetailModalInner({
                             <th>Set</th>
                             <th>Mức tạ</th>
                             <th>Số reps</th>
+                            <th>Volume</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -311,6 +433,7 @@ function ExerciseDetailModalInner({
                               <td>Hiệp {s.set_number}</td>
                               <td>{formatNumber(s.weight_kg)} kg</td>
                               <td>{s.reps} lần</td>
+                              <td>{formatNumber(s.volume_kg)} kg</td>
                             </tr>
                           ))}
                         </tbody>

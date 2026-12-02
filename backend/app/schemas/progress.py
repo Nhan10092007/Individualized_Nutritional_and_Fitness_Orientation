@@ -1,3 +1,4 @@
+from datetime import date
 from typing import List
 
 from pydantic import BaseModel, Field
@@ -22,3 +23,9 @@ class SaveDayProgressRequest(BaseModel):
 
     session_index: int = Field(..., ge=0)
     exercises: List[ExerciseSetsInput] = Field(default_factory=list)
+
+
+class DeleteSessionsRequest(BaseModel):
+    """Danh sách các ngày tập cần xóa khỏi lịch sử tiến độ."""
+
+    logged_dates: List[date] = Field(..., min_length=1)

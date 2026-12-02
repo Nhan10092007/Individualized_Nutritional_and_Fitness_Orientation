@@ -79,12 +79,6 @@ function formatViDateShort(ymd) {
   return `${dd}/${mm}/${yyyy}`;
 }
 
-function formatNumber(val) {
-  const num = Number(val || 0);
-  if (Number.isInteger(num)) return num.toLocaleString("vi-VN");
-  return num.toLocaleString("vi-VN", { maximumFractionDigits: 1 });
-}
-
 function buildMonthGrid(year, monthIndex) {
   const firstOfMonth = new Date(year, monthIndex, 1);
   const lastOfMonth = new Date(year, monthIndex + 1, 0);

@@ -46,8 +46,31 @@ export default function ProgressExercisesPage() {
   }, []);
 
   useEffect(() => {
-    loadLoggedExercises();
-  }, [loadLoggedExercises]);
+    let isMounted = true;
+    async function initLoad() {
+      try {
+        const data = await progressService.getLoggedExercises();
+        if (!isMounted) return;
+        setSessionsByDate(
+          Array.isArray(data?.sessions_by_date) ? data.sessions_by_date : []
+        );
+        setTotalExercisesCount(Number(data?.total || 0));
+      } catch (err) {
+        if (!isMounted) return;
+        setError(
+          getApiErrorMessage(err, "Không thể tải lịch sử lưu trữ buổi tập.")
+        );
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
+      }
+    }
+    initLoad();
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   function handleToggleSelectionMode() {
     setSelectionMode((prev) => !prev);
