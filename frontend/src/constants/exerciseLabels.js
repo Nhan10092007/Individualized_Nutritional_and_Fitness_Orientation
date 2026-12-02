@@ -19,6 +19,6 @@ export const INTENSITY_LABELS = {
 };
 
 export const CONDITION_LABELS = {
-  knee_osteoarthritis: "Thoái hóa / Đau khớp gối",
+  knee_osteoarthritis: "Đau khớp gối",
   hypertension: "Huyết áp cao",
 };

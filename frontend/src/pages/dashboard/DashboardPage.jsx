@@ -1,4 +1,15 @@
-import { CalendarDays, Coffee, Flame, Sparkles } from "lucide-react";
+import {
+  ArrowRight,
+  BookOpen,
+  CalendarDays,
+  Coffee,
+  Dumbbell,
+  Flame,
+  Sparkles,
+  TrendingUp,
+  User,
+  Utensils,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import heroSlide1 from "../../assets/pullups_man_workout_121789_1600x900.jpg";
@@ -53,52 +64,49 @@ const WORKFLOW_STEPS = [
 
 const FEATURE_CARDS = [
   {
-    tag: "01 · Tập luyện",
+    icon: Dumbbell,
     title: "Lịch tập luyện cá nhân hóa",
     description:
-      "Tự động lựa chọn mô hình chia lịch Full Body, Upper/Lower hoặc Push/Pull/Legs theo số ngày rảnh trong tuần và trình độ của bạn.",
-    highlights: [
-      "Tính toán số hiệp, số lần lặp và thời gian nghỉ giữa hiệp/giữa bài",
-      "Lọc an toàn theo bệnh nền và xem hướng dẫn bài tập ngay trên lịch",
-    ],
+      "Tự động lựa chọn mô hình chia lịch Full Body, Upper/Lower hoặc Push/Pull/Legs theo số ngày rảnh trong tuần, trình độ và tự động lọc bỏ bài tập có rủi ro theo bệnh lý nền.",
+    image: null,
     to: "/workout",
-    cta: "Mở Lịch tập luyện →",
+    cta: "Mở Lịch tập luyện",
   },
   {
-    tag: "02 · Tra cứu",
+    icon: BookOpen,
     title: "Kho lưu trữ bài tập",
     description:
-      "Thư viện bài tập hỗ trợ tìm kiếm nhanh theo tên, dụng cụ, nhóm cơ chính và mức độ cường độ vận động.",
-    highlights: [
-      "Xem thông tin bài tập, cường độ vận động, dụng cụ và nhóm cơ phụ",
-      "Hướng dẫn thực hiện từng bước cùng lưu ý chống chỉ định y khoa",
-    ],
+      "Thư viện bài tập hỗ trợ tìm kiếm nhanh theo tên, nhóm cơ chính và mức cường độ vận động, kèm hướng dẫn kỹ thuật chi tiết và lưu ý chống chỉ định y khoa.",
+    image: null,
     to: "/exercises",
-    cta: "Khám phá Kho bài tập →",
+    cta: "Khám phá Kho bài tập",
   },
   {
-    tag: "03 · Dinh dưỡng",
+    icon: Utensils,
     title: "Thực đơn dinh dưỡng 7 ngày",
     description:
-      "Tự động phân bổ 3 bữa Sáng · Trưa · Tối cho cả tuần dựa trên mức Calo và tỷ lệ Đạm · Tinh bột · Chất béo mục tiêu.",
-    highlights: [
-      "Kiểm soát chi phí trung bình ngày nằm trong phạm vi ngân sách thiết lập",
-      "Theo dõi chi tiết khẩu phần, khối lượng món ăn và tổng quan từng ngày",
-    ],
+      "Tự động phân bổ 3 bữa Sáng · Trưa · Tối cho cả tuần dựa trên mức Calo mục tiêu, tỷ lệ Đạm · Tinh bột · Chất béo và kiểm soát chi phí nằm trong ngân sách mỗi ngày.",
+    image: null,
     to: "/nutrition",
-    cta: "Xem Thực đơn dinh dưỡng →",
+    cta: "Xem Thực đơn dinh dưỡng",
   },
   {
-    tag: "04 · Cá nhân hóa",
+    icon: TrendingUp,
+    title: "Theo dõi tiến độ tập luyện",
+    description:
+      "Ghi nhận mức tạ, số hiệp và số lần lặp theo từng ngày trên lịch tuần/tháng, trực quan hóa biểu đồ phát triển sức mạnh và tổng volume qua từng buổi tập.",
+    image: null,
+    to: "/progress",
+    cta: "Mở Theo dõi tiến độ",
+  },
+  {
+    icon: User,
     title: "Hồ sơ & Chỉ số cơ thể",
     description:
-      "Trung tâm lưu trữ toàn bộ thông số nhân trắc học, mục tiêu tăng cơ/giảm mỡ/duy trì và các ràng buộc sức khỏe cá nhân.",
-    highlights: [
-      "Cập nhật nhanh các chỉ số BMR, TDEE, BMI và cân nặng lý tưởng",
-      "Điều chỉnh lịch rảnh hoặc ngân sách để tái tạo lộ trình mới tức thì",
-    ],
+      "Trung tâm lưu trữ thông số sinh trắc, theo dõi IBW, BMI, BMR, TDEE, Calo mục tiêu và điều chỉnh nhanh lịch rảnh, ngân sách hay tình trạng sức khỏe để cập nhật lộ trình tức thì.",
+    image: null,
     to: "/profile",
-    cta: "Quản lý Hồ sơ cá nhân →",
+    cta: "Quản lý Hồ sơ cá nhân",
   },
 ];
 
@@ -243,29 +251,46 @@ export default function DashboardPage() {
 
       {/* Main Features */}
       <section className="dash-features-section">
-        <div className="dash-section-heading">
-          <span className="dash-section-eyebrow">Các chức năng chính</span>
-          <h2 className="dash-card-title">Khám phá công cụ trên hệ thống</h2>
-        </div>
+        <h2 className="dash-features-heading">Các chức năng chính</h2>
 
-        <div className="dash-features-grid">
-          {FEATURE_CARDS.map((feature) => (
-            <article key={feature.to} className="dash-card dash-feature-card">
-              <span className="dash-feature-tag">{feature.tag}</span>
-              <h3 className="dash-feature-title">{feature.title}</h3>
-              <p className="dash-feature-desc">{feature.description}</p>
-              <ul className="dash-feature-list">
-                {feature.highlights.map((line) => (
-                  <li key={line}>{line}</li>
-                ))}
-              </ul>
-              <div className="dash-feature-footer">
-                <Link to={feature.to} className="dash-feature-link">
-                  {feature.cta}
-                </Link>
-              </div>
-            </article>
-          ))}
+        <div className="dash-features-list">
+          {FEATURE_CARDS.map((feature, idx) => {
+            const Icon = feature.icon;
+            return (
+              <article
+                key={feature.to}
+                className={
+                  idx % 2 === 1
+                    ? "dash-card dash-feature-showcase reversed"
+                    : "dash-card dash-feature-showcase"
+                }
+              >
+                <div className="dash-feature-media" aria-hidden={!feature.image}>
+                  {feature.image ? (
+                    <img
+                      src={feature.image}
+                      alt={feature.title}
+                      className="dash-feature-img"
+                    />
+                  ) : null}
+                </div>
+                <div className="dash-feature-body">
+                  <Icon
+                    size={36}
+                    strokeWidth={1.8}
+                    className="dash-feature-icon"
+                    aria-hidden="true"
+                  />
+                  <h3 className="dash-feature-title">{feature.title}</h3>
+                  <p className="dash-feature-desc">{feature.description}</p>
+                  <Link to={feature.to} className="dash-feature-link">
+                    <span>{feature.cta}</span>
+                    <ArrowRight size={16} aria-hidden="true" />
+                  </Link>
+                </div>
+              </article>
+            );
+          })}
         </div>
       </section>
     </div>
