@@ -4611,511 +4611,1192 @@ select {
   color: var(--primary);
 }
 
-/* =========================================================
-   Profile Unified Card
-   ========================================================= */
-.profile-page-wrap {
-  max-width: 860px;
-  margin: 0 auto;
-}
-
-.profile-unified-card {
-  padding: 0;
-  overflow: hidden;
-  margin-bottom: 0;
-}
-
-.profile-unified-section {
-  padding: 22px 24px;
-}
-
-.profile-unified-section .card-title {
-  font-size: 19px;
-  font-weight: 800;
-  letter-spacing: -0.01em;
-}
-
-.profile-unified-divider {
-  border-top: 1px solid var(--border);
-}
-
-.profile-edit-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-}
-
-.profile-account-banner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.profile-account-identity {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  min-width: 0;
-}
-
-.profile-account-avatar {
-  width: 76px;
-  height: 76px;
-  border-radius: 999px;
-  background-color: #f8fafc;
-  border: 1.5px solid var(--border-strong);
-  color: var(--primary-hover);
-  font-size: 26px;
-  font-weight: 800;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.profile-account-meta {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-}
-
-.profile-account-name {
-  font-size: 20px;
-  font-weight: 700;
-  color: var(--text);
-  line-height: 1.25;
-  word-break: break-word;
-}
-
-.profile-account-email {
-  font-size: 14px;
-  color: var(--text-muted);
-  line-height: 1.35;
-  word-break: break-all;
-}
-
-.profile-bio-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
-}
-
-.profile-info-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px 16px;
-}
-
-.profile-unified-section .info-item-label {
-  font-size: 13.5px;
-  margin-bottom: 4px;
-}
-
-.profile-stat-text {
-  font-size: 18px;
-  font-weight: 700;
-  color: var(--text);
-  line-height: 1.3;
-}
-
-.profile-condition-value {
-  color: #000000;
-}
-
-.profile-stat-value {
-  display: inline-flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-
-.profile-stat-num {
-  font-size: 22px;
-  font-weight: 800;
-  color: var(--text);
-  line-height: 1.2;
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
-}
-
-.profile-stat-unit {
-  font-size: 13.5px;
-  font-weight: 500;
-  color: var(--text-muted);
-}
-
-.profile-metrics-grid-3 {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-}
-
-@media (max-width: 900px) {
-  .profile-bio-grid,
-  .profile-info-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 700px) {
-  .profile-metrics-grid-3 {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 560px) {
-  .profile-info-grid,
-  .profile-metrics-grid-3 {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* =========================================================
-   Profile Metric Clickable Trigger & Explain Modal
-   ========================================================= */
-.profile-metric-btn {
-  display: block;
-  width: calc(100% + 16px);
-  margin: -8px;
-  padding: 8px;
-  border: none;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  text-align: left;
-  cursor: pointer;
-  transition: background-color 0.16s ease;
-}
-
-.profile-metric-btn:hover,
-.profile-metric-btn:focus-visible {
-  background-color: var(--surface-muted);
-  outline: none;
-}
-
-.profile-metric-label-row {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.profile-metric-info-icon {
-  color: var(--text-muted);
-  opacity: 0.72;
-  flex-shrink: 0;
-  transition: color 0.16s ease, opacity 0.16s ease;
-}
-
-.profile-metric-btn:hover .profile-metric-info-icon,
-.profile-metric-btn:focus-visible .profile-metric-info-icon {
-  color: var(--primary);
-  opacity: 1;
-}
-
-.metric-explain-modal {
-  width: 100%;
-  max-width: 600px;
-  max-height: 88vh;
-  overflow-y: auto;
-  padding: 24px;
-  margin-bottom: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.22);
-}
-
-.metric-modal-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 14px;
-}
-
-.metric-modal-title {
-  margin: 0;
-  font-size: 20px;
-  font-weight: 800;
-  color: var(--text);
-  line-height: 1.25;
-}
-
-.metric-modal-subtitle {
-  margin: 4px 0 0;
-  font-size: 13px;
-  color: var(--text-muted);
-}
-
-.metric-modal-close {
-  width: 34px;
-  height: 34px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border);
-  background-color: #ffffff;
-  color: var(--text-secondary);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: background-color 0.15s ease, color 0.15s ease;
-}
-
-.metric-modal-close:hover {
-  background-color: var(--surface-muted);
-  color: var(--text);
-}
-
-.metric-visual-box {
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  padding: 16px;
-  background-color: #ffffff;
-}
-
-.metric-visual-empty {
-  font-size: 13.5px;
-  color: var(--text-muted);
-  text-align: center;
-  padding: 20px 16px;
-}
-
-.metric-visual-title {
-  font-size: 13.5px;
-  font-weight: 700;
-  color: var(--text-secondary);
-  margin-bottom: 12px;
-}
-
-.metric-chart-area {
-  width: 100%;
-}
-
-.metric-visual-footnote {
-  margin-top: 10px;
-  padding-top: 10px;
-  border-top: 1px solid var(--border);
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 6px 14px;
-  font-size: 12.5px;
-  color: var(--text-secondary);
-}
-
-/* BMI Gauge */
-.bmi-gauge-wrap {
-  padding-top: 4px;
-}
-
-.bmi-gauge-marker-row {
-  position: relative;
-  height: 30px;
-  margin-bottom: 4px;
-}
-
-.bmi-gauge-marker {
-  position: absolute;
-  top: 0;
-  transform: translateX(-50%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.bmi-gauge-marker-pill {
-  background-color: #0f172a;
-  color: #ffffff;
-  font-size: 11.5px;
-  font-weight: 700;
-  padding: 2px 8px;
-  border-radius: 999px;
-  white-space: nowrap;
-}
-
-.bmi-gauge-marker-arrow {
-  width: 0;
-  height: 0;
-  border-left: 5px solid transparent;
-  border-right: 5px solid transparent;
-  border-top: 5px solid #0f172a;
-}
-
-.bmi-gauge-bar {
-  display: flex;
-  height: 12px;
-  border-radius: 999px;
-  overflow: hidden;
-  gap: 2px;
-}
-
-.bmi-gauge-seg {
-  height: 100%;
-}
-
-.bmi-gauge-ticks {
-  position: relative;
-  height: 18px;
-  margin-top: 4px;
-  font-size: 11.5px;
-  font-weight: 600;
-  color: var(--text-muted);
-}
-
-.bmi-gauge-ticks span {
-  position: absolute;
-  transform: translateX(-50%);
-}
-
-.bmi-gauge-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 16px;
-  margin-top: 10px;
-  font-size: 12.5px;
-  color: var(--text-secondary);
-}
-
-.bmi-gauge-legend-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.metric-legend-dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 999px;
-  flex-shrink: 0;
-}
-
-/* Donut Chart Layout (BMR & Macro) */
-.metric-pie-layout {
-  display: grid;
-  grid-template-columns: 190px minmax(0, 1fr);
-  align-items: center;
-  gap: 16px;
-}
-
-.metric-pie-wrap {
-  position: relative;
-  width: 190px;
-  margin: 0 auto;
-}
-
-.metric-pie-center {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  pointer-events: none;
-}
-
-.metric-pie-center-val {
-  font-size: 18px;
-  font-weight: 800;
-  color: var(--text);
-  line-height: 1.15;
-}
-
-.metric-pie-center-sub {
-  font-size: 11.5px;
-  font-weight: 600;
-  color: var(--text-muted);
-}
-
-.metric-pie-legend {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.metric-pie-legend-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  font-size: 13px;
-  color: var(--text-secondary);
-}
-
-.metric-pie-legend-left {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-
-.metric-macro-name {
-  font-weight: 600;
-  color: var(--text);
-}
-
-.metric-macro-sub {
-  font-size: 11.5px;
-  color: var(--text-muted);
-}
-
-.metric-pie-legend-right {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 4px;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-
-.metric-pie-legend-right strong {
-  color: var(--text);
-}
-
-.metric-pie-legend-right span {
-  font-size: 12px;
-  color: var(--text-muted);
-}
-
-/* Explanation & Formula */
-.metric-modal-section {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.metric-modal-section-title {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--text);
-}
-
-.metric-modal-text {
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.55;
-  color: var(--text-secondary);
-}
-
-.metric-modal-notes {
-  margin: 0;
-  padding-left: 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 13.5px;
-  line-height: 1.5;
-  color: var(--text-secondary);
-}
-
-@media (max-width: 560px) {
-  .metric-explain-modal {
-    padding: 18px;
-  }
-
-  .metric-pie-layout {
-    grid-template-columns: 1fr;
-  }
-}
+  /* =========================================================
+       Profile Unified Card
+       ========================================================= */
+    .profile-page-wrap {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    .profile-unified-card {
+      padding: 0;
+      overflow: hidden;
+      margin-bottom: 0;
+    }
+
+    .profile-unified-section {
+      padding: 22px 24px;
+    }
+
+    .profile-unified-section .card-title {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .profile-unified-divider {
+      border-top: 1px solid var(--border);
+    }
+
+    .profile-edit-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .profile-account-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .profile-account-identity {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    .profile-account-avatar {
+      width: 76px;
+      height: 76px;
+      border-radius: 999px;
+      background-color: #f8fafc;
+      border: 1.5px solid var(--border-strong);
+      color: var(--primary-hover);
+      font-size: 26px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .profile-account-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .profile-account-name {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.25;
+      word-break: break-word;
+    }
+
+    .profile-account-email {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.35;
+      word-break: break-all;
+    }
+
+    .profile-bio-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .profile-info-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px 16px;
+    }
+
+    .profile-unified-section .info-item-label {
+      font-size: 13.5px;
+      margin-bottom: 4px;
+    }
+
+    .profile-stat-text {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.3;
+    }
+
+    .profile-condition-value {
+      color: #000000;
+    }
+
+    .profile-stat-value {
+      display: inline-flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .profile-stat-num {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .profile-stat-unit {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .profile-metrics-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    @media (max-width: 900px) {
+      .profile-bio-grid,
+      .profile-info-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 700px) {
+      .profile-metrics-grid-3 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 560px) {
+      .profile-info-grid,
+      .profile-metrics-grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* =========================================================
+       Profile Metric Clickable Trigger & Explain Modal
+       ========================================================= */
+    .profile-metric-btn {
+      display: block;
+      width: calc(100% + 16px);
+      margin: -8px;
+      padding: 8px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 0.16s ease;
+    }
+
+    .profile-metric-btn:hover,
+    .profile-metric-btn:focus-visible {
+      background-color: var(--surface-muted);
+      outline: none;
+    }
+
+    .profile-metric-label-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .profile-metric-info-icon {
+      color: var(--text-muted);
+      opacity: 0.72;
+      flex-shrink: 0;
+      transition: color 0.16s ease, opacity 0.16s ease;
+    }
+
+    .profile-metric-btn:hover .profile-metric-info-icon,
+    .profile-metric-btn:focus-visible .profile-metric-info-icon {
+      color: var(--primary);
+      opacity: 1;
+    }
+
+    .metric-explain-modal {
+      width: 100%;
+      max-width: 600px;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 24px;
+      margin-bottom: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.22);
+    }
+
+    .metric-modal-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .metric-modal-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.25;
+    }
+
+    .metric-modal-subtitle {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .metric-modal-close {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background-color: #ffffff;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .metric-modal-close:hover {
+      background-color: var(--surface-muted);
+      color: var(--text);
+    }
+
+    .metric-visual-box {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      background-color: #ffffff;
+    }
+
+    .metric-visual-empty {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 20px 16px;
+    }
+
+    .metric-visual-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+    }
+
+    .metric-chart-area {
+      width: 100%;
+    }
+
+    .metric-visual-footnote {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 6px 14px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    /* BMI Gauge */
+    .bmi-gauge-wrap {
+      padding-top: 4px;
+    }
+
+    .bmi-gauge-marker-row {
+      position: relative;
+      height: 30px;
+      margin-bottom: 4px;
+    }
+
+    .bmi-gauge-marker {
+      position: absolute;
+      top: 0;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .bmi-gauge-marker-pill {
+      background-color: #0f172a;
+      color: #ffffff;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .bmi-gauge-marker-arrow {
+      width: 0;
+      height: 0;
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+      border-top: 5px solid #0f172a;
+    }
+
+    .bmi-gauge-bar {
+      display: flex;
+      height: 12px;
+      border-radius: 999px;
+      overflow: hidden;
+      gap: 2px;
+    }
+
+    .bmi-gauge-seg {
+      height: 100%;
+    }
+
+    .bmi-gauge-ticks {
+      position: relative;
+      height: 18px;
+      margin-top: 4px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .bmi-gauge-ticks span {
+      position: absolute;
+      transform: translateX(-50%);
+    }
+
+    .bmi-gauge-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      margin-top: 10px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    .bmi-gauge-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .metric-legend-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    /* Donut Chart Layout (Macro) */
+    .metric-pie-layout {
+      display: grid;
+      grid-template-columns: 190px minmax(0, 1fr);
+      align-items: center;
+      gap: 16px;
+    }
+
+    .metric-pie-wrap {
+      position: relative;
+      width: 190px;
+      margin: 0 auto;
+    }
+
+    .metric-pie-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .metric-pie-center-val {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.15;
+    }
+
+    .metric-pie-center-sub {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .metric-pie-legend {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .metric-pie-legend-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .metric-pie-legend-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .metric-macro-name {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .metric-macro-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .metric-pie-legend-right {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 4px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metric-pie-legend-right strong {
+      color: var(--text);
+    }
+
+    .metric-pie-legend-right span {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Explanation */
+    .metric-modal-section {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .metric-modal-section-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .metric-modal-text {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--text-secondary);
+    }
+
+    .metric-modal-notes {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--text-secondary);
+    }
+
+    @media (max-width: 560px) {
+      .metric-explain-modal {
+        padding: 18px;
+      }
+
+      .metric-pie-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* =========================================================================
+       Progress Tracking: Ghost Placeholders, Rep Max/Min Notices & Summary Modal
+       ========================================================================= */
+    .progress-prefill-hint {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      background: var(--surface-muted);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 7px 10px;
+      margin: 0 0 10px;
+      line-height: 1.45;
+    }
+
+    .progress-set-input::placeholder {
+      color: #94a3b8;
+      opacity: 0.78;
+      font-weight: 500;
+    }
+
+    .progress-set-row.done {
+      background: rgba(5, 150, 105, 0.04);
+    }
+
+    .progress-set-check-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease,
+        transform 0.12s ease;
+    }
+
+    .progress-set-check-btn:hover {
+      border-color: var(--primary-border);
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .progress-set-check-btn.done {
+      border-color: var(--primary);
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .progress-set-check-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Thẻ thông báo Rep Max / Min (thân thiện cả desktop & mobile) */
+    .progress-rep-notice {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-top: 12px;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      line-height: 1.45;
+    }
+
+    .progress-rep-notice.success {
+      background: #ecfdf5;
+      border-color: #a7f3d0;
+      color: #065f46;
+    }
+
+    .progress-rep-notice.warning {
+      background: #fffbeb;
+      border-color: #fde68a;
+      color: #92400e;
+    }
+
+    .progress-rep-notice.info {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+      color: #1e40af;
+    }
+
+    .progress-rep-notice-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .progress-rep-notice.success .progress-rep-notice-icon {
+      background: #d1fae5;
+      color: #047857;
+    }
+
+    .progress-rep-notice.warning .progress-rep-notice-icon {
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    .progress-rep-notice.info .progress-rep-notice-icon {
+      background: #dbeafe;
+      color: #2563eb;
+    }
+
+    .progress-rep-notice-body {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .progress-rep-notice-title {
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    .progress-rep-notice-msg {
+      margin: 0;
+      font-size: 13px;
+      opacity: 0.94;
+    }
+
+    .progress-summary-open-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Modal Thống Kê Sau Buổi Tập */
+    .progress-summary-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1200;
+      background: rgba(15, 23, 42, 0.56);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .progress-summary-card {
+      width: 100%;
+      max-width: 560px;
+      max-height: 88vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding: 22px;
+      border-radius: 18px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.24);
+    }
+
+    .progress-summary-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .progress-summary-title {
+      margin: 6px 0 2px;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .progress-summary-sub {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+    }
+
+    .progress-summary-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .progress-summary-kpi {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .progress-summary-kpi-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .progress-summary-kpi-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .progress-summary-kpi-icon {
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .progress-summary-kpi-value {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .progress-summary-kpi-total {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-left: 3px;
+    }
+
+    .progress-summary-kpi-note {
+      margin: 8px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .progress-summary-pr-box {
+      background: linear-gradient(135deg, #fffbeb 0%, #fef9c3 100%);
+      border: 1px solid #fde68a;
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .progress-summary-section-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .progress-summary-pr-icon {
+      color: #d97706;
+      flex-shrink: 0;
+    }
+
+    .progress-summary-section-title {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .progress-summary-pr-count {
+      margin-left: auto;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+    }
+
+    .progress-summary-pr-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .progress-summary-pr-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(253, 230, 138, 0.8);
+    }
+
+    .progress-summary-pr-name {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+    }
+
+    .progress-summary-pr-name strong {
+      font-size: 13.5px;
+      color: var(--text);
+    }
+
+    .progress-summary-pr-name span {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .progress-pr-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #ecfdf5;
+      color: #047857;
+      border: 1px solid #a7f3d0;
+    }
+
+    .progress-summary-pr-empty {
+      margin: 0;
+      font-size: 13px;
+      color: #92400e;
+    }
+
+    .progress-summary-notices {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .progress-summary-notice-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .progress-summary-notice-list .progress-rep-notice {
+      margin-top: 0;
+    }
+
+    .progress-summary-notice-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 13px;
+    }
+
+    .progress-summary-notice-reps {
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0.85;
+    }
+
+    .progress-summary-footer {
+      display: flex;
+      justify-content: flex-end;
+      padding-top: 4px;
+    }
+
+    .progress-summary-done-btn {
+      min-width: 120px;
+    }
+
+    @media (max-width: 640px) {
+      .progress-col-vol {
+        display: none;
+      }
+
+      .progress-set-input {
+        min-height: 40px;
+        font-size: 16px;
+        padding: 6px 8px;
+      }
+
+      .progress-set-check-btn,
+      .progress-set-del-btn {
+        width: 34px;
+        height: 34px;
+      }
+
+      .progress-rep-notice {
+        padding: 10px 11px;
+        gap: 9px;
+      }
+
+      .progress-rep-notice-title {
+        font-size: 13px;
+      }
+
+      .progress-rep-notice-msg {
+        font-size: 12.5px;
+      }
+
+      .progress-summary-backdrop {
+        padding: 10px;
+        align-items: flex-end;
+      }
+
+      .progress-summary-card {
+        padding: 16px;
+        border-radius: 16px;
+      }
+
+      .progress-summary-kpi-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .progress-summary-pr-item {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .progress-summary-done-btn {
+        width: 100%;
+      }
+    }
+
+    /* =========================================================================
+       Progress Archive Grouped By Date
+       ========================================================================= */
+    .progress-archive-days {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding: 18px 20px 22px;
+    }
+
+    .progress-archive-day-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      background: var(--surface);
+    }
+
+    .progress-archive-day-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 16px;
+      background: var(--surface-muted);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .progress-archive-day-title {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .progress-archive-day-date {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--primary);
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .progress-archive-day-session {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .progress-archive-day-badges {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    @media (max-width: 640px) {
+      .progress-archive-days {
+        padding: 12px;
+        gap: 12px;
+      }
+
+      .progress-archive-day-head {
+        padding: 10px 12px;
+      }
+    }
+
+    /* =========================================================================
+       Weekly Overview & Muscle Set Volume + Rep Trend Banner
+       ========================================================================= */
+    .progress-weekly-overview {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .progress-weekly-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .progress-weekly-kpis {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .progress-weekly-bar-track {
+      width: 100%;
+      height: 8px;
+      background: var(--surface-muted);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-weekly-bar-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .progress-muscle-vol-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 10px;
+    }
+
+    .progress-muscle-vol-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      font-size: 13px;
+    }
+
+    .progress-muscle-vol-name {
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .progress-muscle-vol-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .progress-muscle-vol-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .progress-muscle-vol-item.status-optimal .progress-muscle-vol-tag {
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .progress-muscle-vol-item.status-low .progress-muscle-vol-tag {
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    .progress-muscle-vol-item.status-high .progress-muscle-vol-tag {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .progress-muscle-vol-item.status-not_started .progress-muscle-vol-tag {
+      background: var(--surface);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .ex-modal-trend-banner {
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+    }
+
+    .ex-modal-trend-banner.tone-success {
+      background: var(--success-bg);
+      color: var(--success);
+      border-color: var(--success-border);
+    }
+
+    .ex-modal-trend-banner.tone-info {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: var(--primary-border);
+    }
+
+    .ex-modal-trend-banner.tone-warning {
+      background: #fef3c7;
+      color: #b45309;
+      border-color: #fde68a;
+    }
+
+    .progress-summary-chart-box {
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+    }
+
+    .progress-archive-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .progress-archive-day-card.selected {
+      border-color: var(--danger);
+      box-shadow: 0 0 0 1px var(--danger);
+    }
+
+    .progress-archive-day-head.selectable {
+      cursor: pointer;
+    }
+
+    .progress-archive-checkbox {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--danger);
+      cursor: pointer;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+      border: 1px solid var(--danger);
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      opacity: 0.92;
+    }
+
+    .btn-danger:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .progress-cal-day-pill.planned {
+      background: var(--surface-muted);
+      color: var(--text-muted);
+      border: 1px dashed var(--border);
+    }
+
+    .progress-cal-day-rest {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      opacity: 0.7;
+    }

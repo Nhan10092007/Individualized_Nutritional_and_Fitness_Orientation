@@ -33,4 +33,17 @@ export const progressService = {
     const response = await api.get(`/api/progress/exercises/${exerciseId}`);
     return response.data;
   },
+
+  async getWeeklySummary(anchorDate = null) {
+    const params = anchorDate ? { anchor_date: anchorDate } : {};
+    const response = await api.get("/api/progress/weekly-summary", { params });
+    return response.data;
+  },
+
+  async deleteSessions(loggedDates) {
+    const response = await api.delete("/api/progress/sessions", {
+      data: { logged_dates: loggedDates },
+    });
+    return response.data;
+  },
 };

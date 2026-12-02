@@ -12,8 +12,14 @@ from datetime import date, timedelta
 from typing import Any, Dict, List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
+from sqlalchemy import and_, func, tuple_
 from sqlalchemy.orm import Session
 
+from app.algorithms.progression_advisor import (
+    build_session_summary,
+    evaluate_exercise_rep_notice,
+    resolve_rep_bounds,
+)
 from app.algorithms.workout_generator import is_exercise_safe
 from app.database import get_db
 from app.dependencies import get_current_user
@@ -152,6 +158,15 @@ def _build_day_response(
             "completion_pct": 0.0,
             "available_sessions": [],
             "exercises": [],
+            "session_summary": {
+                "planned_exercises": 0,
+                "completed_exercises": 0,
+                "completion_pct": 0.0,
+                "total_sets_completed": 0,
+                "total_sets_planned": 0,
+                "new_prs": [],
+                "exercise_notices": [],
+            },
         }
 
     schedule = plan.schedule_json
@@ -194,6 +209,57 @@ def _build_day_response(
             }
         )
 
+    # Batch query 1: Lấy số liệu của buổi tập gần nhất trước ngày `logged_date` cho từng bài (Auto-Carryover placeholder)
+    prev_date_by_ex: Dict[int, date] = {}
+    prev_sets_by_ex: Dict[int, List[Dict[str, Any]]] = {}
+    historical_max_weight_by_ex: Dict[int, Optional[float]] = {}
+
+    unique_ex_ids = list(set(ex_ids))
+    if unique_ex_ids:
+        latest_prev_rows = (
+            db.query(
+                ExerciseSetLog.exercise_id,
+                func.max(ExerciseSetLog.logged_date).label("last_date"),
+                func.max(ExerciseSetLog.weight_kg).label("hist_max_weight"),
+            )
+            .filter(
+                ExerciseSetLog.user_id == current_user.id,
+                ExerciseSetLog.exercise_id.in_(unique_ex_ids),
+                ExerciseSetLog.logged_date < logged_date,
+            )
+            .group_by(ExerciseSetLog.exercise_id)
+            .all()
+        )
+        pair_keys = []
+        for ex_id_row, last_date, hist_max_weight in latest_prev_rows:
+            if last_date is not None:
+                prev_date_by_ex[ex_id_row] = last_date
+                pair_keys.append((ex_id_row, last_date))
+            if hist_max_weight is not None:
+                historical_max_weight_by_ex[ex_id_row] = round(float(hist_max_weight), 2)
+
+        if pair_keys:
+            prev_set_rows = (
+                db.query(ExerciseSetLog)
+                .filter(
+                    and_(
+                        ExerciseSetLog.user_id == current_user.id,
+                        tuple_(ExerciseSetLog.exercise_id, ExerciseSetLog.logged_date).in_(pair_keys),
+                    )
+                )
+                .order_by(ExerciseSetLog.exercise_id.asc(), ExerciseSetLog.set_number.asc())
+                .all()
+            )
+            for ps in prev_set_rows:
+                prev_sets_by_ex.setdefault(ps.exercise_id, []).append(
+                    {
+                        "set_number": ps.set_number,
+                        "weight_kg": round(float(ps.weight_kg), 2),
+                        "reps": int(ps.reps),
+                        "volume_kg": round(float(ps.volume_kg), 2),
+                    }
+                )
+
     exercises_payload: List[Dict[str, Any]] = []
     completed_count = 0
     for item in scheduled_exercises:
@@ -208,6 +274,19 @@ def _build_day_response(
             completed_count += 1
         ex_volume = round(sum(s["volume_kg"] for s in logged_sets), 2)
 
+        planned_sets = int(item.get("sets") or 3)
+        planned_reps = int(item.get("reps") or 10)
+        rep_min, rep_max = resolve_rep_bounds(item, planned_reps)
+        equipment = ex_obj.equipment if ex_obj else None
+        rep_notice = evaluate_exercise_rep_notice(
+            logged_sets,
+            rep_min=rep_min,
+            rep_max=rep_max,
+            equipment=equipment,
+            required_sets=planned_sets,
+        )
+        prev_date = prev_date_by_ex.get(ex_id)
+
         exercises_payload.append(
             {
                 "exercise_id": ex_id,
@@ -216,10 +295,16 @@ def _build_day_response(
                 "target_muscle": (ex_obj.target_muscle if ex_obj else None) or item.get("target_muscle"),
                 "intensity_level": (ex_obj.intensity_level if ex_obj else None)
                 or item.get("intensity_level", "Moderate"),
-                "planned_sets": int(item.get("sets") or 3),
-                "planned_reps": int(item.get("reps") or 10),
+                "equipment": equipment,
+                "planned_sets": planned_sets,
+                "planned_reps": planned_reps,
+                "rep_min": rep_min,
+                "rep_max": rep_max,
                 "image": ex_obj.image if ex_obj else None,
                 "logged_sets": logged_sets,
+                "previous_logged_date": prev_date.isoformat() if prev_date else None,
+                "previous_sets": prev_sets_by_ex.get(ex_id, []),
+                "rep_notice": rep_notice,
                 "is_completed": is_completed,
                 "total_volume_kg": ex_volume,
             }
@@ -227,6 +312,7 @@ def _build_day_response(
 
     planned_count = len(exercises_payload)
     completion_pct = round((completed_count / planned_count) * 100.0, 1) if planned_count > 0 else 0.0
+    session_summary = build_session_summary(exercises_payload, historical_max_weight_by_ex)
 
     return {
         "has_workout_plan": True,
@@ -244,6 +330,7 @@ def _build_day_response(
         "completion_pct": completion_pct,
         "available_sessions": _build_available_sessions(schedule, split_type),
         "exercises": exercises_payload,
+        "session_summary": session_summary,
     }
 
 
@@ -500,27 +587,30 @@ def save_day_progress(
     )
 
 
-@router.get("/exercises", summary="Danh sách bài tập mà người dùng đã từng ghi nhận tiến độ")
+@router.get("/exercises", summary="Danh sách bài tập và lịch sử lưu trữ theo ngày mà người dùng đã ghi nhận")
 def get_logged_exercises(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> Dict[str, Any]:
     rows = (
-        db.query(ExerciseSetLog, Exercise)
+        db.query(ExerciseSetLog, Exercise, WorkoutSessionLog)
         .join(Exercise, Exercise.id == ExerciseSetLog.exercise_id)
+        .outerjoin(WorkoutSessionLog, WorkoutSessionLog.id == ExerciseSetLog.session_log_id)
         .filter(ExerciseSetLog.user_id == current_user.id)
-        .order_by(ExerciseSetLog.logged_date.asc(), ExerciseSetLog.set_number.asc())
+        .order_by(ExerciseSetLog.logged_date.asc(), ExerciseSetLog.exercise_id.asc(), ExerciseSetLog.set_number.asc())
         .all()
     )
 
     grouped: Dict[int, Dict[str, Any]] = {}
+    by_date_map: Dict[date, Dict[str, Any]] = {}
     conditions = current_user.medical_conditions or []
 
-    for set_log, ex_obj in rows:
+    for set_log, ex_obj, session_log in rows:
+        meta = _serialize_exercise_meta(ex_obj, conditions)
         entry = grouped.get(ex_obj.id)
         if entry is None:
             entry = {
-                **_serialize_exercise_meta(ex_obj, conditions),
+                **meta,
                 "_dates": {},
                 "total_sets": 0,
                 "max_weight_kg": 0.0,
@@ -529,9 +619,11 @@ def get_logged_exercises(
             }
             grouped[ex_obj.id] = entry
 
-        w = float(set_log.weight_kg or 0.0)
-        vol = float(set_log.volume_kg or 0.0)
-        d_key = set_log.logged_date.isoformat()
+        w = round(float(set_log.weight_kg or 0.0), 2)
+        r = int(set_log.reps or 0)
+        vol = round(float(set_log.volume_kg or 0.0), 2)
+        d_obj = set_log.logged_date
+        d_key = d_obj.isoformat()
 
         entry["total_sets"] += 1
         entry["total_volume_kg"] += vol
@@ -540,6 +632,51 @@ def get_logged_exercises(
         if d_key > entry["last_logged_date"]:
             entry["last_logged_date"] = d_key
         entry["_dates"][d_key] = entry["_dates"].get(d_key, 0.0) + vol
+
+        # Gom nhóm lưu trữ theo từng ngày tập
+        day_bucket = by_date_map.get(d_obj)
+        if day_bucket is None:
+            day_bucket = {
+                "logged_date": d_key,
+                "date_display": d_obj.strftime("%d/%m/%Y"),
+                "session_index": int(session_log.session_index) if session_log else 0,
+                "session_number": (int(session_log.session_index) + 1) if session_log else 1,
+                "session_name": (session_log.session_name if session_log and session_log.session_name else "Buổi tập"),
+                "planned_exercise_count": int(session_log.planned_exercise_count) if session_log else 0,
+                "completed_exercise_count": int(session_log.completed_exercise_count) if session_log else 0,
+                "completion_pct": round(float(session_log.completion_pct or 0.0), 1) if session_log else 0.0,
+                "total_sets": 0,
+                "total_volume_kg": 0.0,
+                "_exercises": {},
+            }
+            by_date_map[d_obj] = day_bucket
+
+        day_bucket["total_sets"] += 1
+        day_bucket["total_volume_kg"] = round(day_bucket["total_volume_kg"] + vol, 2)
+
+        day_ex = day_bucket["_exercises"].get(ex_obj.id)
+        if day_ex is None:
+            day_ex = {
+                **meta,
+                "sets_count": 0,
+                "max_weight_kg": 0.0,
+                "total_volume_kg": 0.0,
+                "sets": [],
+            }
+            day_bucket["_exercises"][ex_obj.id] = day_ex
+
+        day_ex["sets_count"] += 1
+        if w > day_ex["max_weight_kg"]:
+            day_ex["max_weight_kg"] = w
+        day_ex["total_volume_kg"] = round(day_ex["total_volume_kg"] + vol, 2)
+        day_ex["sets"].append(
+            {
+                "set_number": int(set_log.set_number),
+                "weight_kg": w,
+                "reps": r,
+                "volume_kg": vol,
+            }
+        )
 
     items: List[Dict[str, Any]] = []
     for entry in grouped.values():
@@ -552,9 +689,20 @@ def get_logged_exercises(
 
     items.sort(key=lambda x: (x["last_logged_date"], -x["id"]), reverse=True)
 
+    sessions_by_date: List[Dict[str, Any]] = []
+    for d_obj in sorted(by_date_map.keys(), reverse=True):
+        bucket = by_date_map[d_obj]
+        ex_list = list(bucket.pop("_exercises").values())
+        if bucket["completed_exercise_count"] == 0:
+            bucket["completed_exercise_count"] = len(ex_list)
+        bucket["exercises"] = ex_list
+        sessions_by_date.append(bucket)
+
     return {
         "total": len(items),
+        "total_days": len(sessions_by_date),
         "exercises": items,
+        "sessions_by_date": sessions_by_date,
     }
 
 
