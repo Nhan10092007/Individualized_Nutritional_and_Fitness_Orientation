@@ -7,6 +7,25 @@ import { MUSCLE_LABELS } from "../../constants/exerciseLabels";
 import { getApiErrorMessage } from "../../services/api";
 import { progressService } from "../../services/progressService";
 
+const WEEKDAY_NAMES = [
+  "Chủ nhật",
+  "Thứ 2",
+  "Thứ 3",
+  "Thứ 4",
+  "Thứ 5",
+  "Thứ 6",
+  "Thứ 7",
+];
+
+function formatViDateWithWeekday(ymd, fallbackDisplay) {
+  if (!ymd) return fallbackDisplay || "";
+  const [y, m, d] = String(ymd).split("-").map(Number);
+  const dt = new Date(y, (m || 1) - 1, d || 1);
+  if (Number.isNaN(dt.getTime())) return fallbackDisplay || ymd;
+  const wd = WEEKDAY_NAMES[dt.getDay()];
+  return `${wd}, ${fallbackDisplay || `${String(d).padStart(2, "0")}/${String(m).padStart(2, "0")}/${y}`}`;
+}
+
 function formatNumber(val) {
   const num = Number(val || 0);
   if (Number.isInteger(num)) return num.toLocaleString("vi-VN");
@@ -240,7 +259,12 @@ export default function ProgressExercisesPage() {
                         )}
                         <span className="progress-archive-day-date">
                           <Calendar size={15} aria-hidden="true" />
-                          <span>{dayGroup.date_display}</span>
+                          <span>
+                            {formatViDateWithWeekday(
+                              dayGroup.logged_date,
+                              dayGroup.date_display
+                            )}
+                          </span>
                         </span>
                         <span className="progress-archive-day-session">
                           Buổi {dayGroup.session_number} — {dayGroup.session_name}
