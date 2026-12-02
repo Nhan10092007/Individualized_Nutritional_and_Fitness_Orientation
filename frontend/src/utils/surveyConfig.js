@@ -62,7 +62,7 @@ export const LEVEL_MAP = Object.fromEntries(LEVEL_OPTIONS.map((l) => [l.value, l
 export const MEDICAL_OPTIONS = [
   {
     value: "knee_osteoarthritis",
-    title: "Thoái hóa / Đau khớp gối",
+    title: "Đau khớp gối",
     desc: "Loại bỏ các bài gập gối sâu quá 90 độ hoặc nén áp lực lớn lên khớp gối",
   },
   {

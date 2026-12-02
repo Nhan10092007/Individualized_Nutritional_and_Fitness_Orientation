@@ -1,4 +1,7 @@
-import { useState } from "react";
+import { Info } from "lucide-react";
+import { useCallback, useState } from "react";
+import ToastNotice from "../../components/common/ToastNotice";
+import MetricExplainModal from "../../components/profile/MetricExplainModal";
 import {
   BiometricsFields,
   BudgetFields,
@@ -12,8 +15,6 @@ import {
   buildInitialFormData,
   buildSurveyPayload,
   CONDITION_LABELS,
-  formatBudgetTier,
-  TRAINING_FREQUENCY_OPTIONS,
   validateSurveyStep,
 } from "../../utils/surveyConfig";
 
@@ -34,13 +35,6 @@ const GENDER_LABELS = {
   female: "Nữ",
 };
 
-function formatTrainingFrequency(daysList) {
-  const count = Array.isArray(daysList) ? daysList.length : 0;
-  if (!count) return "Chưa chọn";
-  const matched = TRAINING_FREQUENCY_OPTIONS.find((opt) => opt.daysCount === count);
-  return matched ? `${matched.title} (${matched.desc.split(" · ")[0]})` : `${count} ngày / tuần`;
-}
-
 function getBmiCategory(bmi) {
   if (bmi == null) return "Chưa có";
   if (bmi < 18.5) return "Thiếu cân";
@@ -49,19 +43,44 @@ function getBmiCategory(bmi) {
   return "Béo phì";
 }
 
+function getInitials(fullName) {
+  if (!fullName) return "FL";
+  const parts = fullName.trim().split(/\s+/);
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
+
+function renderMetricStat(value, unit, emptyText = "-") {
+  if (value == null) {
+    return <span className="profile-stat-text">{emptyText}</span>;
+  }
+  return (
+    <span className="profile-stat-value">
+      <span className="profile-stat-num">{value}</span>
+      {unit && <span className="profile-stat-unit">{unit}</span>}
+    </span>
+  );
+}
+
 export default function ProfilePage() {
   const { user, refreshProfile } = useAuth();
 
   const [isEditing, setIsEditing] = useState(false);
   const [formData, setFormData] = useState(() => buildInitialFormData(user));
   const [error, setError] = useState("");
-  const [updateSuccess, setUpdateSuccess] = useState(null);
+  const [toastMessage, setToastMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [activeMetric, setActiveMetric] = useState(null);
+
+  const handleCloseToast = useCallback(() => setToastMessage(""), []);
 
   const bio = user?.biometrics || {};
   const targets = user?.plan_targets || {};
   const macros = targets?.macro_split || {};
   const constraints = user?.constraints || {};
+  const availableDaysCount = Array.isArray(targets.available_days)
+    ? targets.available_days.length
+    : 0;
 
   function updateField(name, value) {
     setFormData((prev) => ({ ...prev, [name]: value }));
@@ -83,7 +102,7 @@ export default function ProfilePage() {
   function startEditing() {
     setFormData(buildInitialFormData(user));
     setError("");
-    setUpdateSuccess(null);
+    setToastMessage("");
     setIsEditing(true);
   }
 
@@ -110,7 +129,13 @@ export default function ProfilePage() {
     try {
       const data = await userService.submitOnboarding(buildSurveyPayload(formData));
       await refreshProfile();
-      setUpdateSuccess(data);
+      const floorNote =
+        data.validation_warnings?.length > 0
+          ? " (đã tự động điều chỉnh ngưỡng an toàn y khoa)"
+          : "";
+      setToastMessage(
+        `Cập nhật thông tin thành công! Mục tiêu mới: ${data.target_calorie_kcal} kcal/ngày${floorNote}.`
+      );
       setIsEditing(false);
     } catch (err) {
       setError(
@@ -122,283 +147,285 @@ export default function ProfilePage() {
   }
 
   return (
-    <div>
-      <div className="page-header">
-        <div>
-          <h1 className="page-title">Hồ sơ cá nhân</h1>
-          <p className="page-description">
-            {isEditing
-              ? "Chỉnh sửa thông tin khảo sát thể chất và lưu để hệ thống tính toán lại kế hoạch."
-              : "Thông tin tài khoản, chỉ số cơ thể và kế hoạch dinh dưỡng, tập luyện cá nhân của bạn."}
-          </p>
-        </div>
-        {!isEditing && (
-          <button type="button" className="btn btn-primary" onClick={startEditing}>
-            Chỉnh sửa thông tin
-          </button>
-        )}
-      </div>
-
+    <div className="profile-page-wrap">
       {error && <div className="alert alert-error">{error}</div>}
-
-      {updateSuccess && !isEditing && (
-        <>
-          <div className="alert alert-success">
-            Cập nhật thông tin thành công. Mục tiêu mới:{" "}
-            <strong>{updateSuccess.target_calorie_kcal} kcal/ngày</strong> (BMI:{" "}
-            {updateSuccess.bmi}, TDEE: {updateSuccess.tdee_kcal} kcal).
-          </div>
-          {updateSuccess.validation_warnings?.length > 0 && (
-            <div className="alert alert-warning">
-              <strong>Lưu ý điều chỉnh an toàn y khoa:</strong>
-              <ul style={{ margin: "8px 0 0", paddingLeft: "18px" }}>
-                {updateSuccess.validation_warnings.map((w, idx) => (
-                  <li key={idx}>{w}</li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </>
-      )}
 
       {isEditing ? (
         <form onSubmit={handleSaveChanges}>
-          <div className="card">
-            <h2 className="card-title">1. Chỉ số sinh trắc cơ bản</h2>
-            <BiometricsFields formData={formData} onUpdateField={updateField} />
-          </div>
+          <div className="card profile-unified-card">
+            <section className="profile-unified-section">
+              <h2 className="card-title">1. Chỉ số sinh trắc cơ bản</h2>
+              <BiometricsFields formData={formData} onUpdateField={updateField} />
+            </section>
 
-          <div className="card">
-            <h2 className="card-title">2. Mục tiêu &amp; Trình độ tập luyện</h2>
-            <GoalFields formData={formData} onUpdateField={updateField} />
-          </div>
+            <section className="profile-unified-section profile-unified-divider">
+              <h2 className="card-title">2. Mục tiêu &amp; Trình độ tập luyện</h2>
+              <GoalFields formData={formData} onUpdateField={updateField} />
+            </section>
 
-          <div className="card">
-            <h2 className="card-title">3. Lịch tập khả dụng &amp; Tình trạng sức khỏe</h2>
-            <ScheduleHealthFields
-              formData={formData}
-              onUpdateField={updateField}
-              onToggleCondition={toggleMedicalCondition}
-            />
-          </div>
+            <section className="profile-unified-section profile-unified-divider">
+              <h2 className="card-title">3. Lịch tập khả dụng &amp; Tình trạng sức khỏe</h2>
+              <ScheduleHealthFields
+                formData={formData}
+                onUpdateField={updateField}
+                onToggleCondition={toggleMedicalCondition}
+              />
+            </section>
 
-          <div className="card">
-            <h2 className="card-title">4. Ngân sách dinh dưỡng hằng ngày</h2>
-            <BudgetFields formData={formData} onUpdateField={updateField} />
-          </div>
+            <section className="profile-unified-section profile-unified-divider">
+              <h2 className="card-title">4. Ngân sách dinh dưỡng hằng ngày</h2>
+              <BudgetFields formData={formData} onUpdateField={updateField} />
+            </section>
 
-          <div className="btn-row">
-            <button
-              type="button"
-              className="btn btn-secondary"
-              onClick={cancelEditing}
-              disabled={submitting}
-            >
-              Hủy bỏ
-            </button>
-            <button
-              type="submit"
-              className="btn btn-primary"
-              disabled={
-                submitting ||
-                ![3, 4, 6].includes(formData.available_days.length)
-              }
-            >
-              {submitting ? "Đang lưu..." : "Lưu thay đổi"}
-            </button>
+            <div className="profile-unified-section profile-unified-divider profile-edit-actions">
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={cancelEditing}
+                disabled={submitting}
+              >
+                Hủy bỏ
+              </button>
+              <button
+                type="submit"
+                className="btn btn-primary"
+                disabled={
+                  submitting ||
+                  ![3, 4, 6].includes(formData.available_days.length)
+                }
+              >
+                {submitting ? "Đang lưu..." : "Lưu thay đổi"}
+              </button>
+            </div>
           </div>
         </form>
       ) : (
-        <>
-          <div className="card">
-            <h2 className="card-title">Thông tin tài khoản</h2>
-            <div className="info-list">
-              <div>
-                <div className="info-item-label">Họ và tên</div>
-                <div className="info-item-value">{user?.full_name || "Chưa có"}</div>
-              </div>
-              <div>
-                <div className="info-item-label">Email</div>
-                <div className="info-item-value">{user?.email || "Chưa có"}</div>
-              </div>
-              <div>
-                <div className="info-item-label">Trạng thái khảo sát</div>
-                <div style={{ marginTop: "4px" }}>
-                  {user?.is_onboarded ? (
-                    <span className="badge badge-success">Đã hoàn thành Onboarding</span>
-                  ) : (
-                    <span className="badge badge-warning">Chưa hoàn thành</span>
-                  )}
+        <div className="card profile-unified-card">
+          <section className="profile-unified-section">
+            <div className="profile-account-banner">
+              <div className="profile-account-identity">
+                <div className="profile-account-avatar" aria-hidden="true">
+                  {getInitials(user?.full_name)}
+                </div>
+                <div className="profile-account-meta">
+                  <div className="profile-account-name">
+                    {user?.full_name || "Chưa có"}
+                  </div>
+                  <div className="profile-account-email">
+                    {user?.email || "Chưa có"}
+                  </div>
                 </div>
               </div>
+              <button type="button" className="btn btn-primary" onClick={startEditing}>
+                Chỉnh sửa thông tin
+              </button>
             </div>
-          </div>
+          </section>
 
-          <div className="card">
+          <section className="profile-unified-section profile-unified-divider">
             <h2 className="card-title">Chỉ số sinh trắc cơ thể</h2>
-            <div className="metrics-grid" style={{ marginBottom: "20px" }}>
-              <div className="metric-box">
-                <div className="metric-label">BMI</div>
-                <div className="metric-value">{bio.bmi ?? "-"}</div>
-                <div className="metric-sub">{getBmiCategory(bio.bmi)}</div>
-              </div>
-              <div className="metric-box">
-                <div className="metric-label">Cân nặng hiện tại</div>
-                <div className="metric-value">
-                  {bio.weight_kg != null ? `${bio.weight_kg} kg` : "-"}
-                </div>
-              </div>
-              <div className="metric-box">
-                <div className="metric-label">Cân nặng lý tưởng (IBW)</div>
-                <div className="metric-value">
-                  {bio.ibw_kg != null ? `${bio.ibw_kg} kg` : "-"}
-                </div>
-              </div>
-              <div className="metric-box">
-                <div className="metric-label">Chiều cao</div>
-                <div className="metric-value">
-                  {bio.height_cm != null ? `${bio.height_cm} cm` : "-"}
-                </div>
-              </div>
-            </div>
-
-            <div className="info-list">
+            <div className="profile-bio-grid">
               <div>
-                <div className="info-item-label">Giới tính sinh học</div>
-                <div className="info-item-value">
+                <div className="info-item-label">Giới tính</div>
+                <div className="profile-stat-text">
                   {GENDER_LABELS[bio.gender] || "Chưa có"}
                 </div>
               </div>
               <div>
                 <div className="info-item-label">Tuổi</div>
-                <div className="info-item-value">
-                  {bio.age != null ? `${bio.age} tuổi` : "Chưa có"}
-                </div>
+                <div>{renderMetricStat(bio.age, null, "Chưa có")}</div>
+              </div>
+              <div>
+                <div className="info-item-label">Cân nặng (kg)</div>
+                <div>{renderMetricStat(bio.weight_kg, null, "Chưa có")}</div>
+              </div>
+              <div>
+                <div className="info-item-label">Chiều cao (cm)</div>
+                <div>{renderMetricStat(bio.height_cm, null, "Chưa có")}</div>
               </div>
             </div>
-          </div>
+          </section>
 
-          <div className="card">
-            <h2 className="card-title">Mục tiêu năng lượng &amp; Dinh dưỡng</h2>
-            <div className="metrics-grid" style={{ marginBottom: "20px" }}>
-              <div className="metric-box">
-                <div className="metric-label">BMR</div>
-                <div className="metric-value">
-                  {targets.bmr_kcal != null ? `${targets.bmr_kcal} kcal` : "-"}
-                </div>
-              </div>
-              <div className="metric-box">
-                <div className="metric-label">TDEE</div>
-                <div className="metric-value">
-                  {targets.tdee_kcal != null ? `${targets.tdee_kcal} kcal` : "-"}
-                </div>
-              </div>
-              <div className="metric-box">
-                <div className="metric-label">Calo mục tiêu / ngày</div>
-                <div className="metric-value">
-                  {targets.target_calorie_kcal != null
-                    ? `${targets.target_calorie_kcal} kcal`
-                    : "-"}
-                </div>
-              </div>
-            </div>
-
-            <div className="metrics-grid" style={{ marginBottom: "20px" }}>
-              <div className="metric-box">
-                <div className="metric-label">Protein mục tiêu</div>
-                <div className="metric-value">
-                  {macros.protein_g != null ? `${macros.protein_g} g` : "-"}
-                </div>
-              </div>
-              <div className="metric-box">
-                <div className="metric-label">Carbohydrate mục tiêu</div>
-                <div className="metric-value">
-                  {macros.carb_g != null ? `${macros.carb_g} g` : "-"}
-                </div>
-              </div>
-              <div className="metric-box">
-                <div className="metric-label">Fat mục tiêu</div>
-                <div className="metric-value">
-                  {macros.fat_g != null ? `${macros.fat_g} g` : "-"}
-                </div>
-              </div>
-            </div>
-
-            <div className="info-list">
+          <section className="profile-unified-section profile-unified-divider">
+            <h2 className="card-title">Thông tin</h2>
+            <div className="profile-info-grid">
               <div>
                 <div className="info-item-label">Mục tiêu tập luyện</div>
-                <div className="info-item-value">
+                <div className="profile-stat-text">
                   {GOAL_LABELS[targets.fitness_goal] || "Chưa có"}
                 </div>
               </div>
               <div>
                 <div className="info-item-label">Trình độ tập luyện</div>
-                <div className="info-item-value">
+                <div className="profile-stat-text">
                   {LEVEL_LABELS[targets.fitness_level] || "Chưa có"}
                 </div>
               </div>
               <div>
-                <div className="info-item-label">Thời lượng mỗi buổi</div>
-                <div className="info-item-value">
-                  {targets.session_duration_mins != null
-                    ? `${targets.session_duration_mins} phút`
-                    : "Chưa có"}
+                <div className="info-item-label">Thời lượng mỗi buổi (phút)</div>
+                <div>
+                  {renderMetricStat(targets.session_duration_mins, null, "Chưa có")}
                 </div>
               </div>
               <div>
                 <div className="info-item-label">Số ngày rảnh mỗi tuần</div>
-                <div className="info-item-value">
-                  {formatTrainingFrequency(targets.available_days)}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="card">
-            <h2 className="card-title">Ràng buộc an toàn &amp; Ngân sách</h2>
-            <div className="info-list">
-              <div>
-                <div className="info-item-label">Ngân sách ăn uống / ngày</div>
-                <div className="info-item-value">
-                  {constraints.daily_budget_vnd != null
-                    ? `${Number(constraints.daily_budget_vnd).toLocaleString("vi-VN")} VNĐ (${formatBudgetTier(constraints.budget_tier)})`
-                    : formatBudgetTier(constraints.budget_tier)}
-                </div>
-              </div>
-
-              <div>
-                <div className="info-item-label">Bệnh lý nền đã khai báo</div>
-                <div className="tag-list" style={{ marginTop: "6px" }}>
-                  {constraints.medical_conditions?.length > 0 ? (
-                    constraints.medical_conditions.map((cond) => (
-                      <span key={cond} className="badge badge-warning">
-                        {CONDITION_LABELS[cond] || cond}
-                      </span>
-                    ))
-                  ) : (
-                    <span className="badge badge-success">Không có bệnh lý nền</span>
+                <div>
+                  {renderMetricStat(
+                    availableDaysCount > 0 ? availableDaysCount : null,
+                    null,
+                    "Chưa chọn"
                   )}
                 </div>
               </div>
-
               <div>
-                <div className="info-item-label">Nhãn bài tập bị loại trừ</div>
-                <div className="tag-list" style={{ marginTop: "6px" }}>
-                  {constraints.banned_exercise_tags?.length > 0 ? (
-                    constraints.banned_exercise_tags.map((tag) => (
-                      <span key={tag} className="badge badge-danger">
-                        {tag}
-                      </span>
-                    ))
-                  ) : (
-                    <span className="badge badge-success">Không có giới hạn</span>
+                <div className="info-item-label">Ngân sách ăn uống / ngày (VNĐ)</div>
+                <div>
+                  {renderMetricStat(
+                    constraints.daily_budget_vnd != null
+                      ? Number(constraints.daily_budget_vnd).toLocaleString("vi-VN")
+                      : null,
+                    null,
+                    "Chưa có"
                   )}
                 </div>
               </div>
+              <div>
+                <div className="info-item-label">Bệnh lý nền</div>
+                <div className="profile-stat-text profile-condition-value">
+                  {constraints.medical_conditions?.length > 0
+                    ? constraints.medical_conditions
+                        .map((cond) => CONDITION_LABELS[cond] || cond)
+                        .join(", ")
+                    : "Không có bệnh lý nền"}
+                </div>
+              </div>
             </div>
-          </div>
-        </>
+          </section>
+
+          <section className="profile-unified-section profile-unified-divider">
+            <h2 className="card-title">Chỉ số hình thể</h2>
+            <div className="profile-metrics-grid-3">
+              <button
+                type="button"
+                className="profile-metric-btn"
+                onClick={() => setActiveMetric("ibw")}
+              >
+                <div className="info-item-label profile-metric-label-row">
+                  <span>Cân nặng lý tưởng - IBW (kg)</span>
+                  <Info size={13} className="profile-metric-info-icon" aria-hidden="true" />
+                </div>
+                <div>{renderMetricStat(bio.ibw_kg)}</div>
+              </button>
+              <button
+                type="button"
+                className="profile-metric-btn"
+                onClick={() => setActiveMetric("bmi")}
+              >
+                <div className="info-item-label profile-metric-label-row">
+                  <span>BMI</span>
+                  <Info size={13} className="profile-metric-info-icon" aria-hidden="true" />
+                </div>
+                <div>
+                  {renderMetricStat(
+                    bio.bmi,
+                    bio.bmi != null ? getBmiCategory(bio.bmi) : null
+                  )}
+                </div>
+              </button>
+            </div>
+          </section>
+
+          <section className="profile-unified-section profile-unified-divider">
+            <h2 className="card-title">Mục tiêu năng lượng</h2>
+            <div className="profile-metrics-grid-3">
+              <button
+                type="button"
+                className="profile-metric-btn"
+                onClick={() => setActiveMetric("bmr")}
+              >
+                <div className="info-item-label profile-metric-label-row">
+                  <span>BMR (kcal)</span>
+                  <Info size={13} className="profile-metric-info-icon" aria-hidden="true" />
+                </div>
+                <div>{renderMetricStat(targets.bmr_kcal)}</div>
+              </button>
+              <button
+                type="button"
+                className="profile-metric-btn"
+                onClick={() => setActiveMetric("tdee")}
+              >
+                <div className="info-item-label profile-metric-label-row">
+                  <span>TDEE (kcal)</span>
+                  <Info size={13} className="profile-metric-info-icon" aria-hidden="true" />
+                </div>
+                <div>{renderMetricStat(targets.tdee_kcal)}</div>
+              </button>
+              <button
+                type="button"
+                className="profile-metric-btn"
+                onClick={() => setActiveMetric("target_calories")}
+              >
+                <div className="info-item-label profile-metric-label-row">
+                  <span>Calo mục tiêu / ngày (kcal)</span>
+                  <Info size={13} className="profile-metric-info-icon" aria-hidden="true" />
+                </div>
+                <div>{renderMetricStat(targets.target_calorie_kcal)}</div>
+              </button>
+            </div>
+          </section>
+
+          <section className="profile-unified-section profile-unified-divider">
+            <h2 className="card-title">Macro</h2>
+            <div className="profile-metrics-grid-3">
+              <button
+                type="button"
+                className="profile-metric-btn"
+                onClick={() => setActiveMetric("macro")}
+              >
+                <div className="info-item-label profile-metric-label-row">
+                  <span>Protein mục tiêu (g)</span>
+                  <Info size={13} className="profile-metric-info-icon" aria-hidden="true" />
+                </div>
+                <div>{renderMetricStat(macros.protein_g)}</div>
+              </button>
+              <button
+                type="button"
+                className="profile-metric-btn"
+                onClick={() => setActiveMetric("macro")}
+              >
+                <div className="info-item-label profile-metric-label-row">
+                  <span>Carbohydrate mục tiêu (g)</span>
+                  <Info size={13} className="profile-metric-info-icon" aria-hidden="true" />
+                </div>
+                <div>{renderMetricStat(macros.carb_g)}</div>
+              </button>
+              <button
+                type="button"
+                className="profile-metric-btn"
+                onClick={() => setActiveMetric("macro")}
+              >
+                <div className="info-item-label profile-metric-label-row">
+                  <span>Fat mục tiêu (g)</span>
+                  <Info size={13} className="profile-metric-info-icon" aria-hidden="true" />
+                </div>
+                <div>{renderMetricStat(macros.fat_g)}</div>
+              </button>
+            </div>
+          </section>
+        </div>
       )}
+
+      <MetricExplainModal
+        metricKey={activeMetric}
+        user={user}
+        onClose={() => setActiveMetric(null)}
+      />
+
+      <ToastNotice
+        message={toastMessage}
+        onClose={handleCloseToast}
+        durationMs={3500}
+      />
     </div>
   );
 }

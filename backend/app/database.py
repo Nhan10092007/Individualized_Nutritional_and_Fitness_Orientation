@@ -1,9 +1,9 @@
 from datetime import datetime, timezone
 
-from sqlalchemy import create_engine, event
+from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
-from app.config import BACKEND_DIR, settings
+from app.config import settings
 
 
 def _resolve_database_url(url: str) -> str:
@@ -13,15 +13,20 @@ def _resolve_database_url(url: str) -> str:
     if url.startswith("postgresql://"):
         return url.replace("postgresql://", "postgresql+psycopg://", 1)
     return url
-    
 
 
 DATABASE_URL = _resolve_database_url(settings.DATABASE_URL)
 
-# 1. Create the Database Engine
+# 1. Create the Database Engine (hỗ trợ cả SQLite local lẫn PostgreSQL/Supabase)
+_connect_args = (
+    {"check_same_thread": False}
+    if DATABASE_URL.startswith("sqlite")
+    else {"prepare_threshold": None}
+)
+
 engine = create_engine(
     DATABASE_URL,
-    connect_args={"prepare_threshold": None},
+    connect_args=_connect_args,
     pool_pre_ping=True,
     echo=False,  # Set to True if you want to print all raw SQL queries to the terminal
 )
