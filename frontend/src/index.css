@@ -3300,6 +3300,19 @@ select {
   gap: 16px;
 }
 
+.swap-modal-card .workout-session-header {
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 0;
+}
+
+.swap-modal-card .workout-session-header > div {
+  flex: 1;
+  min-width: 0;
+}
+
 .swap-modal-search {
   display: flex;
   align-items: center;
@@ -6496,6 +6509,301 @@ select {
   }
 
   .workout-duration-fill {
+    transition: none;
+  }
+}
+
+
+/* ============================================================================
+   Unified Swap Modals (Food & Exercise) + Smooth Workout/Nutrition Transitions
+   ============================================================================ */
+
+@keyframes modalBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modalCardIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes swapItemIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes swapRowFlash {
+  0% {
+    background-color: #d1fae5;
+    transform: translateX(-6px);
+  }
+  35% {
+    background-color: #ecfdf5;
+    transform: translateX(0);
+  }
+  100% {
+    background-color: transparent;
+    transform: translateX(0);
+  }
+}
+
+.exercises-modal-backdrop {
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  animation: modalBackdropIn 0.2s ease both;
+}
+
+.exercises-modal-card {
+  animation: modalCardIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.workout-table tbody tr {
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.workout-table tbody tr.swap-row-updated {
+  animation: swapRowFlash 1.15s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.workout-swap-btn {
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease,
+    transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.workout-swap-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 10px rgba(37, 99, 235, 0.12);
+}
+
+/* Thanh ngân sách còn dư nhảy số mượt (xanh khi dư / đỏ khi âm) */
+.swap-budget-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border);
+  font-size: 13.5px;
+  transition: background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease;
+}
+
+.swap-budget-bar.is-positive {
+  background-color: #ecfdf5;
+  border-color: #6ee7b7;
+  color: #065f46;
+}
+
+.swap-budget-bar.is-negative {
+  background-color: #fef2f2;
+  border-color: #fca5a5;
+  color: #991b1b;
+}
+
+.swap-budget-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 600;
+}
+
+.swap-budget-value-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.swap-budget-amount {
+  font-size: 1.05rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  transition: color 0.2s ease;
+}
+
+.swap-budget-bar.is-positive .swap-budget-amount {
+  color: #047857;
+}
+
+.swap-budget-bar.is-negative .swap-budget-amount {
+  color: #dc2626;
+}
+
+/* Item danh sách dọc có hover mở mượt khung stat / thông số ngay bên dưới */
+.swap-modal-item-expandable {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  animation: swapItemIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+  transition: border-color 0.18s ease, box-shadow 0.2s ease, transform 0.2s ease,
+    background-color 0.18s ease;
+}
+
+.swap-modal-item-expandable:hover,
+.swap-modal-item-expandable.is-hovered {
+  border-color: #10b981;
+  background-color: #fafefc;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+}
+
+.swap-modal-item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.swap-hover-drawer {
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  transform: translateY(-6px);
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 1px dashed transparent;
+  transition: max-height 0.26s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.2s ease,
+    transform 0.24s cubic-bezier(0.16, 1, 0.3, 1),
+    margin-top 0.22s ease,
+    padding-top 0.22s ease,
+    border-color 0.2s ease;
+}
+
+.swap-modal-item-expandable.is-hovered .swap-hover-drawer {
+  max-height: 150px;
+  opacity: 1;
+  transform: translateY(0);
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top-color: #cbd5e1;
+}
+
+.swap-hover-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.swap-hover-ex-grid {
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+}
+
+.swap-hover-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  font-variant-numeric: tabular-nums;
+}
+
+.swap-stat-name {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #475569;
+}
+
+.swap-stat-cal {
+  color: #0f172a;
+}
+
+.swap-stat-pro {
+  color: #065f46;
+}
+
+.swap-stat-carb {
+  color: #1e40af;
+}
+
+.swap-stat-fat {
+  color: #92400e;
+}
+
+.swap-stat-val {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.swap-delta-pill {
+  padding: 1px 6px;
+  border-radius: 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.swap-delta-neutral {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.swap-delta-up {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.swap-delta-down {
+  background: #f1f5f9;
+  color: #334155;
+}
+
+.swap-delta-good {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.swap-delta-warn {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+@media (max-width: 680px) {
+  .swap-modal-item-top {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .swap-hover-stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .swap-modal-item-expandable.is-hovered .swap-hover-drawer {
+    max-height: 240px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .exercises-modal-backdrop,
+  .exercises-modal-card,
+  .swap-modal-item-expandable,
+  .workout-table tbody tr.swap-row-updated {
+    animation: none;
+  }
+
+  .swap-hover-drawer,
+  .swap-budget-bar,
+  .workout-swap-btn {
     transition: none;
   }
 }
