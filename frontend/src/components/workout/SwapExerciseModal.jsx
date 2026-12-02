@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { AlertTriangle, CheckCircle2, Search } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Loader2, Search, X } from "lucide-react";
 import {
   INTENSITY_LABELS,
   MUSCLE_LABELS,
@@ -131,11 +131,13 @@ export default function SwapExerciseModal({
           </div>
           <button
             type="button"
-            className="btn btn-secondary"
+            className="ex-modal-close-btn"
             onClick={onClose}
             disabled={swapping}
+            aria-label="Đóng cửa sổ đổi bài tập"
+            title="Đóng"
           >
-            Đóng
+            <X size={18} aria-hidden="true" />
           </button>
         </div>
 
@@ -219,7 +221,14 @@ export default function SwapExerciseModal({
                     disabled={swapping}
                     onClick={() => onSelectExercise(ex.id)}
                   >
-                    {swapping ? "Đang đổi..." : "Chọn bài này"}
+                    {swapping && (
+                      <Loader2
+                        size={14}
+                        className="workout-spin"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span>{swapping ? "Đang đổi..." : "Chọn bài này"}</span>
                   </button>
                 </div>
               );
