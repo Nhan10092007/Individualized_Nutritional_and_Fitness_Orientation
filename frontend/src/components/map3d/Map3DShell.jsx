@@ -28,8 +28,11 @@ export default function Map3DShell({ children }) {
       setTransitionRoomId(room.id);
       setTransitionMode("entering");
       setMapOverviewOpen(false);
+      if (location.pathname !== room.path) {
+        navigate(room.path);
+      }
     },
-    [setMapOverviewOpen]
+    [setMapOverviewOpen, location.pathname, navigate]
   );
 
   const handleWallArrived = useCallback(

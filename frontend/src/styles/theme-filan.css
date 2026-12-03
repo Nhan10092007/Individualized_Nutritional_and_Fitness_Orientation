@@ -2594,6 +2594,77 @@ h2,
   color: #ffffff;
 }
 
+.option-grid-compact {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.option-grid-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.option-grid-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.form-row-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 720px) {
+  .option-grid-3,
+  .option-grid-4,
+  .form-row-3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Medical Condition Hover Tooltip */
+
+.checkbox-item-has-tooltip {
+  position: relative;
+  align-items: center;
+}
+
+.condition-title-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.condition-info-icon {
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.condition-tooltip {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 8px);
+  width: max-content;
+  max-width: 260px;
+  padding: 0.52rem 0.7rem;
+  border-radius: 10px;
+  background: var(--text);
+  color: var(--surface);
+  font-size: 0.74rem;
+  font-weight: 500;
+  line-height: 1.4;
+  box-shadow: 0 10px 24px -6px rgba(0, 0, 0, 0.28);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(4px);
+  transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s ease;
+  pointer-events: none;
+  z-index: 40;
+}
+
+.checkbox-item-has-tooltip:hover .condition-tooltip,
+.checkbox-item-has-tooltip:focus-within .condition-tooltip {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
 /* Auth 2-Column Value Before Signup */
 
 .auth-split-shell {

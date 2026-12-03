@@ -1,6 +1,7 @@
 import { Info } from "lucide-react";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import ToastNotice from "../../components/common/ToastNotice";
+import AvatarStudioProfile from "../../components/profile/AvatarStudioProfile";
 import MetricExplainModal from "../../components/profile/MetricExplainModal";
 import {
   BiometricsFields,
@@ -9,6 +10,7 @@ import {
   ScheduleHealthFields,
 } from "../../components/profile/SurveyFormSections";
 import { useAuth } from "../../context/useAuth";
+import { useTheme } from "../../context/useTheme";
 import { getApiErrorMessage } from "../../services/api";
 import { userService } from "../../services/userService";
 import {
@@ -64,6 +66,7 @@ function renderMetricStat(value, unit, emptyText = "-") {
 
 export default function ProfilePage() {
   const { user, refreshProfile } = useAuth();
+  const { isMap3D } = useTheme();
 
   const [isEditing, setIsEditing] = useState(false);
   const [formData, setFormData] = useState(() => buildInitialFormData(user));
@@ -71,8 +74,33 @@ export default function ProfilePage() {
   const [toastMessage, setToastMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [activeMetric, setActiveMetric] = useState(null);
+  const [reaction, setReaction] = useState(null);
+  const reactionTimerRef = useRef(null);
 
   const handleCloseToast = useCallback(() => setToastMessage(""), []);
+
+  const triggerReaction = useCallback((nextReaction, durationMs) => {
+    if (reactionTimerRef.current) {
+      clearTimeout(reactionTimerRef.current);
+      reactionTimerRef.current = null;
+    }
+    setReaction(nextReaction);
+    if (durationMs > 0) {
+      reactionTimerRef.current = setTimeout(() => {
+        setReaction(null);
+        reactionTimerRef.current = null;
+      }, durationMs);
+    }
+  }, []);
+
+  useEffect(
+    () => () => {
+      if (reactionTimerRef.current) {
+        clearTimeout(reactionTimerRef.current);
+      }
+    },
+    []
+  );
 
   const bio = user?.biometrics || {};
   const targets = user?.plan_targets || {};
@@ -85,9 +113,52 @@ export default function ProfilePage() {
   function updateField(name, value) {
     setFormData((prev) => ({ ...prev, [name]: value }));
     setError("");
+
+    if (!isMap3D) return;
+
+    if (name === "fitness_goal") {
+      triggerReaction({ type: "thinking", goal: value }, 5000);
+    } else if (name === "fitness_level") {
+      triggerReaction(
+        {
+          type: "outfit_swap",
+          label: `Đổi trang phục: ${LEVEL_LABELS[value] || value}`,
+        },
+        1400
+      );
+    } else if (name === "daily_budget_vnd") {
+      const budget = Number(value);
+      if (!Number.isNaN(budget) && budget >= 50000) {
+        if (budget <= 85000) {
+          triggerReaction(
+            { type: "budget_sad", label: "Ngân sách hơi eo hẹp..." },
+            3000
+          );
+        } else if (budget <= 105000) {
+          triggerReaction(
+            { type: "budget_ok", label: "Ngân sách vừa ổn!" },
+            3000
+          );
+        } else if (budget <= 135000) {
+          triggerReaction(
+            { type: "budget_happy", label: "Ngân sách rất thoải mái!" },
+            3000
+          );
+        } else {
+          triggerReaction(
+            {
+              type: "budget_very_happy",
+              label: "Tuyệt vời! Thực đơn siêu phong phú!",
+            },
+            3000
+          );
+        }
+      }
+    }
   }
 
   function toggleMedicalCondition(condValue) {
+    const willBeChecked = !formData.medical_conditions.includes(condValue);
     setFormData((prev) => {
       const exists = prev.medical_conditions.includes(condValue);
       return {
@@ -97,18 +168,34 @@ export default function ProfilePage() {
           : [...prev.medical_conditions, condValue],
       };
     });
+
+    if (isMap3D && willBeChecked) {
+      if (condValue === "knee_osteoarthritis") {
+        triggerReaction(
+          { type: "pain_knee", label: "Khớp gối đang hơi nhức!" },
+          3500
+        );
+      } else if (condValue === "hypertension") {
+        triggerReaction(
+          { type: "pain_hypertension", label: "Huyết áp cao · Hơi chóng mặt..." },
+          3500
+        );
+      }
+    }
   }
 
   function startEditing() {
     setFormData(buildInitialFormData(user));
     setError("");
     setToastMessage("");
+    triggerReaction(null, 0);
     setIsEditing(true);
   }
 
   function cancelEditing() {
     setFormData(buildInitialFormData(user));
     setError("");
+    triggerReaction(null, 0);
     setIsEditing(false);
   }
 
@@ -137,6 +224,12 @@ export default function ProfilePage() {
         `Cập nhật thông tin thành công! Mục tiêu mới: ${data.target_calorie_kcal} kcal/ngày${floorNote}.`
       );
       setIsEditing(false);
+      if (isMap3D) {
+        triggerReaction(
+          { type: "wave", label: "Hoàn thành! Chào bạn nhé!" },
+          3500
+        );
+      }
     } catch (err) {
       setError(
         getApiErrorMessage(err, "Không thể lưu thông tin. Vui lòng kiểm tra lại dữ liệu.")
@@ -144,6 +237,39 @@ export default function ProfilePage() {
     } finally {
       setSubmitting(false);
     }
+  }
+
+  if (isMap3D) {
+    return (
+      <div className="profile-page-wrap">
+        <AvatarStudioProfile
+          user={user}
+          isEditing={isEditing}
+          formData={formData}
+          error={error}
+          submitting={submitting}
+          reaction={reaction}
+          onStartEditing={startEditing}
+          onCancelEditing={cancelEditing}
+          onSaveChanges={handleSaveChanges}
+          onUpdateField={updateField}
+          onToggleCondition={toggleMedicalCondition}
+          onSelectMetric={setActiveMetric}
+        />
+
+        <MetricExplainModal
+          metricKey={activeMetric}
+          user={user}
+          onClose={() => setActiveMetric(null)}
+        />
+
+        <ToastNotice
+          message={toastMessage}
+          onClose={handleCloseToast}
+          durationMs={3500}
+        />
+      </div>
+    );
   }
 
   return (
@@ -281,7 +407,7 @@ export default function ProfilePage() {
                   </div>
                 </div>
                 <div className="profile-kv-tile">
-                  <div className="info-item-label">Số ngày rảnh / tuần</div>
+                  <div className="info-item-label">Số ngày / tuần</div>
                   <div>
                     {renderMetricStat(
                       availableDaysCount > 0 ? availableDaysCount : null,

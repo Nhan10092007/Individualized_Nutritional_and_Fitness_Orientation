@@ -1,6 +1,13 @@
 import * as THREE from "three";
 import { MAP3D_ROOMS } from "../../constants/map3dRooms";
 import { buildAnimatedPeople } from "./buildAnimatedPeople";
+import {
+  createCarpetTexture,
+  createGymRubberTexture,
+  createTileGridTexture,
+  createWallPlasterTexture,
+  createWoodPlankTexture,
+} from "./createProceduralTextures";
 
 const PALETTE = {
   plinth: 0xe6e1d6,
@@ -85,17 +92,32 @@ function addWallArt(parent, cx, wallZ, accentHex, facing = "south") {
   circle.rotation.x = Math.PI / 2;
 }
 
-function buildLibraryFurniture(group) {
+function buildLibraryFurniture(group, textures) {
   const shelfMat = makeMat(0xffffff, { roughness: 0.5 });
   const blackMat = makeMat(PALETTE.bauhausBlack, { roughness: 0.4 });
   const woodMat = makeMat(0xd4b483, { roughness: 0.6 });
+  const blueMat = makeMat(PALETTE.bauhausBlue, { roughness: 0.48 });
+  const redMat = makeMat(PALETTE.bauhausRed, { roughness: 0.48 });
+  const yellowMat = makeMat(PALETTE.bauhausYellow, { roughness: 0.48 });
   const bookMats = [
-    makeMat(PALETTE.bauhausRed),
-    makeMat(PALETTE.bauhausBlue),
-    makeMat(PALETTE.bauhausYellow),
+    redMat,
+    blueMat,
+    yellowMat,
     makeMat(PALETTE.bauhausGreen),
     blackMat,
   ];
+
+  // Cozy Bauhaus Woven Carpet under study & computer zone
+  const carpetTex = createCarpetTexture();
+  textures.push(carpetTex);
+  addBox(
+    group,
+    [7.4, 0.025, 3.2],
+    [1.7, 0.052, -12.0],
+    makeMat(0xffffff, { map: carpetTex, roughness: 0.92 }),
+    false,
+    true
+  );
 
   // Row of tall bookshelves along North wall (Z = -14.4)
   [-1.2, 1.1, 3.4, 6.2, 8.6].forEach((bx, idx) => {
@@ -112,6 +134,36 @@ function buildLibraryFurniture(group) {
     group.add(shelf);
   });
 
+  // Computer Desk Setup on West side (dual monitors + PC tower + swivel chair)
+  addBox(group, [2.4, 0.08, 1.05], [-0.4, 0.78, -12.1], woodMat);
+  [
+    [-1.05, -0.4],
+    [1.05, -0.4],
+    [-1.05, 0.4],
+    [1.05, 0.4],
+  ].forEach(([lx, lz]) => {
+    addBox(group, [0.07, 0.74, 0.07], [-0.4 + lx, 0.37, -12.1 + lz], blackMat);
+  });
+  // Dual monitors
+  [-0.82, -0.02].forEach((mx) => {
+    addBox(group, [0.68, 0.42, 0.04], [mx, 1.12, -12.36], blackMat);
+    addBox(
+      group,
+      [0.6, 0.34, 0.05],
+      [mx, 1.12, -12.34],
+      makeMat(0xdbeafe, { emissive: 0x93c5fd, emissiveIntensity: 0.25 })
+    );
+    addBox(group, [0.08, 0.14, 0.06], [mx, 0.88, -12.36], blackMat);
+  });
+  // Keyboard, mouse & PC tower
+  addBox(group, [0.52, 0.025, 0.18], [-0.45, 0.83, -11.9], makeMat(0xe2e8f0));
+  addBox(group, [0.34, 0.56, 0.56], [0.55, 0.32, -12.15], blackMat);
+  addBox(group, [0.05, 0.38, 0.04], [0.55, 0.34, -11.86], blueMat);
+  // Swivel chair
+  addBox(group, [0.5, 0.08, 0.5], [-0.45, 0.46, -11.15], blackMat);
+  addBox(group, [0.46, 0.44, 0.08], [-0.45, 0.7, -10.92], redMat);
+  addCylinder(group, 0.05, 0.05, 0.42, [-0.45, 0.23, -11.15], blackMat, 12);
+
   // Reading study table & chairs in center (clear of doorway X: 5.8..8.2, Z: -10)
   addBox(group, [2.6, 0.08, 1.15], [4.0, 0.78, -12.1], woodMat);
   [
@@ -122,22 +174,57 @@ function buildLibraryFurniture(group) {
   ].forEach(([lx, lz]) => {
     addBox(group, [0.08, 0.74, 0.08], [4.0 + lx, 0.37, -12.1 + lz], blackMat);
   });
-  // Desk lamp + open books
   addCylinder(group, 0.09, 0.14, 0.06, [4.85, 0.85, -12.1], blackMat, 14);
   addBox(group, [0.05, 0.36, 0.05], [4.85, 1.04, -12.1], blackMat);
-  addCylinder(group, 0.11, 0.22, 0.18, [4.75, 1.24, -12.1], makeMat(PALETTE.bauhausYellow), 16);
+  addCylinder(group, 0.11, 0.22, 0.18, [4.75, 1.24, -12.1], yellowMat, 16);
   addBox(group, [0.48, 0.05, 0.34], [3.5, 0.85, -12.1], makeMat(0xffffff));
 
   // Chair where reader sits
-  addBox(group, [0.54, 0.08, 0.54], [4.0, 0.46, -13.15], makeMat(PALETTE.bauhausBlue));
-  addBox(group, [0.52, 0.46, 0.08], [4.0, 0.72, -13.38], makeMat(PALETTE.bauhausBlue));
+  addBox(group, [0.54, 0.08, 0.54], [4.0, 0.46, -13.15], blueMat);
+  addBox(group, [0.52, 0.46, 0.08], [4.0, 0.72, -13.38], blueMat);
   addCylinder(group, 0.05, 0.05, 0.42, [4.0, 0.23, -13.15], blackMat, 12);
 
-  // Reading lounge armchair on East side
-  addBox(group, [0.95, 0.42, 0.9], [9.6, 0.25, -12.4], makeMat(PALETTE.bauhausYellow));
-  addBox(group, [0.95, 0.5, 0.18], [9.6, 0.65, -12.78], makeMat(PALETTE.bauhausYellow));
-  addCylinder(group, 0.24, 0.18, 0.42, [9.9, 0.25, -11.1], makeMat(PALETTE.terracotta), 14);
-  addCylinder(group, 0.05, 0.32, 0.55, [9.9, 0.72, -11.1], makeMat(PALETTE.plantGreen), 8);
+  // Cozy 2-Seater Sofa + Plushie Teddy Bear on East side
+  addBox(group, [1.85, 0.4, 0.92], [9.4, 0.24, -12.4], yellowMat);
+  addBox(group, [1.85, 0.5, 0.18], [9.4, 0.66, -12.78], yellowMat);
+  addBox(group, [0.18, 0.34, 0.92], [8.52, 0.5, -12.4], yellowMat);
+  addBox(group, [0.18, 0.34, 0.92], [10.28, 0.5, -12.4], yellowMat);
+  // Throw pillow
+  addBox(group, [0.38, 0.32, 0.14], [8.95, 0.6, -12.56], blueMat);
+
+  // Cute Plushie Teddy Bear sitting on sofa
+  const plushMat = makeMat(0xb45309, { roughness: 0.85 });
+  const plushBellyMat = makeMat(0xfde68a, { roughness: 0.85 });
+  const bear = new THREE.Group();
+  bear.position.set(9.75, 0.45, -12.35);
+  bear.rotation.y = -0.35;
+  const bearBody = new THREE.Mesh(new THREE.SphereGeometry(0.2, 14, 14), plushMat);
+  bearBody.position.y = 0.16;
+  bear.add(bearBody);
+  const bearBelly = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 12), plushBellyMat);
+  bearBelly.position.set(0, 0.15, 0.1);
+  bear.add(bearBelly);
+  const bearHead = new THREE.Mesh(new THREE.SphereGeometry(0.16, 14, 14), plushMat);
+  bearHead.position.y = 0.42;
+  bear.add(bearHead);
+  [-1, 1].forEach((s) => {
+    const ear = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 10), plushMat);
+    ear.position.set(s * 0.13, 0.55, 0);
+    bear.add(ear);
+    const arm = new THREE.Mesh(new THREE.SphereGeometry(0.065, 10, 10), plushMat);
+    arm.position.set(s * 0.2, 0.22, 0.08);
+    bear.add(arm);
+    const leg = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 10), plushMat);
+    leg.position.set(s * 0.11, 0.06, 0.16);
+    bear.add(leg);
+  });
+  const snout = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 10), plushBellyMat);
+  snout.position.set(0, 0.4, 0.14);
+  bear.add(snout);
+  group.add(bear);
+
+  addCylinder(group, 0.24, 0.18, 0.42, [10.0, 0.25, -11.05], makeMat(PALETTE.terracotta), 14);
+  addCylinder(group, 0.05, 0.32, 0.55, [10.0, 0.72, -11.05], makeMat(PALETTE.plantGreen), 8);
 }
 
 function buildKitchenFurniture(group) {
@@ -184,17 +271,61 @@ function buildKitchenFurniture(group) {
     );
   });
 
-  // Dining table & chairs on East side
+  // Pantry shelf cabinet on West wall (X = -10.35, Z = -6.5)
+  addBox(group, [0.68, 2.05, 2.2], [-10.35, 1.06, -6.5], cabinetMat);
+  [0.6, 1.15, 1.7].forEach((sy, rIdx) => {
+    addBox(group, [0.7, 0.05, 2.1], [-10.35, sy, -6.5], blackMat);
+    addCylinder(
+      group,
+      0.13,
+      0.13,
+      0.26,
+      [-10.32, sy + 0.16, -7.0 + rIdx * 0.4],
+      rIdx % 2 === 0 ? yellowMat : greenMat,
+      12
+    );
+    addBox(group, [0.28, 0.24, 0.36], [-10.32, sy + 0.15, -6.1], redMat);
+  });
+
+  // Counter appliances: Microwave, Coffee Machine, Protein Blender
+  addBox(group, [0.78, 0.46, 0.52], [-9.6, 1.22, -9.35], blackMat);
+  addBox(group, [0.46, 0.32, 0.03], [-9.66, 1.22, -9.08], makeMat(PALETTE.glass));
+  // Espresso coffee machine
+  addBox(group, [0.42, 0.48, 0.44], [-6.8, 1.24, -9.35], redMat);
+  addBox(group, [0.24, 0.16, 0.2], [-6.8, 1.18, -9.1], steelMat);
+  // Protein blender
+  addBox(group, [0.24, 0.18, 0.24], [-3.4, 1.08, -9.35], blackMat);
+  addCylinder(
+    group,
+    0.13,
+    0.1,
+    0.34,
+    [-3.4, 1.34, -9.35],
+    makeMat(0xdcfce7, { transparent: true, opacity: 0.72 }),
+    14
+  );
+
+  // Cutting board & fresh veggies on prep island
+  addBox(group, [0.65, 0.04, 0.46], [-3.5, 0.99, -6.4], makeMat(0xd4b483));
+  addBox(group, [0.16, 0.08, 0.16], [-3.55, 1.04, -6.4], makeMat(PALETTE.plantGreen));
+  addBox(group, [0.14, 0.08, 0.14], [-3.32, 1.04, -6.36], redMat);
+
+  // Dining table & chairs on East side + plates & cups
   addBox(group, [1.6, 0.08, 1.1], [1.0, 0.78, -6.2], makeMat(0xd4b483));
   addCylinder(group, 0.08, 0.14, 0.72, [1.0, 0.4, -6.2], blackMat, 14);
+  addCylinder(group, 0.22, 0.18, 0.04, [1.0, 0.84, -6.5], cabinetMat, 16);
+  addCylinder(group, 0.22, 0.18, 0.04, [1.0, 0.84, -5.9], cabinetMat, 16);
+  addCylinder(group, 0.07, 0.06, 0.14, [1.35, 0.89, -6.45], makeMat(PALETTE.glass), 12);
   addBox(group, [0.46, 0.45, 0.46], [1.0, 0.26, -7.15], yellowMat);
   addBox(group, [0.46, 0.45, 0.46], [1.0, 0.26, -5.25], yellowMat);
 
   addWallArt(group, -1.6, -9.82, PALETTE.bauhausGreen, "south");
 }
 
-function buildGymEquipment(group) {
-  const matDark = makeMat(PALETTE.floorGym, { roughness: 0.88 });
+function buildGymEquipment(group, textures) {
+  const gymTex = createGymRubberTexture(4, 7);
+  textures.push(gymTex);
+  const matDark = makeMat(0xffffff, { map: gymTex, roughness: 0.88 });
   const redMat = makeMat(PALETTE.bauhausRed, { roughness: 0.42 });
   const blueMat = makeMat(PALETTE.bauhausBlue, { roughness: 0.45 });
   const yellowMat = makeMat(PALETTE.bauhausYellow, { roughness: 0.45 });
@@ -310,6 +441,46 @@ function buildGymEquipment(group) {
   // Stretching / Yoga Mat in West Mid Hall
   addBox(group, [1.8, 0.03, 0.9], [-9.4, 0.08, -1.5], blueMat, false, true);
 
+  // 7. Cable Crossover Dual-Column Frame in West Mid Hall (clear of Kitchen door -7.8..-5.2)
+  addBox(group, [0.42, 2.25, 0.42], [-10.35, 1.16, -3.45], blackMat);
+  addBox(group, [0.42, 2.25, 0.42], [-8.35, 1.16, -3.45], blackMat);
+  addBox(group, [2.42, 0.12, 0.2], [-9.35, 2.26, -3.45], redMat);
+
+  // 8. Angled Leg Press Machine in Lower-Mid Bay (clear of gymWalker at x=0.4)
+  addBox(group, [1.1, 0.14, 1.8], [-0.9, 0.11, 5.2], blackMat);
+  const legSled = addBox(group, [0.88, 0.14, 1.2], [-0.9, 0.72, 4.9], redMat);
+  legSled.rotation.x = 0.55;
+  addBox(group, [0.54, 0.56, 0.16], [-0.9, 0.48, 5.85], blueMat);
+
+  // 9. Incline Dumbbell Bench & Olympic Weight Plate Tree + Stability Balls
+  addBox(group, [0.46, 0.12, 1.35], [7.2, 0.52, -4.6], blackMat);
+  addBox(group, [0.12, 0.42, 0.12], [7.2, 0.24, -5.1], steelMat);
+  addBox(group, [0.12, 0.42, 0.12], [7.2, 0.24, -4.1], steelMat);
+
+  // Weight Plate Tree
+  addBox(group, [0.7, 0.1, 0.7], [7.2, 0.09, 1.7], blackMat);
+  addBox(group, [0.12, 1.25, 0.12], [7.2, 0.7, 1.7], blackMat);
+  const treePlate1 = addCylinder(group, 0.28, 0.28, 0.08, [7.2, 0.55, 1.45], redMat, 16);
+  treePlate1.rotation.x = Math.PI / 2;
+  const treePlate2 = addCylinder(group, 0.24, 0.24, 0.08, [7.2, 0.95, 1.95], blueMat, 16);
+  treePlate2.rotation.x = Math.PI / 2;
+
+  // Two Stability / Yoga Balls
+  const ball1 = new THREE.Mesh(
+    new THREE.SphereGeometry(0.36, 18, 16),
+    makeMat(PALETTE.bauhausBlue, { roughness: 0.35 })
+  );
+  ball1.position.set(6.9, 0.4, 3.1);
+  ball1.castShadow = true;
+  group.add(ball1);
+  const ball2 = new THREE.Mesh(
+    new THREE.SphereGeometry(0.3, 18, 16),
+    makeMat(PALETTE.bauhausYellow, { roughness: 0.35 })
+  );
+  ball2.position.set(7.6, 0.34, 3.6);
+  ball2.castShadow = true;
+  group.add(ball2);
+
   // Wall Mirror on East Wall (X = 10.72)
   addBox(group, [0.05, 1.55, 5.4], [10.72, 1.48, -4.0], blackMat);
   addBox(
@@ -367,6 +538,39 @@ function buildBathroomFurniture(group) {
   addBox(group, [0.12, 0.42, 0.48], [-4.2, 0.24, 6.2], blackMat);
   addBox(group, [0.12, 0.42, 0.48], [-3.0, 0.24, 6.2], blackMat);
   addBox(group, [0.46, 0.16, 0.36], [-3.4, 0.6, 6.2], blueMat);
+
+  // Glossy Wet Floor Puddles / Damp Spots outside showers & vanity
+  const puddleMat = new THREE.MeshStandardMaterial({
+    color: 0x7dd3fc,
+    roughness: 0.05,
+    metalness: 0.25,
+    transparent: true,
+    opacity: 0.46,
+    polygonOffset: true,
+    polygonOffsetFactor: -1,
+  });
+  [
+    { x: -7.85, z: 2.3, rx: 0.62, rz: 0.48 },
+    { x: -7.35, z: 2.6, rx: 0.38, rz: 0.32 },
+    { x: -7.95, z: 4.55, rx: 0.56, rz: 0.52 },
+    { x: -3.55, z: 4.15, rx: 0.48, rz: 0.68 },
+  ].forEach((p) => {
+    const puddle = new THREE.Mesh(
+      new THREE.CylinderGeometry(1, 1, 0.012, 20),
+      puddleMat
+    );
+    puddle.scale.set(p.rx, 1, p.rz);
+    puddle.position.set(p.x, 0.044, p.z);
+    puddle.receiveShadow = true;
+    group.add(puddle);
+  });
+
+  // Wet Floor Warning Sign (Bauhaus Yellow A-frame)
+  const signYellow = makeMat(PALETTE.bauhausYellow, { roughness: 0.45 });
+  const signA = addBox(group, [0.34, 0.48, 0.04], [-7.5, 0.26, 5.75], signYellow);
+  signA.rotation.x = -0.22;
+  const signB = addBox(group, [0.34, 0.48, 0.04], [-7.5, 0.26, 5.93], signYellow);
+  signB.rotation.x = 0.22;
 }
 
 function buildLockerFurniture(group) {
@@ -468,9 +672,16 @@ export function buildGymDiorama() {
   const rootGroup = new THREE.Group();
   const roomHitMeshes = [];
   const roomHighlightFrames = new Map();
+  const textures = [];
+
+  const woodFloorTex = createWoodPlankTexture("#e8dac6", "#cfb99a", 3, 2);
+  const tileFloorTex = createTileGridTexture("#f3f0e8", "#d7d1c4", 3, 3, 4);
+  const bathFloorTex = createTileGridTexture("#e8f4fa", "#bfdceb", 3, 3, 5);
+  const wallPlasterTex = createWallPlasterTexture("#ffffff");
+  textures.push(woodFloorTex, tileFloorTex, bathFloorTex, wallPlasterTex);
 
   const plinthMat = makeMat(PALETTE.plinth, { roughness: 0.85 });
-  const wallMat = makeMat(PALETTE.wallWhite, { roughness: 0.72 });
+  const wallMat = makeMat(PALETTE.wallWhite, { map: wallPlasterTex, roughness: 0.74 });
   const trimMat = makeMat(PALETTE.wallTrim, { roughness: 0.4 });
   const glassRailMat = makeMat(PALETTE.glass, {
     roughness: 0.15,
@@ -490,13 +701,13 @@ export function buildGymDiorama() {
 
   // Room floor slabs (y = 0.02, height = 0.04) + perimeter hover rim + raycast hitboxes
   MAP3D_ROOMS.forEach((room) => {
-    const floorHex =
+    const floorTex =
       room.id === "library" || room.id === "locker"
-        ? PALETTE.floorWood
+        ? woodFloorTex
         : room.id === "bathroom"
-        ? PALETTE.floorBath
-        : PALETTE.floorTile;
-    const floorMat = makeMat(floorHex, { roughness: 0.78 });
+        ? bathFloorTex
+        : tileFloorTex;
+    const floorMat = makeMat(0xffffff, { map: floorTex, roughness: 0.78 });
 
     const rimMat = new THREE.MeshStandardMaterial({
       color: room.accentColor,
@@ -623,19 +834,19 @@ export function buildGymDiorama() {
   function paintNorthWall(x1, x2, z, colorHex, accentHex) {
     const len = x2 - x1;
     const cx = (x1 + x2) / 2;
-    addBox(rootGroup, [len, 2.52, 0.03], [cx, 1.3, z + 0.15], makeMat(colorHex, { roughness: 0.75 }), false, true);
+    addBox(rootGroup, [len, 2.52, 0.03], [cx, 1.3, z + 0.15], makeMat(colorHex, { map: wallPlasterTex, roughness: 0.76 }), false, true);
     addBox(rootGroup, [len, 0.12, 0.035], [cx, 2.5, z + 0.152], makeMat(accentHex, { roughness: 0.45 }), false, false);
   }
   function paintEastWall(x, z1, z2, colorHex, accentHex) {
     const len = z2 - z1;
     const cz = (z1 + z2) / 2;
-    addBox(rootGroup, [0.03, 2.52, len], [x - 0.15, 1.3, cz], makeMat(colorHex, { roughness: 0.75 }), false, true);
+    addBox(rootGroup, [0.03, 2.52, len], [x - 0.15, 1.3, cz], makeMat(colorHex, { map: wallPlasterTex, roughness: 0.76 }), false, true);
     addBox(rootGroup, [0.035, 0.12, len], [x - 0.152, 2.5, cz], makeMat(accentHex, { roughness: 0.45 }), false, false);
   }
   function paintWestWall(x, z1, z2, colorHex, accentHex) {
     const len = z2 - z1;
     const cz = (z1 + z2) / 2;
-    addBox(rootGroup, [0.03, 2.52, len], [x + 0.15, 1.3, cz], makeMat(colorHex, { roughness: 0.75 }), false, true);
+    addBox(rootGroup, [0.03, 2.52, len], [x + 0.15, 1.3, cz], makeMat(colorHex, { map: wallPlasterTex, roughness: 0.76 }), false, true);
     addBox(rootGroup, [0.035, 0.12, len], [x + 0.152, 2.5, cz], makeMat(accentHex, { roughness: 0.45 }), false, false);
   }
 
@@ -663,9 +874,9 @@ export function buildGymDiorama() {
   paintEastWall(11, 7.2, 13.8, 0xdbeafe, PALETTE.bauhausBlue);
 
   // Populate all 6 rooms with rich geometric equipment
-  buildLibraryFurniture(rootGroup);
+  buildLibraryFurniture(rootGroup, textures);
   buildKitchenFurniture(rootGroup);
-  buildGymEquipment(rootGroup);
+  buildGymEquipment(rootGroup, textures);
   buildBathroomFurniture(rootGroup);
   buildLockerFurniture(rootGroup);
   buildReceptionFurniture(rootGroup);
@@ -676,6 +887,7 @@ export function buildGymDiorama() {
 
   function disposeDiorama() {
     disposePeople();
+    textures.forEach((t) => t.dispose());
     const geometries = new Set();
     const materials = new Set();
     rootGroup.traverse((obj) => {

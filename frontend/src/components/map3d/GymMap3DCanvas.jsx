@@ -7,6 +7,7 @@ import {
   getRoomById,
 } from "../../constants/map3dRooms";
 import { buildGymDiorama } from "./buildGymDiorama";
+import { buildTabletopWorld } from "./buildTabletopWorld";
 
 function checkWebGLSupport() {
   try {
@@ -20,8 +21,8 @@ function checkWebGLSupport() {
   }
 }
 
-function easeInOutCubic(t) {
-  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+function easeInOutQuart(t) {
+  return t < 0.5 ? 8 * t * t * t * t : 1 - Math.pow(-2 * t + 2, 4) / 2;
 }
 
 function getInteriorLookTarget(room, angle) {
@@ -88,13 +89,15 @@ export default function GymMap3DCanvas({
     renderer.toneMappingExposure = 1.06;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.autoUpdate = false;
+    renderer.shadowMap.needsUpdate = true;
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0xf4f2ec);
-    scene.fog = new THREE.Fog(0xf4f2ec, 48, 86);
+    scene.background = new THREE.Color(0xf2ede3);
+    scene.fog = new THREE.Fog(0xf2ede3, 46, 94);
 
-    const camera = new THREE.PerspectiveCamera(44, width / height, 0.1, 140);
+    const camera = new THREE.PerspectiveCamera(44, width / height, 0.1, 160);
     const initialRoom = getRoomById(modeRef.current.activeRoomId);
     const startsInOverview = modeRef.current.transitionMode === "overview";
 
@@ -112,7 +115,7 @@ export default function GymMap3DCanvas({
     controls.dampingFactor = 0.065;
     controls.enablePan = false;
     controls.minDistance = 15;
-    controls.maxDistance = 46;
+    controls.maxDistance = 48;
     controls.minPolarAngle = 0.25;
     controls.maxPolarAngle = Math.PI / 2 - 0.12;
     controls.autoRotate = startsInOverview;
@@ -134,19 +137,22 @@ export default function GymMap3DCanvas({
     const keyLight = new THREE.DirectionalLight(0xfffdf8, 1.42);
     keyLight.position.set(18, 28, 20);
     keyLight.castShadow = true;
-    keyLight.shadow.mapSize.set(1536, 1536);
+    keyLight.shadow.mapSize.set(1024, 1024);
     keyLight.shadow.camera.near = 2;
-    keyLight.shadow.camera.far = 70;
-    keyLight.shadow.camera.left = -22;
-    keyLight.shadow.camera.right = 22;
-    keyLight.shadow.camera.top = 22;
-    keyLight.shadow.camera.bottom = -22;
+    keyLight.shadow.camera.far = 80;
+    keyLight.shadow.camera.left = -28;
+    keyLight.shadow.camera.right = 28;
+    keyLight.shadow.camera.top = 28;
+    keyLight.shadow.camera.bottom = -28;
     keyLight.shadow.bias = -0.0005;
     scene.add(keyLight);
 
     const fillLight = new THREE.DirectionalLight(0xeef6ff, 0.58);
     fillLight.position.set(-18, 14, -14);
     scene.add(fillLight);
+
+    const { worldGroup, updateWorld, disposeWorld } = buildTabletopWorld();
+    scene.add(worldGroup);
 
     const {
       rootGroup,
@@ -166,6 +172,7 @@ export default function GymMap3DCanvas({
     let pointerDownPos = null;
     let resumeSpinTimer = null;
     let animFrameId = 0;
+    let frameCount = 0;
     let lastFrameTime = performance.now();
     const startTime = lastFrameTime;
 
@@ -173,8 +180,8 @@ export default function GymMap3DCanvas({
       active: false,
       mode: null,
       room: null,
-      startTime: 0,
-      duration: 680,
+      startTime: null,
+      duration: 760,
       fromPos: new THREE.Vector3(),
       toPos: new THREE.Vector3(),
       fromTarget: new THREE.Vector3(),
@@ -356,19 +363,24 @@ export default function GymMap3DCanvas({
     window.addEventListener("resize", handleResize);
 
     function renderLoop(now) {
-      const deltaSec = Math.min(0.05, (now - lastFrameTime) / 1000);
+      const deltaSec = Math.min(0.05, Math.max(0, (now - lastFrameTime) / 1000));
       lastFrameTime = now;
-      const elapsedSec = (now - startTime) / 1000;
+      const elapsedSec = Math.max(0, (now - startTime) / 1000);
+      frameCount += 1;
 
-      // Always animate the 11 characters in all modes!
+      // Always animate the 11 characters and 2 outer library patrons!
       updatePeople(elapsedSec);
+      updateWorld(elapsedSec);
 
       const { transitionMode: curMode, activeRoomId: curRoomId } = modeRef.current;
 
       if (animState.active) {
-        const elapsed = now - animState.startTime;
+        if (animState.startTime == null) {
+          animState.startTime = now;
+        }
+        const elapsed = Math.max(0, now - animState.startTime);
         const rawT = Math.min(1, elapsed / animState.duration);
-        const eased = easeInOutCubic(rawT);
+        const eased = easeInOutQuart(rawT);
 
         camera.position.lerpVectors(animState.fromPos, animState.toPos, eased);
         controls.target.lerpVectors(animState.fromTarget, animState.toTarget, eased);
@@ -380,6 +392,7 @@ export default function GymMap3DCanvas({
           const finishedMode = animState.mode;
           const finishedRoom = animState.room;
           animState.active = false;
+          animState.startTime = null;
           if (finishedMode === "entering" && finishedRoom) {
             interiorAngle = finishedRoom.interiorStartAngle || 0;
             currentInteriorRoomId = finishedRoom.id;
@@ -397,6 +410,10 @@ export default function GymMap3DCanvas({
         }
         animFrameId = window.requestAnimationFrame(renderLoop);
         return;
+      }
+
+      if (frameCount % 4 === 0) {
+        renderer.shadowMap.needsUpdate = true;
       }
 
       if (curMode === "wall") {
@@ -424,6 +441,11 @@ export default function GymMap3DCanvas({
       if (resumeSpinTimer) clearTimeout(resumeSpinTimer);
       hoveredRoomId = null;
       setHoverBubble(null);
+
+      // Flush residual OrbitControls damping momentum cleanly before flying
+      controls.enableDamping = false;
+      controls.update();
+      controls.enableDamping = true;
       controls.enabled = false;
       controls.autoRotate = false;
       domEl.style.cursor = "default";
@@ -431,18 +453,18 @@ export default function GymMap3DCanvas({
       animState.active = true;
       animState.mode = mode;
       animState.room = room;
-      animState.startTime = performance.now();
+      animState.startTime = null;
       animState.fromPos.copy(camera.position);
       animState.fromTarget.copy(controls.target);
 
       if ((mode === "entering" || mode === "switching") && room) {
-        animState.duration = mode === "switching" ? 520 : 680;
+        animState.duration = mode === "switching" ? 560 : 760;
         animState.toPos.set(...room.interiorCamPos);
         const startAng = room.interiorStartAngle || 0;
         animState.toTarget.set(...getInteriorLookTarget(room, startAng));
         updateRoomHighlights(room.id, room.id);
       } else {
-        animState.duration = 640;
+        animState.duration = 700;
         animState.toPos.set(...MAP3D_OVERVIEW_CAMERA.position);
         animState.toTarget.set(...MAP3D_OVERVIEW_CAMERA.target);
         updateRoomHighlights(null, modeRef.current.activeRoomId);
@@ -470,6 +492,7 @@ export default function GymMap3DCanvas({
       domEl.removeEventListener("pointerup", handlePointerUp);
       domEl.removeEventListener("pointerleave", handlePointerLeave);
       controls.dispose();
+      disposeWorld();
       disposeDiorama();
       renderer.dispose();
       if (domEl.parentNode === container) {
