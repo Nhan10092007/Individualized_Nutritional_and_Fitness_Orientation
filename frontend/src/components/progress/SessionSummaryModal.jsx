@@ -1,6 +1,7 @@
 import {
   AlertCircle,
   CheckCircle2,
+  Scale,
   Sparkles,
   TrendingUp,
   Trophy,
@@ -46,6 +47,20 @@ export default function SessionSummaryModal({
 
   const pct = Math.round(Number(summary.completion_pct || 0));
   const prs = Array.isArray(summary.new_prs) ? summary.new_prs : [];
+  const hasBodyWeight =
+    summary.current_body_weight_kg !== null &&
+    summary.current_body_weight_kg !== undefined;
+  const weightDelta =
+    summary.body_weight_delta_kg !== null &&
+    summary.body_weight_delta_kg !== undefined
+      ? Number(summary.body_weight_delta_kg)
+      : null;
+  const weightDeltaText =
+    weightDelta === null
+      ? "Mốc cân nặng đầu tiên"
+      : weightDelta === 0
+        ? "Giữ nguyên so với buổi trước"
+        : `${weightDelta > 0 ? "+" : ""}${formatNumber(weightDelta)} kg so với buổi trước`;
   const notices = Array.isArray(summary.exercise_notices)
     ? summary.exercise_notices
     : [];
@@ -101,8 +116,14 @@ export default function SessionSummaryModal({
           </button>
         </div>
 
-        {/* 2 Thẻ KPI: Bài tập hoàn thành & Tổng hiệp đã tập */}
-        <div className="progress-summary-kpi-grid">
+        {/* Thẻ KPI: Bài tập hoàn thành, Tổng hiệp đã tập & Cân nặng (nếu có) */}
+        <div
+          className={
+            hasBodyWeight
+              ? "progress-summary-kpi-grid three-cols"
+              : "progress-summary-kpi-grid"
+          }
+        >
           <div className="progress-summary-kpi">
             <div className="progress-summary-kpi-head">
               <span className="progress-summary-kpi-label">
@@ -144,6 +165,22 @@ export default function SessionSummaryModal({
                 : "Hoàn thành tốt các hiệp đã ghi nhận"}
             </p>
           </div>
+
+          {hasBodyWeight && (
+            <div className="progress-summary-kpi">
+              <div className="progress-summary-kpi-head">
+                <span className="progress-summary-kpi-label">
+                  Cân nặng hiện tại
+                </span>
+                <Scale size={16} className="progress-summary-kpi-icon" />
+              </div>
+              <div className="progress-summary-kpi-value">
+                {formatNumber(summary.current_body_weight_kg)}
+                <span className="progress-summary-kpi-total">kg</span>
+              </div>
+              <p className="progress-summary-kpi-note">{weightDeltaText}</p>
+            </div>
+          )}
         </div>
 
         {/* Khối Kỷ lục mới (PR) */}

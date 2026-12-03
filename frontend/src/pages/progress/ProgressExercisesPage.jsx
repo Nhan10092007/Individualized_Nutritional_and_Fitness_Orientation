@@ -1,4 +1,4 @@
-import { ArrowLeft, Calendar, ChevronRight, Trash2, X } from "lucide-react";
+import { ArrowLeft, Calendar, ChevronRight, Scale, Trash2, X } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import ToastNotice from "../../components/common/ToastNotice";
@@ -272,6 +272,12 @@ export default function ProgressExercisesPage() {
                       </div>
 
                       <div className="progress-archive-day-badges">
+                        {dayGroup.body_weight_kg != null && (
+                          <span className="badge progress-weight-badge">
+                            <Scale size={13} aria-hidden="true" />
+                            <span>{formatNumber(dayGroup.body_weight_kg)} kg</span>
+                          </span>
+                        )}
                         <span className="badge badge-success">
                           {Math.round(dayGroup.completion_pct || 0)}% hoàn thành
                         </span>

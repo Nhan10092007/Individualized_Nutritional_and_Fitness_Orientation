@@ -131,6 +131,27 @@ def _resolve_day_session_index(
     return len(other_logs) % total_sessions
 
 
+def _get_previous_body_weight(
+    db: Session,
+    user_id: int,
+    logged_date: date,
+) -> Optional[float]:
+    """Lấy cân nặng cơ thể gần nhất đã ghi nhận trước `logged_date`."""
+    row = (
+        db.query(WorkoutSessionLog.body_weight_kg)
+        .filter(
+            WorkoutSessionLog.user_id == user_id,
+            WorkoutSessionLog.logged_date < logged_date,
+            WorkoutSessionLog.body_weight_kg.isnot(None),
+        )
+        .order_by(WorkoutSessionLog.logged_date.desc())
+        .first()
+    )
+    if row and row[0] is not None:
+        return round(float(row[0]), 1)
+    return None
+
+
 def _build_day_response(
     db: Session,
     current_user: User,
@@ -141,6 +162,20 @@ def _build_day_response(
 ) -> Dict[str, Any]:
     created_date = _get_account_created_date(current_user)
     min_month_start = _get_min_month_start(current_user)
+    current_body_weight = (
+        round(float(existing_log.body_weight_kg), 1)
+        if (existing_log is not None and existing_log.body_weight_kg is not None)
+        else None
+    )
+    prev_logged_body_weight = _get_previous_body_weight(db, current_user.id, logged_date)
+    profile_weight = (
+        round(float(current_user.weight_kg), 1)
+        if getattr(current_user, "weight_kg", None) is not None
+        else None
+    )
+    placeholder_body_weight = (
+        prev_logged_body_weight if prev_logged_body_weight is not None else profile_weight
+    )
 
     if not plan or not isinstance(plan.schedule_json, list) or len(plan.schedule_json) == 0:
         return {
@@ -157,6 +192,8 @@ def _build_day_response(
             "planned_exercise_count": 0,
             "completed_exercise_count": 0,
             "completion_pct": 0.0,
+            "body_weight_kg": current_body_weight,
+            "previous_body_weight_kg": placeholder_body_weight,
             "available_sessions": [],
             "exercises": [],
             "session_summary": {
@@ -168,6 +205,9 @@ def _build_day_response(
                 "new_prs": [],
                 "exercise_notices": [],
                 "rep_progressions": [],
+                "current_body_weight_kg": current_body_weight,
+                "previous_body_weight_kg": prev_logged_body_weight,
+                "body_weight_delta_kg": None,
             },
         }
 
@@ -315,6 +355,13 @@ def _build_day_response(
     planned_count = len(exercises_payload)
     completion_pct = round((completed_count / planned_count) * 100.0, 1) if planned_count > 0 else 0.0
     session_summary = build_session_summary(exercises_payload, historical_max_weight_by_ex)
+    session_summary["current_body_weight_kg"] = current_body_weight
+    session_summary["previous_body_weight_kg"] = prev_logged_body_weight
+    session_summary["body_weight_delta_kg"] = (
+        round(current_body_weight - prev_logged_body_weight, 1)
+        if (current_body_weight is not None and prev_logged_body_weight is not None)
+        else None
+    )
 
     return {
         "has_workout_plan": True,
@@ -330,6 +377,8 @@ def _build_day_response(
         "planned_exercise_count": planned_count,
         "completed_exercise_count": completed_count,
         "completion_pct": completion_pct,
+        "body_weight_kg": current_body_weight,
+        "previous_body_weight_kg": placeholder_body_weight,
         "available_sessions": _build_available_sessions(schedule, split_type),
         "exercises": exercises_payload,
         "session_summary": session_summary,
@@ -379,6 +428,11 @@ def get_progress_calendar(
                 "planned_exercise_count": log.planned_exercise_count,
                 "completed_exercise_count": log.completed_exercise_count,
                 "completion_pct": round(float(log.completion_pct or 0.0), 1),
+                "body_weight_kg": (
+                    round(float(log.body_weight_kg), 1)
+                    if log.body_weight_kg is not None
+                    else None
+                ),
                 "total_sets": total_sets,
                 "total_volume_kg": total_volume,
             }
@@ -509,6 +563,12 @@ def save_day_progress(
             normalized_by_ex[ex_item.exercise_id] = cleaned_sets
             total_valid_sets += len(cleaned_sets)
 
+    body_weight_val = (
+        round(float(payload.body_weight_kg), 1)
+        if payload.body_weight_kg is not None
+        else None
+    )
+
     existing_log = (
         db.query(WorkoutSessionLog)
         .filter(
@@ -518,7 +578,7 @@ def save_day_progress(
         .first()
     )
 
-    if total_valid_sets == 0:
+    if total_valid_sets == 0 and body_weight_val is None:
         if existing_log is not None:
             db.delete(existing_log)
             db.commit()
@@ -548,6 +608,7 @@ def save_day_progress(
             planned_exercise_count=planned_count,
             completed_exercise_count=completed_count,
             completion_pct=completion_pct,
+            body_weight_kg=body_weight_val,
         )
         db.add(existing_log)
         db.flush()
@@ -557,6 +618,7 @@ def save_day_progress(
         existing_log.planned_exercise_count = planned_count
         existing_log.completed_exercise_count = completed_count
         existing_log.completion_pct = completion_pct
+        existing_log.body_weight_kg = body_weight_val
         db.query(ExerciseSetLog).filter(
             ExerciseSetLog.session_log_id == existing_log.id
         ).delete(synchronize_session=False)
@@ -647,6 +709,11 @@ def get_logged_exercises(
                 "planned_exercise_count": int(session_log.planned_exercise_count) if session_log else 0,
                 "completed_exercise_count": int(session_log.completed_exercise_count) if session_log else 0,
                 "completion_pct": round(float(session_log.completion_pct or 0.0), 1) if session_log else 0.0,
+                "body_weight_kg": (
+                    round(float(session_log.body_weight_kg), 1)
+                    if (session_log and session_log.body_weight_kg is not None)
+                    else None
+                ),
                 "total_sets": 0,
                 "total_volume_kg": 0.0,
                 "_exercises": {},
@@ -1002,6 +1069,69 @@ def get_weekly_summary(
         "planned_total_sets": planned_total_sets,
         "completed_total_sets": completed_total_sets,
         "muscle_volumes": muscle_volumes,
+    }
+
+
+@router.get("/weight-stats", summary="Thống kê và biểu đồ cân nặng theo từng buổi tập")
+def get_weight_stats(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> Dict[str, Any]:
+    logs = (
+        db.query(WorkoutSessionLog)
+        .filter(
+            WorkoutSessionLog.user_id == current_user.id,
+            WorkoutSessionLog.body_weight_kg.isnot(None),
+        )
+        .order_by(WorkoutSessionLog.logged_date.asc())
+        .all()
+    )
+
+    if not logs:
+        return {
+            "has_data": False,
+            "latest_weight_kg": None,
+            "latest_date": None,
+            "starting_weight_kg": None,
+            "total_change_kg": None,
+            "recent_change_kg": None,
+            "min_weight_kg": None,
+            "max_weight_kg": None,
+            "total_entries": 0,
+            "chart": [],
+        }
+
+    chart: List[Dict[str, Any]] = []
+    weights: List[float] = []
+    for log in logs:
+        w = round(float(log.body_weight_kg), 1)
+        weights.append(w)
+        chart.append(
+            {
+                "date": log.logged_date.isoformat(),
+                "label": log.logged_date.strftime("%d/%m"),
+                "date_display": log.logged_date.strftime("%d/%m/%Y"),
+                "body_weight_kg": w,
+                "session_name": log.session_name or "",
+            }
+        )
+
+    latest = weights[-1]
+    starting = weights[0]
+    total_change = round(latest - starting, 1) if len(weights) >= 2 else 0.0
+    recent_change = round(latest - weights[-2], 1) if len(weights) >= 2 else None
+
+    return {
+        "has_data": True,
+        "latest_weight_kg": latest,
+        "latest_date": logs[-1].logged_date.strftime("%d/%m/%Y"),
+        "starting_weight_kg": starting,
+        "total_change_kg": total_change,
+        "recent_change_kg": recent_change,
+        "min_weight_kg": min(weights),
+        "max_weight_kg": max(weights),
+        "total_entries": len(weights),
+        "chart": chart,
     }
 
 
