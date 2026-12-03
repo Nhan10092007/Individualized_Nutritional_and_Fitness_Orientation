@@ -40,6 +40,11 @@ export const progressService = {
     return response.data;
   },
 
+  async getWeightStats() {
+    const response = await api.get("/api/progress/weight-stats");
+    return response.data;
+  },
+
   async deleteSessions(loggedDates) {
     const response = await api.delete("/api/progress/sessions", {
       data: { logged_dates: loggedDates },
