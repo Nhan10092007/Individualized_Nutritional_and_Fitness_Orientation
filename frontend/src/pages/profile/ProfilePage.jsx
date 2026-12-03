@@ -200,8 +200,9 @@ export default function ProfilePage() {
           </div>
         </form>
       ) : (
-        <div className="card profile-unified-card">
-          <section className="profile-unified-section">
+        <div className="profile-bento-stack">
+          {/* Top Account Banner Bento Box */}
+          <section className="bento-card profile-bento-banner">
             <div className="profile-account-banner">
               <div className="profile-account-identity">
                 <div className="profile-account-avatar" aria-hidden="true">
@@ -222,196 +223,219 @@ export default function ProfilePage() {
             </div>
           </section>
 
-          <section className="profile-unified-section profile-unified-divider">
-            <h2 className="card-title">Chỉ số sinh trắc cơ thể</h2>
-            <div className="profile-bio-grid">
-              <div>
-                <div className="info-item-label">Giới tính</div>
-                <div className="profile-stat-text">
-                  {GENDER_LABELS[bio.gender] || "Chưa có"}
-                </div>
-              </div>
-              <div>
-                <div className="info-item-label">Tuổi</div>
-                <div>{renderMetricStat(bio.age, null, "Chưa có")}</div>
-              </div>
-              <div>
-                <div className="info-item-label">Cân nặng (kg)</div>
-                <div>{renderMetricStat(bio.weight_kg, null, "Chưa có")}</div>
-              </div>
-              <div>
-                <div className="info-item-label">Chiều cao (cm)</div>
-                <div>{renderMetricStat(bio.height_cm, null, "Chưa có")}</div>
-              </div>
-            </div>
-          </section>
-
-          <section className="profile-unified-section profile-unified-divider">
-            <h2 className="card-title">Thông tin</h2>
-            <div className="profile-info-grid">
-              <div>
-                <div className="info-item-label">Mục tiêu tập luyện</div>
-                <div className="profile-stat-text">
-                  {GOAL_LABELS[targets.fitness_goal] || "Chưa có"}
-                </div>
-              </div>
-              <div>
-                <div className="info-item-label">Trình độ tập luyện</div>
-                <div className="profile-stat-text">
-                  {LEVEL_LABELS[targets.fitness_level] || "Chưa có"}
-                </div>
-              </div>
-              <div>
-                <div className="info-item-label">Thời lượng mỗi buổi (phút)</div>
+          {/* Bento Grid for the 4 Profile Boxes */}
+          <div className="profile-bento-grid">
+            {/* Box 1: Chỉ số sinh trắc cơ thể */}
+            <section className="bento-card profile-bento-card profile-bento-bio">
+              <div className="bento-card-head">
                 <div>
-                  {renderMetricStat(targets.session_duration_mins, null, "Chưa có")}
+                  <h2 className="bento-card-title">Chỉ số sinh trắc cơ thể</h2>
                 </div>
               </div>
-              <div>
-                <div className="info-item-label">Số ngày rảnh mỗi tuần</div>
-                <div>
-                  {renderMetricStat(
-                    availableDaysCount > 0 ? availableDaysCount : null,
-                    null,
-                    "Chưa chọn"
-                  )}
+              <div className="profile-bento-kv-grid cols-2">
+                <div className="profile-kv-tile">
+                  <div className="info-item-label">Giới tính</div>
+                  <div className="profile-stat-text">
+                    {GENDER_LABELS[bio.gender] || "Chưa có"}
+                  </div>
+                </div>
+                <div className="profile-kv-tile">
+                  <div className="info-item-label">Tuổi</div>
+                  <div>{renderMetricStat(bio.age, null, "Chưa có")}</div>
+                </div>
+                <div className="profile-kv-tile">
+                  <div className="info-item-label">Cân nặng (kg)</div>
+                  <div>{renderMetricStat(bio.weight_kg, null, "Chưa có")}</div>
+                </div>
+                <div className="profile-kv-tile">
+                  <div className="info-item-label">Chiều cao (cm)</div>
+                  <div>{renderMetricStat(bio.height_cm, null, "Chưa có")}</div>
                 </div>
               </div>
-              <div>
-                <div className="info-item-label">Ngân sách ăn uống / ngày (VNĐ)</div>
-                <div>
-                  {renderMetricStat(
-                    constraints.daily_budget_vnd != null
-                      ? Number(constraints.daily_budget_vnd).toLocaleString("vi-VN")
-                      : null,
-                    null,
-                    "Chưa có"
-                  )}
-                </div>
-              </div>
-              <div>
-                <div className="info-item-label">Bệnh lý nền</div>
-                <div className="profile-stat-text profile-condition-value">
-                  {constraints.medical_conditions?.length > 0
-                    ? constraints.medical_conditions
-                        .map((cond) => CONDITION_LABELS[cond] || cond)
-                        .join(", ")
-                    : "Không có bệnh lý nền"}
-                </div>
-              </div>
-            </div>
-          </section>
+            </section>
 
-          <section className="profile-unified-section profile-unified-divider">
-            <h2 className="card-title">Chỉ số hình thể</h2>
-            <div className="profile-metrics-grid-3">
-              <button
-                type="button"
-                className="profile-metric-btn"
-                onClick={() => setActiveMetric("ibw")}
-              >
-                <div className="info-item-label profile-metric-label-row">
-                  <span>Cân nặng lý tưởng - IBW (kg)</span>
-                  <Info size={13} className="profile-metric-info-icon" aria-hidden="true" />
-                </div>
-                <div>{renderMetricStat(bio.ibw_kg)}</div>
-              </button>
-              <button
-                type="button"
-                className="profile-metric-btn"
-                onClick={() => setActiveMetric("bmi")}
-              >
-                <div className="info-item-label profile-metric-label-row">
-                  <span>BMI</span>
-                  <Info size={13} className="profile-metric-info-icon" aria-hidden="true" />
-                </div>
+            {/* Box 2: Thông tin */}
+            <section className="bento-card profile-bento-card profile-bento-info">
+              <div className="bento-card-head">
                 <div>
-                  {renderMetricStat(
-                    bio.bmi,
-                    bio.bmi != null ? getBmiCategory(bio.bmi) : null
-                  )}
+                  <h2 className="bento-card-title">Thông tin</h2>
                 </div>
-              </button>
-            </div>
-          </section>
+              </div>
+              <div className="profile-bento-kv-grid cols-3">
+                <div className="profile-kv-tile">
+                  <div className="info-item-label">Mục tiêu tập luyện</div>
+                  <div className="profile-stat-text">
+                    {GOAL_LABELS[targets.fitness_goal] || "Chưa có"}
+                  </div>
+                </div>
+                <div className="profile-kv-tile">
+                  <div className="info-item-label">Trình độ tập luyện</div>
+                  <div className="profile-stat-text">
+                    {LEVEL_LABELS[targets.fitness_level] || "Chưa có"}
+                  </div>
+                </div>
+                <div className="profile-kv-tile">
+                  <div className="info-item-label">Thời lượng / buổi (phút)</div>
+                  <div>
+                    {renderMetricStat(targets.session_duration_mins, null, "Chưa có")}
+                  </div>
+                </div>
+                <div className="profile-kv-tile">
+                  <div className="info-item-label">Số ngày rảnh / tuần</div>
+                  <div>
+                    {renderMetricStat(
+                      availableDaysCount > 0 ? availableDaysCount : null,
+                      null,
+                      "Chưa chọn"
+                    )}
+                  </div>
+                </div>
+                <div className="profile-kv-tile">
+                  <div className="info-item-label">Ngân sách / ngày (VNĐ)</div>
+                  <div>
+                    {renderMetricStat(
+                      constraints.daily_budget_vnd != null
+                        ? Number(constraints.daily_budget_vnd).toLocaleString("vi-VN")
+                        : null,
+                      null,
+                      "Chưa có"
+                    )}
+                  </div>
+                </div>
+                <div className="profile-kv-tile">
+                  <div className="info-item-label">Bệnh lý nền</div>
+                  <div className="profile-stat-text profile-condition-value">
+                    {constraints.medical_conditions?.length > 0
+                      ? constraints.medical_conditions
+                          .map((cond) => CONDITION_LABELS[cond] || cond)
+                          .join(", ")
+                      : "Không có bệnh lý nền"}
+                  </div>
+                </div>
+              </div>
+            </section>
 
-          <section className="profile-unified-section profile-unified-divider">
-            <h2 className="card-title">Mục tiêu năng lượng</h2>
-            <div className="profile-metrics-grid-3">
-              <button
-                type="button"
-                className="profile-metric-btn"
-                onClick={() => setActiveMetric("bmr")}
-              >
-                <div className="info-item-label profile-metric-label-row">
-                  <span>BMR (kcal)</span>
-                  <Info size={13} className="profile-metric-info-icon" aria-hidden="true" />
+            {/* Box 3: Chỉ số hình thể (clickable stats) */}
+            <section className="bento-card profile-bento-card profile-bento-body">
+              <div className="bento-card-head">
+                <div>
+                  <h2 className="bento-card-title">Chỉ số hình thể</h2>
                 </div>
-                <div>{renderMetricStat(targets.bmr_kcal)}</div>
-              </button>
-              <button
-                type="button"
-                className="profile-metric-btn"
-                onClick={() => setActiveMetric("tdee")}
-              >
-                <div className="info-item-label profile-metric-label-row">
-                  <span>TDEE (kcal)</span>
-                  <Info size={13} className="profile-metric-info-icon" aria-hidden="true" />
-                </div>
-                <div>{renderMetricStat(targets.tdee_kcal)}</div>
-              </button>
-              <button
-                type="button"
-                className="profile-metric-btn"
-                onClick={() => setActiveMetric("target_calories")}
-              >
-                <div className="info-item-label profile-metric-label-row">
-                  <span>Calo mục tiêu / ngày (kcal)</span>
-                  <Info size={13} className="profile-metric-info-icon" aria-hidden="true" />
-                </div>
-                <div>{renderMetricStat(targets.target_calorie_kcal)}</div>
-              </button>
-            </div>
-          </section>
+              </div>
+              <div className="profile-bento-metrics-stack">
+                <button
+                  type="button"
+                  className="profile-metric-btn"
+                  onClick={() => setActiveMetric("ibw")}
+                >
+                  <div className="info-item-label profile-metric-label-row">
+                    <span>Cân nặng lý tưởng - IBW (kg)</span>
+                    <Info size={14} className="profile-metric-info-icon" aria-hidden="true" />
+                  </div>
+                  <div>{renderMetricStat(bio.ibw_kg)}</div>
+                </button>
+                <button
+                  type="button"
+                  className="profile-metric-btn"
+                  onClick={() => setActiveMetric("bmi")}
+                >
+                  <div className="info-item-label profile-metric-label-row">
+                    <span>BMI</span>
+                    <Info size={14} className="profile-metric-info-icon" aria-hidden="true" />
+                  </div>
+                  <div>
+                    {renderMetricStat(
+                      bio.bmi,
+                      bio.bmi != null ? getBmiCategory(bio.bmi) : null
+                    )}
+                  </div>
+                </button>
+              </div>
+            </section>
 
-          <section className="profile-unified-section profile-unified-divider">
-            <h2 className="card-title">Macro</h2>
-            <div className="profile-metrics-grid-3">
-              <button
-                type="button"
-                className="profile-metric-btn"
-                onClick={() => setActiveMetric("macro")}
-              >
-                <div className="info-item-label profile-metric-label-row">
-                  <span>Protein mục tiêu (g)</span>
-                  <Info size={13} className="profile-metric-info-icon" aria-hidden="true" />
+            {/* Box 4: Mục tiêu năng lượng & Macro (all clickable stats) */}
+            <section className="bento-card profile-bento-card profile-bento-energy">
+              <div className="bento-card-head">
+                <div>
+                  <h2 className="bento-card-title">Mục tiêu năng lượng &amp; Macro</h2>
                 </div>
-                <div>{renderMetricStat(macros.protein_g)}</div>
-              </button>
-              <button
-                type="button"
-                className="profile-metric-btn"
-                onClick={() => setActiveMetric("macro")}
-              >
-                <div className="info-item-label profile-metric-label-row">
-                  <span>Carbohydrate mục tiêu (g)</span>
-                  <Info size={13} className="profile-metric-info-icon" aria-hidden="true" />
-                </div>
-                <div>{renderMetricStat(macros.carb_g)}</div>
-              </button>
-              <button
-                type="button"
-                className="profile-metric-btn"
-                onClick={() => setActiveMetric("macro")}
-              >
-                <div className="info-item-label profile-metric-label-row">
-                  <span>Fat mục tiêu (g)</span>
-                  <Info size={13} className="profile-metric-info-icon" aria-hidden="true" />
-                </div>
-                <div>{renderMetricStat(macros.fat_g)}</div>
-              </button>
-            </div>
-          </section>
+              </div>
+
+              <div className="profile-bento-sublabel">Mục tiêu năng lượng</div>
+              <div className="profile-metrics-grid-3">
+                <button
+                  type="button"
+                  className="profile-metric-btn"
+                  onClick={() => setActiveMetric("bmr")}
+                >
+                  <div className="info-item-label profile-metric-label-row">
+                    <span>BMR (kcal)</span>
+                    <Info size={14} className="profile-metric-info-icon" aria-hidden="true" />
+                  </div>
+                  <div>{renderMetricStat(targets.bmr_kcal)}</div>
+                </button>
+                <button
+                  type="button"
+                  className="profile-metric-btn"
+                  onClick={() => setActiveMetric("tdee")}
+                >
+                  <div className="info-item-label profile-metric-label-row">
+                    <span>TDEE (kcal)</span>
+                    <Info size={14} className="profile-metric-info-icon" aria-hidden="true" />
+                  </div>
+                  <div>{renderMetricStat(targets.tdee_kcal)}</div>
+                </button>
+                <button
+                  type="button"
+                  className="profile-metric-btn"
+                  onClick={() => setActiveMetric("target_calories")}
+                >
+                  <div className="info-item-label profile-metric-label-row">
+                    <span>Calo mục tiêu / ngày</span>
+                    <Info size={14} className="profile-metric-info-icon" aria-hidden="true" />
+                  </div>
+                  <div>{renderMetricStat(targets.target_calorie_kcal, "kcal")}</div>
+                </button>
+              </div>
+
+              <div className="profile-bento-sublabel">Phân bổ Macro</div>
+              <div className="profile-metrics-grid-3">
+                <button
+                  type="button"
+                  className="profile-metric-btn"
+                  onClick={() => setActiveMetric("macro")}
+                >
+                  <div className="info-item-label profile-metric-label-row">
+                    <span>Protein mục tiêu (g)</span>
+                    <Info size={14} className="profile-metric-info-icon" aria-hidden="true" />
+                  </div>
+                  <div>{renderMetricStat(macros.protein_g)}</div>
+                </button>
+                <button
+                  type="button"
+                  className="profile-metric-btn"
+                  onClick={() => setActiveMetric("macro")}
+                >
+                  <div className="info-item-label profile-metric-label-row">
+                    <span>Carbohydrate mục tiêu (g)</span>
+                    <Info size={14} className="profile-metric-info-icon" aria-hidden="true" />
+                  </div>
+                  <div>{renderMetricStat(macros.carb_g)}</div>
+                </button>
+                <button
+                  type="button"
+                  className="profile-metric-btn"
+                  onClick={() => setActiveMetric("macro")}
+                >
+                  <div className="info-item-label profile-metric-label-row">
+                    <span>Fat mục tiêu (g)</span>
+                    <Info size={14} className="profile-metric-info-icon" aria-hidden="true" />
+                  </div>
+                  <div>{renderMetricStat(macros.fat_g)}</div>
+                </button>
+              </div>
+            </section>
+          </div>
         </div>
       )}
 
