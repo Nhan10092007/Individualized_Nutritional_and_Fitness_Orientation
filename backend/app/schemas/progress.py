@@ -1,5 +1,5 @@
 from datetime import date
-from typing import List
+from typing import List, Optional
 
 from pydantic import BaseModel, Field
 
@@ -22,6 +22,7 @@ class SaveDayProgressRequest(BaseModel):
     """Payload lưu nhật ký tập luyện của một ngày theo buổi tập trong lịch."""
 
     session_index: int = Field(..., ge=0)
+    body_weight_kg: Optional[float] = Field(default=None, gt=0.0, le=500.0)
     exercises: List[ExerciseSetsInput] = Field(default_factory=list)
 
 

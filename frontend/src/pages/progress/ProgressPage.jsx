@@ -8,6 +8,7 @@ import {
   ChevronUp,
   Plus,
   Save,
+  Scale,
   Sparkles,
   Trash2,
   TrendingUp,
@@ -15,6 +16,15 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import {
+  Area,
+  AreaChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import ToastNotice from "../../components/common/ToastNotice";
 import ExerciseDetailModal from "../../components/exercises/ExerciseDetailModal";
 import SessionSummaryModal from "../../components/progress/SessionSummaryModal";
@@ -164,8 +174,10 @@ export default function ProgressPage() {
 
   const [calendarDaysMap, setCalendarDaysMap] = useState({});
   const [weeklySummary, setWeeklySummary] = useState(null);
+  const [weightStats, setWeightStats] = useState(null);
   const [dayModalOpen, setDayModalOpen] = useState(false);
   const [dayData, setDayData] = useState(null);
+  const [bodyWeightInput, setBodyWeightInput] = useState("");
   const [draftExercises, setDraftExercises] = useState([]);
   const [dayLoading, setDayLoading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -269,6 +281,15 @@ export default function ProgressPage() {
     }
   }, []);
 
+  const fetchWeightStats = useCallback(async () => {
+    try {
+      const data = await progressService.getWeightStats();
+      setWeightStats(data);
+    } catch {
+      // Giữ nguyên state hiện tại nếu lỗi tạm thời
+    }
+  }, []);
+
   const loadDayDetail = useCallback(async (dateStr, sessionIdx = null) => {
     setDayLoading(true);
     setError("");
@@ -278,6 +299,11 @@ export default function ProgressPage() {
         setMinMonthStart(data.min_month_start);
       }
       setDayData(data);
+      setBodyWeightInput(
+        data?.body_weight_kg !== null && data?.body_weight_kg !== undefined
+          ? String(data.body_weight_kg)
+          : ""
+      );
       setDraftExercises(buildDraftExercisesFromDay(data?.exercises));
     } catch (err) {
       setError(
@@ -331,6 +357,11 @@ export default function ProgressPage() {
           setMinMonthStart(data.min_month_start);
         }
         setDayData(data);
+        setBodyWeightInput(
+          data?.body_weight_kg !== null && data?.body_weight_kg !== undefined
+            ? String(data.body_weight_kg)
+            : ""
+        );
         setDraftExercises(buildDraftExercisesFromDay(data?.exercises));
       } catch (err) {
         if (isMounted) {
@@ -415,6 +446,28 @@ export default function ProgressPage() {
       isMounted = false;
     };
   }, [anchorDateStr]);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    async function runWeightStatsLoad() {
+      try {
+        const data = await progressService.getWeightStats();
+        if (isMounted) {
+          setWeightStats(data);
+        }
+      } catch {
+        if (isMounted) {
+          setWeightStats(null);
+        }
+      }
+    }
+
+    runWeightStatsLoad();
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   function handlePrevCalendar() {
     if (!canGoPrev) return;
@@ -537,12 +590,25 @@ export default function ProgressPage() {
 
   async function handleSaveDay() {
     if (!dayData?.has_workout_plan || saving || selectedDate > todayStr) return;
+
+    const trimmedWeight = String(bodyWeightInput ?? "").trim();
+    let parsedBodyWeight = null;
+    if (trimmedWeight !== "") {
+      const numWeight = Number(trimmedWeight);
+      if (Number.isNaN(numWeight) || numWeight <= 0 || numWeight > 500) {
+        setError("Cân nặng buổi tập phải lớn hơn 0 và nhỏ hơn hoặc bằng 500 kg.");
+        return;
+      }
+      parsedBodyWeight = Math.round(numWeight * 10) / 10;
+    }
+
     setSaving(true);
     setError("");
     setToastMsg("");
     try {
       const payload = {
         session_index: dayData.session_index,
+        body_weight_kg: parsedBodyWeight,
         exercises: draftExercises.map((ex) => ({
           exercise_id: ex.exercise_id,
           sets: ex.draftSets
@@ -558,11 +624,17 @@ export default function ProgressPage() {
         payload
       );
       setDayData(updated);
+      setBodyWeightInput(
+        updated?.body_weight_kg !== null && updated?.body_weight_kg !== undefined
+          ? String(updated.body_weight_kg)
+          : ""
+      );
       setDraftExercises(buildDraftExercisesFromDay(updated?.exercises));
       await Promise.all([
         fetchCalendarRange(calendarRangeStart, calendarRangeEnd),
         fetchLoggedExercises(),
         fetchWeeklySummary(anchorDateStr),
+        fetchWeightStats(),
       ]);
       setModalRefreshKey((k) => k + 1);
       if (updated?.is_saved && updated?.session_summary) {
@@ -827,6 +899,117 @@ export default function ProgressPage() {
           </div>
         )}
 
+        {/* THỐNG KÊ CÂN NẶNG (WEIGHT TRACKING) */}
+        <div className="progress-unified-section progress-unified-divider progress-weight-overview">
+          <div className="progress-weekly-header">
+            <div>
+              <h2 className="card-title progress-weight-heading" style={{ margin: 0 }}>
+                <Scale size={17} aria-hidden="true" />
+                <span>Theo dõi cân nặng</span>
+              </h2>
+              <p className="page-description" style={{ margin: "2px 0 0" }}>
+                Cân nặng cơ thể ghi nhận trong từng buổi tập
+              </p>
+            </div>
+            {weightStats?.has_data && (
+              <span className="badge progress-weight-badge">
+                {weightStats.total_entries} lần ghi nhận
+              </span>
+            )}
+          </div>
+
+          {weightStats?.has_data ? (
+            <>
+              <div className="progress-weight-stats-row">
+                <div className="progress-weight-stat-card">
+                  <span className="progress-weight-stat-label">Gần nhất</span>
+                  <strong className="progress-weight-stat-value">
+                    {weightStats.latest_weight_kg} kg
+                  </strong>
+                  <span className="progress-weight-stat-sub">
+                    Ngày {weightStats.latest_date}
+                  </span>
+                </div>
+
+                <div className="progress-weight-stat-card">
+                  <span className="progress-weight-stat-label">Thay đổi</span>
+                  <strong className="progress-weight-stat-value">
+                    {weightStats.total_entries >= 2
+                      ? `${weightStats.total_change_kg > 0 ? "+" : ""}${weightStats.total_change_kg} kg`
+                      : "Mốc đầu"}
+                  </strong>
+                  <span className="progress-weight-stat-sub">
+                    {weightStats.total_entries >= 2
+                      ? `Từ ${weightStats.starting_weight_kg} kg`
+                      : "Chưa đủ dữ liệu so sánh"}
+                  </span>
+                </div>
+
+                <div className="progress-weight-stat-card">
+                  <span className="progress-weight-stat-label">Biên độ</span>
+                  <strong className="progress-weight-stat-value">
+                    {weightStats.min_weight_kg} – {weightStats.max_weight_kg} kg
+                  </strong>
+                  <span className="progress-weight-stat-sub">
+                    Thấp nhất – Cao nhất
+                  </span>
+                </div>
+              </div>
+
+              <div className="progress-weight-chart-wrap">
+                <ResponsiveContainer width="100%" height={190}>
+                  <AreaChart
+                    data={weightStats.chart}
+                    margin={{ top: 10, right: 12, left: -12, bottom: 2 }}
+                  >
+                    <defs>
+                      <linearGradient id="weightAreaFill" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor="#10b981" stopOpacity={0.28} />
+                        <stop offset="95%" stopColor="#10b981" stopOpacity={0.02} />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                    <XAxis
+                      dataKey="label"
+                      tick={{ fontSize: 11.5, fill: "#64748b" }}
+                      axisLine={{ stroke: "#cbd5e1" }}
+                    />
+                    <YAxis
+                      domain={["dataMin - 1", "dataMax + 1"]}
+                      tick={{ fontSize: 11.5, fill: "#64748b" }}
+                      axisLine={{ stroke: "#cbd5e1" }}
+                      tickFormatter={(v) => `${v}`}
+                    />
+                    <Tooltip
+                      formatter={(val) => [`${val} kg`, "Cân nặng"]}
+                      labelFormatter={(_lbl, payload) => {
+                        const p = payload?.[0]?.payload;
+                        if (!p) return "";
+                        return p.session_name
+                          ? `${p.date_display} · ${p.session_name}`
+                          : p.date_display;
+                      }}
+                    />
+                    <Area
+                      type="monotone"
+                      dataKey="body_weight_kg"
+                      stroke="#059669"
+                      strokeWidth={2.4}
+                      fill="url(#weightAreaFill)"
+                      dot={{ r: 3.5, fill: "#059669", strokeWidth: 1.5, stroke: "#ffffff" }}
+                      activeDot={{ r: 5 }}
+                    />
+                  </AreaChart>
+                </ResponsiveContainer>
+              </div>
+            </>
+          ) : (
+            <p className="progress-weight-empty">
+              Chưa có dữ liệu cân nặng — hãy nhập cân nặng khi ghi nhận buổi tập trên lịch để theo dõi xu hướng.
+            </p>
+          )}
+        </div>
+
         <Link
           to="/progress/exercises"
           className="progress-exercise-nav-card progress-unified-divider"
@@ -979,6 +1162,49 @@ export default function ProgressPage() {
                     Đang xem trước lịch tập ngày {formatViDateShort(selectedDate)} — Bạn có thể chuyển tab Buổi 1, 2, 3... để xem các buổi tiếp theo và ghi nhận kết quả khi tới ngày tập.
                   </div>
                 )}
+
+                {/* Nhập cân nặng buổi tập (Weight Tracking) */}
+                <div className="progress-body-weight-box">
+                  <div className="progress-body-weight-info">
+                    <div className="progress-body-weight-icon" aria-hidden="true">
+                      <Scale size={17} />
+                    </div>
+                    <div>
+                      <label
+                        htmlFor="session-body-weight-input"
+                        className="progress-body-weight-label"
+                      >
+                        Cân nặng hiện tại
+                      </label>
+                      <p className="progress-body-weight-hint">
+                        {dayData.previous_body_weight_kg != null
+                          ? `Gần nhất: ${dayData.previous_body_weight_kg} kg (tùy chọn)`
+                          : "Tùy chọn — ghi nhận để theo dõi xu hướng cân nặng"}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="progress-body-weight-input-wrap">
+                    <input
+                      id="session-body-weight-input"
+                      type="number"
+                      min="1"
+                      max="500"
+                      step="0.1"
+                      inputMode="decimal"
+                      className="progress-set-input progress-body-weight-input"
+                      disabled={isFutureSelected}
+                      placeholder={
+                        dayData.previous_body_weight_kg != null
+                          ? String(dayData.previous_body_weight_kg)
+                          : "Ví dụ: 65.5"
+                      }
+                      value={bodyWeightInput}
+                      onChange={(e) => setBodyWeightInput(e.target.value)}
+                    />
+                    <span className="progress-body-weight-unit">kg</span>
+                  </div>
+                </div>
 
                 {/* Thanh tiến độ % hoàn thành của buổi tập */}
                 <div className="progress-completion-box">

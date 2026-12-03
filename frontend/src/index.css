@@ -5383,6 +5383,10 @@ select {
       gap: 12px;
     }
 
+    .progress-summary-kpi-grid.three-cols {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
     .progress-summary-kpi {
       background: var(--surface-muted);
       border: 1px solid var(--border);
@@ -5608,7 +5612,21 @@ select {
         border-radius: 16px;
       }
 
-      .progress-summary-kpi-grid {
+      .progress-summary-kpi-grid,
+      .progress-summary-kpi-grid.three-cols {
+        grid-template-columns: 1fr;
+      }
+
+      .progress-body-weight-box {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .progress-body-weight-input-wrap {
+        justify-content: flex-end;
+      }
+
+      .progress-weight-stats-row {
         grid-template-columns: 1fr;
       }
 
@@ -5620,6 +5638,147 @@ select {
       .progress-summary-done-btn {
         width: 100%;
       }
+    }
+
+    /* =========================================================================
+       Weight Tracking Input & Statistics
+       ========================================================================= */
+    .progress-body-weight-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      border-radius: 12px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+    }
+
+    .progress-body-weight-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .progress-body-weight-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #ecfdf5;
+      color: #059669;
+      flex-shrink: 0;
+    }
+
+    .progress-body-weight-label {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .progress-body-weight-hint {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .progress-body-weight-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .progress-body-weight-input {
+      width: 112px;
+      text-align: right;
+      font-weight: 700;
+    }
+
+    .progress-body-weight-unit {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .progress-weight-overview {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .progress-weight-heading {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .progress-weight-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #ecfdf5;
+      color: #047857;
+      border: 1px solid #a7f3d0;
+    }
+
+    .progress-weight-stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .progress-weight-stat-card {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .progress-weight-stat-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .progress-weight-stat-value {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.25;
+    }
+
+    .progress-weight-stat-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .progress-weight-chart-wrap {
+      width: 100%;
+      height: 196px;
+      padding: 8px 6px 2px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .progress-weight-empty {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-muted);
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--surface-muted);
+      border: 1px dashed var(--border);
     }
 
     /* =========================================================================
