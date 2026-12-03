@@ -39,6 +39,7 @@ export default function SwapExerciseModal({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
+  const [hoveredId, setHoveredId] = useState(null);
 
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -169,7 +170,7 @@ export default function SwapExerciseModal({
           </div>
         ) : (
           <div className="swap-modal-list">
-            {filteredCandidates.map((ex) => {
+            {filteredCandidates.map((ex, idx) => {
               const warning = getIntensityPreviewWarning(
                 fitnessLevel,
                 ex.intensity_level
@@ -180,56 +181,122 @@ export default function SwapExerciseModal({
                   : ex.intensity_level === "Light"
                   ? "badge badge-success"
                   : "badge";
+              const isHovered = hoveredId === ex.id;
+              const secondaryMuscles = Array.isArray(ex.secondary_muscle)
+                ? ex.secondary_muscle
+                    .map((m) => MUSCLE_LABELS[m] || m)
+                    .filter(Boolean)
+                : [];
 
               return (
-                <div key={ex.id} className="swap-modal-item">
-                  <div className="swap-modal-item-info">
-                    <div className="swap-modal-item-head">
-                      <strong className="swap-modal-item-name">
-                        {ex.name_vi || ex.name_en}
-                      </strong>
-                      <span className={intensityBadgeClass}>
-                        {INTENSITY_LABELS[ex.intensity_level] ||
-                          ex.intensity_level}
-                      </span>
-                    </div>
-                    <div className="swap-modal-item-sub">
-                      <span>{ex.name_en}</span>
-                      {ex.equipment && <span>· Dụng cụ: {ex.equipment}</span>}
-                    </div>
-                    {warning && (
-                      <div
-                        className={`swap-modal-warning ${
-                          warning.type === "danger"
-                            ? "workout-intensity-alert-danger"
-                            : "workout-intensity-alert-easy"
-                        }`}
-                      >
-                        {warning.type === "danger" ? (
-                          <AlertTriangle size={14} aria-hidden="true" />
-                        ) : (
-                          <CheckCircle2 size={14} aria-hidden="true" />
-                        )}
-                        <span>{warning.text}</span>
+                <div
+                  key={ex.id}
+                  className={`swap-modal-item swap-modal-item-expandable ${
+                    isHovered ? "is-hovered" : ""
+                  }`}
+                  style={{ animationDelay: `${Math.min(idx * 35, 210)}ms` }}
+                  onMouseEnter={() => setHoveredId(ex.id)}
+                  onMouseLeave={() =>
+                    setHoveredId((prev) => (prev === ex.id ? null : prev))
+                  }
+                  onFocus={() => setHoveredId(ex.id)}
+                  onBlur={(e) => {
+                    if (!e.currentTarget.contains(e.relatedTarget)) {
+                      setHoveredId((prev) => (prev === ex.id ? null : prev));
+                    }
+                  }}
+                >
+                  <div className="swap-modal-item-top">
+                    <div className="swap-modal-item-info">
+                      <div className="swap-modal-item-head">
+                        <strong className="swap-modal-item-name">
+                          {ex.name_vi || ex.name_en}
+                        </strong>
+                        <span className={intensityBadgeClass}>
+                          {INTENSITY_LABELS[ex.intensity_level] ||
+                            ex.intensity_level}
+                        </span>
                       </div>
-                    )}
+                      <div className="swap-modal-item-sub">
+                        <span>{ex.name_en}</span>
+                        {ex.equipment && <span>· Dụng cụ: {ex.equipment}</span>}
+                      </div>
+                      {warning && (
+                        <div
+                          className={`swap-modal-warning ${
+                            warning.type === "danger"
+                              ? "workout-intensity-alert-danger"
+                              : "workout-intensity-alert-easy"
+                          }`}
+                        >
+                          {warning.type === "danger" ? (
+                            <AlertTriangle size={14} aria-hidden="true" />
+                          ) : (
+                            <CheckCircle2 size={14} aria-hidden="true" />
+                          )}
+                          <span>{warning.text}</span>
+                        </div>
+                      )}
+                    </div>
+
+                    <button
+                      type="button"
+                      className="btn btn-primary swap-modal-choose-btn"
+                      disabled={swapping}
+                      onClick={() => onSelectExercise(ex.id)}
+                    >
+                      {swapping && (
+                        <Loader2
+                          size={14}
+                          className="workout-spin"
+                          aria-hidden="true"
+                        />
+                      )}
+                      <span>{swapping ? "Đang đổi..." : "Chọn bài này"}</span>
+                    </button>
                   </div>
 
-                  <button
-                    type="button"
-                    className="btn btn-primary swap-modal-choose-btn"
-                    disabled={swapping}
-                    onClick={() => onSelectExercise(ex.id)}
-                  >
-                    {swapping && (
-                      <Loader2
-                        size={14}
-                        className="workout-spin"
-                        aria-hidden="true"
-                      />
-                    )}
-                    <span>{swapping ? "Đang đổi..." : "Chọn bài này"}</span>
-                  </button>
+                  {/* Khung thông số trượt mượt khi hover đồng bộ với SwapFoodModal */}
+                  <div className="swap-hover-drawer" aria-hidden={!isHovered}>
+                    <div className="swap-hover-stat-grid swap-hover-ex-grid">
+                      <div className="swap-hover-stat">
+                        <span className="swap-stat-name swap-stat-pro">
+                          Nhóm cơ chính
+                        </span>
+                        <span className="swap-stat-val">
+                          {MUSCLE_LABELS[ex.target_muscle] ||
+                            ex.target_muscle ||
+                            muscleLabel}
+                        </span>
+                      </div>
+                      <div className="swap-hover-stat">
+                        <span className="swap-stat-name swap-stat-carb">
+                          Cường độ
+                        </span>
+                        <span className="swap-stat-val">
+                          {INTENSITY_LABELS[ex.intensity_level] ||
+                            ex.intensity_level ||
+                            "Trung bình"}
+                        </span>
+                      </div>
+                      <div className="swap-hover-stat">
+                        <span className="swap-stat-name swap-stat-fat">
+                          Dụng cụ
+                        </span>
+                        <span className="swap-stat-val">
+                          {ex.equipment || "Trọng lượng cơ thể"}
+                        </span>
+                      </div>
+                      {secondaryMuscles.length > 0 && (
+                        <div className="swap-hover-stat">
+                          <span className="swap-stat-name">Cơ hỗ trợ</span>
+                          <span className="swap-stat-val">
+                            {secondaryMuscles.slice(0, 2).join(", ")}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
                 </div>
               );
             })}

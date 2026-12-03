@@ -163,15 +163,18 @@ export default function WorkoutPage() {
   const [swapModalOpen, setSwapModalOpen] = useState(false);
   const [swapTarget, setSwapTarget] = useState(null);
   const [swapping, setSwapping] = useState(false);
+  const [recentlySwappedKey, setRecentlySwappedKey] = useState(null);
   const exerciseCacheRef = useRef({});
   const activeExerciseReqRef = useRef(0);
   const bubbleTimerRef = useRef(null);
   const tabTimerRef = useRef(null);
+  const swapHighlightTimerRef = useRef(null);
 
   useEffect(() => {
     return () => {
       if (bubbleTimerRef.current) clearTimeout(bubbleTimerRef.current);
       if (tabTimerRef.current) clearTimeout(tabTimerRef.current);
+      if (swapHighlightTimerRef.current) clearTimeout(swapHighlightTimerRef.current);
     };
   }, []);
 
@@ -266,6 +269,13 @@ export default function WorkoutPage() {
       if (data?.workout_plan) {
         setPlan(data.workout_plan);
       }
+      const flashKey = `${swapTarget.day}-${swapTarget.exerciseIndex}`;
+      setRecentlySwappedKey(flashKey);
+      if (swapHighlightTimerRef.current) clearTimeout(swapHighlightTimerRef.current);
+      swapHighlightTimerRef.current = setTimeout(() => {
+        setRecentlySwappedKey(null);
+        swapHighlightTimerRef.current = null;
+      }, 1200);
       setCreatedAt(new Date().toISOString());
       setSwapModalOpen(false);
       setSwapTarget(null);
@@ -478,10 +488,19 @@ export default function WorkoutPage() {
                     ? `${(ex.estimated_time_seconds / 60).toFixed(1)} phút`
                     : null;
 
+                const isJustSwapped =
+                  recentlySwappedKey === `${session.day}-${eIdx}`;
+                const combinedRowClass = [
+                  rowWarningClass,
+                  isJustSwapped ? "swap-row-updated" : "",
+                ]
+                  .filter(Boolean)
+                  .join(" ");
+
                 return (
                   <tr
                     key={`${ex.exercise_id}-${eIdx}`}
-                    className={rowWarningClass}
+                    className={combinedRowClass}
                   >
                     <td data-label="STT" className="workout-col-idx">
                       <span className="workout-idx-pill workout-num">
@@ -604,10 +623,6 @@ export default function WorkoutPage() {
             </span>
             <span className="badge">
               Trình độ: {LEVEL_LABELS[targets.fitness_level] || "Mới bắt đầu"}
-            </span>
-            <span className="badge workout-num">
-              {targets.available_days?.length || 0} buổi/tuần ·{" "}
-              {targets.session_duration_mins || 45} phút/buổi
             </span>
           </div>
           <h1 className="dash-hero-title">Lịch tập luyện cá nhân hóa</h1>

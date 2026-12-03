@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
+import { ArrowLeftRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import ToastNotice from "../../components/common/ToastNotice";
+import SwapFoodModal from "../../components/nutrition/SwapFoodModal";
 import { useAuth } from "../../context/useAuth";
 import { getApiErrorMessage } from "../../services/api";
 import { nutritionService } from "../../services/nutritionService";
@@ -13,13 +15,6 @@ const DAY_NAMES = {
   5: "Thứ 6",
   6: "Thứ 7",
   7: "Chủ nhật",
-};
-
-const GOAL_LABELS = {
-  fat_loss: "Giảm mỡ",
-  muscle_gain: "Tăng cơ",
-  maintain: "Duy trì vóc dáng",
-  general_fitness: "Thể lực tổng quát",
 };
 
 const BUBBLE_ANIMATION_MS = 1650;
@@ -53,6 +48,9 @@ export default function NutritionPage() {
 
   const [loading, setLoading] = useState(true);
   const [generating, setGenerating] = useState(false);
+  const [swapTarget, setSwapTarget] = useState(null);
+  const [swapping, setSwapping] = useState(false);
+  const [recentlySwappedKey, setRecentlySwappedKey] = useState(null);
   const [isBubbleAnimating, setIsBubbleAnimating] = useState(false);
   const [generationKey, setGenerationKey] = useState(0);
   const [error, setError] = useState("");
@@ -60,11 +58,13 @@ export default function NutritionPage() {
 
   const bubbleTimerRef = useRef(null);
   const tabTimerRef = useRef(null);
+  const swapHighlightTimerRef = useRef(null);
 
   useEffect(() => {
     return () => {
       if (bubbleTimerRef.current) clearTimeout(bubbleTimerRef.current);
       if (tabTimerRef.current) clearTimeout(tabTimerRef.current);
+      if (swapHighlightTimerRef.current) clearTimeout(swapHighlightTimerRef.current);
     };
   }, []);
 
@@ -113,6 +113,35 @@ export default function NutritionPage() {
     }, TAB_TRANSITION_MS);
   }
 
+  async function handleConfirmSwap(candidate) {
+    if (!swapTarget || swapping) return;
+    setSwapping(true);
+    setError("");
+    setSuccessMsg("");
+    try {
+      const updatedPlan = await nutritionService.swapMealFood({
+        day_of_week: swapTarget.dayOfWeek,
+        meal_type: swapTarget.mealType,
+        old_food_id: swapTarget.item.food_id,
+        new_food_id: candidate.food_id,
+      });
+      setPlan(updatedPlan || null);
+      const flashKey = `${swapTarget.dayOfWeek}-${swapTarget.mealType}-${candidate.food_id}`;
+      setRecentlySwappedKey(flashKey);
+      if (swapHighlightTimerRef.current) clearTimeout(swapHighlightTimerRef.current);
+      swapHighlightTimerRef.current = setTimeout(() => {
+        setRecentlySwappedKey(null);
+        swapHighlightTimerRef.current = null;
+      }, 1200);
+      setSwapTarget(null);
+      setSuccessMsg(`Đã đổi sang ${candidate.name}`);
+    } catch (err) {
+      setError(getApiErrorMessage(err, "Không thể đổi thực phẩm. Vui lòng thử lại."));
+    } finally {
+      setSwapping(false);
+    }
+  }
+
   async function handleGenerate() {
     if (generating || isBubbleAnimating) return;
     setError("");
@@ -150,12 +179,6 @@ export default function NutritionPage() {
   const targetCarbs = Number(macros.carb_g || 200);
   const targetFat = Number(macros.fat_g || 50);
   const dailyBudget = Number(constraints.daily_budget_vnd || 100000);
-  const gender = user?.biometrics?.gender || "male";
-  const hardFloor = gender === "female" ? 1200 : 1500;
-  const bmrKcal = Number(targets.bmr_kcal || 0);
-  const minCaloriesFloor = Number(
-    plan?.min_calories_floor || Math.max(bmrKcal, hardFloor)
-  );
 
   const weeklyPlan = Array.isArray(plan?.weekly_plan) ? plan.weekly_plan : [];
 
@@ -171,16 +194,11 @@ export default function NutritionPage() {
   const budgetRemaining = Number(plan?.budget_remaining_vnd || 0);
   const extraBudgetNeeded = Number(plan?.extra_budget_needed_vnd || 0);
   const daysOverBudget = Number(plan?.days_over_budget || 0);
-  const dietaryNotes = Array.isArray(plan?.dietary_notes) ? plan.dietary_notes : [];
   const isGenerateDisabled = generating || isBubbleAnimating || loading;
 
   function renderDayMealCards(daysList, shouldBubbleAnimate = false) {
     return daysList.map((dayPlan, dIdx) => {
       const dailyMacros = getDailyMacros(dayPlan);
-      const hasMacroPct =
-        dayPlan.protein_pct != null &&
-        dayPlan.carbs_pct != null &&
-        dayPlan.fat_pct != null;
       return (
         <section
           key={dayPlan.day_of_week}
@@ -199,9 +217,6 @@ export default function NutritionPage() {
                 {DAY_NAMES[dayPlan.day_of_week] ||
                   `Ngày ${dayPlan.day_of_week}`}
               </h2>
-              <p className="page-description" style={{ margin: 0 }}>
-                {(dayPlan.meals || []).length} bữa ăn chính (Sáng riêng · Trưa &amp; Tối cùng món)
-              </p>
             </div>
 
             <div className="workout-session-meta">
@@ -212,18 +227,10 @@ export default function NutritionPage() {
                 kcal
               </span>
               <span className="badge">
-                P {Math.round(dailyMacros.protein)}g
-                {hasMacroPct ? ` (${dayPlan.protein_pct}%)` : ""} · C{" "}
-                {Math.round(dailyMacros.carbs)}g
-                {hasMacroPct ? ` (${dayPlan.carbs_pct}%)` : ""} · F{" "}
+                P {Math.round(dailyMacros.protein)}g · C{" "}
+                {Math.round(dailyMacros.carbs)}g · F{" "}
                 {Math.round(dailyMacros.fat)}g
-                {hasMacroPct ? ` (${dayPlan.fat_pct}%)` : ""}
               </span>
-              {dayPlan.is_nin_compliant && (
-                <span className="badge badge-success">
-                  Chuẩn Viện Dinh Dưỡng
-                </span>
-              )}
               <span className="badge">
                 Tổng chi phí: {formatVnd(dayPlan.daily_total_cost)}
               </span>
@@ -269,11 +276,19 @@ export default function NutritionPage() {
                       <th>Tinh bột (C)</th>
                       <th>Chất béo (F)</th>
                       <th>Chi phí</th>
+                      <th className="workout-col-action">Thao tác</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {(meal.items || []).map((item, iIdx) => (
-                      <tr key={`${item.food_id}-${iIdx}`}>
+                    {(meal.items || []).map((item, iIdx) => {
+                      const rowKey = `${dayPlan.day_of_week}-${meal.meal_name}-${item.food_id}`;
+                      return (
+                      <tr
+                        key={`${item.food_id}-${iIdx}`}
+                        className={
+                          recentlySwappedKey === rowKey ? "swap-row-updated" : ""
+                        }
+                      >
                         <td>{iIdx + 1}</td>
                         <td className="workout-ex-name">{item.name}</td>
                         <td>
@@ -295,8 +310,30 @@ export default function NutritionPage() {
                         <td>{item.carbs_g} g</td>
                         <td>{item.fat_g} g</td>
                         <td>{formatVnd(item.cost_vnd)}</td>
+                        <td className="workout-col-action">
+                          <button
+                            type="button"
+                            className="workout-swap-btn"
+                            aria-label={`Đổi thực phẩm ${item.name}`}
+                            onClick={() =>
+                              setSwapTarget({
+                                dayOfWeek: dayPlan.day_of_week,
+                                dayLabel:
+                                  DAY_NAMES[dayPlan.day_of_week] ||
+                                  `Ngày ${dayPlan.day_of_week}`,
+                                mealType: meal.meal_name,
+                                currentDayCost: Number(dayPlan.daily_total_cost || 0),
+                                item,
+                              })
+                            }
+                          >
+                            <ArrowLeftRight size={14} aria-hidden="true" />
+                            <span>Đổi món</span>
+                          </button>
+                        </td>
                       </tr>
-                    ))}
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
@@ -313,18 +350,6 @@ export default function NutritionPage() {
       {/* Header / Hero */}
       <section className="dash-hero">
         <div>
-          <div className="dash-hero-badges">
-            <span className="badge badge-success">
-              Mục tiêu: {GOAL_LABELS[targets.fitness_goal] || "Chưa thiết lập"}
-            </span>
-            <span className="badge">
-              Calo mục tiêu: {targetCalories.toLocaleString("vi-VN")} kcal/ngày
-            </span>
-            <span className="badge">
-              Sàn calo an toàn: {Math.round(minCaloriesFloor).toLocaleString("vi-VN")} kcal/ngày
-            </span>
-            <span className="badge">Ngân sách: {formatVnd(dailyBudget)}/ngày</span>
-          </div>
           <h1 className="dash-hero-title">Thực đơn dinh dưỡng cá nhân hóa</h1>
           <p className="dash-hero-desc">
             Tự động phân bổ thực đơn 7 ngày (Sáng · Trưa · Tối) cân bằng Protein,
@@ -356,20 +381,6 @@ export default function NutritionPage() {
       {error && <div className="alert alert-error">{error}</div>}
       {plan?.budget_warning && (
         <div className="alert alert-warning">{plan.budget_warning}</div>
-      )}
-      {dietaryNotes.length > 0 && hasPlan && (
-        <div className="card" style={{ padding: "14px 18px" }}>
-          <div style={{ fontWeight: 600, marginBottom: "6px" }}>
-            Tiêu chuẩn &amp; ghi chú cá nhân hóa
-          </div>
-          <ul style={{ margin: 0, paddingLeft: "18px", fontSize: "0.9rem", opacity: 0.88 }}>
-            {dietaryNotes.map((note, idx) => (
-              <li key={idx} style={{ marginBottom: "3px" }}>
-                {note}
-              </li>
-            ))}
-          </ul>
-        </div>
       )}
       <ToastNotice message={successMsg} onClose={() => setSuccessMsg("")} />
 
@@ -432,13 +443,8 @@ export default function NutritionPage() {
               </div>
               <div className="dash-kpi-sub">
                 <span>
-                  {plan.protein_pct != null && plan.carbs_pct != null && plan.fat_pct != null
-                    ? `Tỷ lệ: P ${plan.protein_pct}% · C ${plan.carbs_pct}% · F ${plan.fat_pct}%${
-                        plan.saturated_fat_pct != null
-                          ? ` (Béo bão hòa ~${plan.saturated_fat_pct}%)`
-                          : ""
-                      }`
-                    : `Mục tiêu: ${targetProtein}g Đạm · ${targetCarbs}g Tinh bột · ${targetFat}g Béo`}
+                  Mục tiêu: {targetProtein}g Đạm · {targetCarbs}g Tinh bột ·{" "}
+                  {targetFat}g Béo
                 </span>
               </div>
             </div>
@@ -544,6 +550,23 @@ export default function NutritionPage() {
             </div>
           </div>
         </div>
+      )}
+
+      {swapTarget && (
+        <SwapFoodModal
+          key={`${swapTarget.dayOfWeek}-${swapTarget.mealType}-${swapTarget.item.food_id}`}
+          dayOfWeek={swapTarget.dayOfWeek}
+          dayLabel={swapTarget.dayLabel}
+          mealType={swapTarget.mealType}
+          currentItem={swapTarget.item}
+          dailyBudget={dailyBudget}
+          currentDayCost={swapTarget.currentDayCost}
+          swapping={swapping}
+          onSelectCandidate={handleConfirmSwap}
+          onClose={() => {
+            if (!swapping) setSwapTarget(null);
+          }}
+        />
       )}
     </div>
   );

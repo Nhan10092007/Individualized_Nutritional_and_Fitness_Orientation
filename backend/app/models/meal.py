@@ -3,6 +3,7 @@ from sqlalchemy.orm import relationship
 from app.database import Base, utcnow
 from datetime import date
 
+
 class FoodLog(Base):
     """Nhật ký ăn uống (Calo IN)."""
     __tablename__ = "food_logs"
@@ -36,13 +37,13 @@ class MealPlan(Base):
     id = Column(Integer, primary_key=True, index=True, autoincrement=True)
     user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, unique=True, index=True)
     generated_date = Column(Date, nullable=False, default=date.today)
-    
+
     total_calories = Column(Float, nullable=False)
     total_protein = Column(Float, nullable=False)
     total_carbs = Column(Float, nullable=False)
     total_fat = Column(Float, nullable=False)
     total_cost_vnd = Column(Float, nullable=False)
-    
+
     created_at = Column(DateTime(timezone=True), default=utcnow)
 
     # Quan hệ 1-n với MealPlanItem
@@ -57,9 +58,9 @@ class MealPlanItem(Base):
     plan_id = Column(Integer, ForeignKey("meal_plans.id", ondelete="CASCADE"), nullable=False)
     food_id = Column(Integer, ForeignKey("foods.id", ondelete="RESTRICT"), nullable=False)
 
-    day_of_week = Column(Integer, nullable=False, default=1) # 1: Thứ 2, ..., 7: Chủ Nhật
+    day_of_week = Column(Integer, nullable=False, default=1)  # 1: Thứ 2, ..., 7: Chủ Nhật
 
-    meal_type = Column(String, nullable=False) # 'Bữa Sáng', 'Bữa Trưa', 'Bữa Tối'
+    meal_type = Column(String, nullable=False)  # 'Bữa Sáng', 'Bữa Trưa', 'Bữa Tối'
     grams = Column(Float, nullable=False)
     calories = Column(Float, nullable=False)
     protein_g = Column(Float, nullable=False)
@@ -68,4 +69,3 @@ class MealPlanItem(Base):
     cost_vnd = Column(Float, nullable=False)
 
     plan = relationship("MealPlan", back_populates="items")
-
