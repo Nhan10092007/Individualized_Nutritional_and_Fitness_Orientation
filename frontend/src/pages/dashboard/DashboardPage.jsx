@@ -5,6 +5,7 @@ import {
   CalendarDays,
   Check,
   CheckCircle2,
+  ChevronDown,
   Dumbbell,
   ImagePlus,
   Sparkles,
@@ -12,7 +13,6 @@ import {
   Trophy,
   User,
   Utensils,
-  Wallet,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
@@ -200,6 +200,13 @@ export default function DashboardPage() {
   const [weeklySummary, setWeeklySummary] = useState(null);
   const [weeklyCalendarDays, setWeeklyCalendarDays] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [workoutListAtBottom, setWorkoutListAtBottom] = useState(false);
+
+  function handleWorkoutListScroll(e) {
+    const el = e.currentTarget;
+    const atBottom = el.scrollHeight - el.scrollTop - el.clientHeight <= 8;
+    setWorkoutListAtBottom((prev) => (prev === atBottom ? prev : atBottom));
+  }
 
   useEffect(() => {
     let active = true;
@@ -257,8 +264,6 @@ export default function DashboardPage() {
 
   const bio = user?.biometrics || {};
   const targets = user?.plan_targets || {};
-  const constraints = user?.constraints || {};
-  const dailyBudget = Number(constraints.daily_budget_vnd || 0);
 
   const schedule = useMemo(
     () => workoutData?.weekly_schedule || [],
@@ -313,10 +318,35 @@ export default function DashboardPage() {
     return wp.find((d) => Number(d?.day_of_week) === todayIso) || null;
   }, [mealData, todayIso]);
 
-  const todayMeals = todayMealDay?.meals || [];
+  const todayMeals = useMemo(() => todayMealDay?.meals || [], [todayMealDay]);
   const todayCost = Number(todayMealDay?.daily_total_cost || 0);
-  const remainingBudget =
-    dailyBudget > 0 && todayMealDay ? dailyBudget - todayCost : null;
+  const todayCalories = useMemo(() => {
+    if (todayMealDay?.daily_total_calories != null) {
+      return Number(todayMealDay.daily_total_calories);
+    }
+    return todayMeals.reduce(
+      (sum, meal) => sum + Number(meal?.total_calories || 0),
+      0
+    );
+  }, [todayMealDay, todayMeals]);
+
+  const todayMacros = useMemo(() => {
+    let protein = 0;
+    let carbs = 0;
+    let fat = 0;
+    for (const meal of todayMeals) {
+      for (const item of meal?.items || []) {
+        protein += Number(item?.protein_g || 0);
+        carbs += Number(item?.carbs_g || 0);
+        fat += Number(item?.fat_g || 0);
+      }
+    }
+    return {
+      protein: Math.round(protein),
+      carbs: Math.round(carbs),
+      fat: Math.round(fat),
+    };
+  }, [todayMeals]);
 
   // Weekly progress numbers
   const adherencePct = Number(weeklySummary?.adherence_pct ?? 0);
@@ -429,34 +459,60 @@ export default function DashboardPage() {
                   </span>
                 </div>
 
-                <ul className="bento-list">
-                  {nextExercises.slice(0, 4).map((ex, idx) => (
-                    <li
-                      key={`${ex.exercise_id}-${idx}`}
-                      className="bento-list-item"
-                    >
-                      <span className="bento-list-index">{idx + 1}</span>
-                      <div className="bento-list-copy">
-                        <div className="bento-list-title">
-                          {formatExerciseShortName(ex.name)}
+                <div
+                  className={`bento-list-scroll-wrap${
+                    nextExercises.length > 4 && !workoutListAtBottom
+                      ? " has-more"
+                      : ""
+                  }`}
+                >
+                  <ul
+                    className={`bento-list${
+                      nextExercises.length > 4 ? " bento-list-scrollable" : ""
+                    }`}
+                    onScroll={
+                      nextExercises.length > 4
+                        ? handleWorkoutListScroll
+                        : undefined
+                    }
+                  >
+                    {nextExercises.map((ex, idx) => (
+                      <li
+                        key={`${ex.exercise_id}-${idx}`}
+                        className="bento-list-item"
+                      >
+                        <span className="bento-list-index">{idx + 1}</span>
+                        <div className="bento-list-copy">
+                          <div className="bento-list-title">
+                            {formatExerciseShortName(ex.name)}
+                          </div>
+                          <div className="bento-list-sub">
+                            {ex.sets} hiệp × {ex.reps} lần
+                            {ex.target_muscle
+                              ? ` · ${
+                                  MUSCLE_LABELS[ex.target_muscle] ||
+                                  ex.target_muscle
+                                }`
+                              : ""}
+                          </div>
                         </div>
-                        <div className="bento-list-sub">
-                          {ex.sets} hiệp × {ex.reps} lần
-                          {ex.target_muscle
-                            ? ` · ${
-                                MUSCLE_LABELS[ex.target_muscle] ||
-                                ex.target_muscle
-                              }`
-                            : ""}
-                        </div>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
 
                 {nextExercises.length > 4 && (
-                  <div className="bento-more-note">
-                    +{nextExercises.length - 4} bài tập khác trong buổi này
+                  <div
+                    className={`bento-scroll-hint${
+                      workoutListAtBottom ? " is-end" : ""
+                    }`}
+                  >
+                    <ChevronDown size={14} aria-hidden="true" />
+                    <span>
+                      {workoutListAtBottom
+                        ? `Đã xem hết ${nextExercises.length} bài tập`
+                        : `Lướt xuống để xem thêm ${nextExercises.length - 4} bài tập khác`}
+                    </span>
                   </div>
                 )}
               </>
@@ -487,10 +543,43 @@ export default function DashboardPage() {
               </span>
               <h2 className="bento-card-title">Lịch ăn hôm nay</h2>
             </div>
-            {todayMealDay && (
-              <span className="bento-chip">{formatVnd(todayCost)}</span>
-            )}
           </div>
+
+          {!loading && todayMealDay && todayMeals.length > 0 && (
+            <div className="bento-meal-summary" aria-label="Tổng quan dinh dưỡng hôm nay">
+              <div className="bento-meal-summary-stat">
+                <span className="bento-meal-summary-label">Chi phí</span>
+                <strong className="bento-meal-summary-val">
+                  {formatVnd(todayCost)}
+                </strong>
+              </div>
+              <span className="bento-meal-summary-sep" aria-hidden="true" />
+              <div className="bento-meal-summary-stat">
+                <span className="bento-meal-summary-label">Calories</span>
+                <strong className="bento-meal-summary-val">
+                  {Math.round(todayCalories).toLocaleString("vi-VN")} kcal
+                </strong>
+              </div>
+              <span className="bento-meal-summary-sep" aria-hidden="true" />
+              <div className="bento-meal-summary-stat is-macro">
+                <span className="bento-meal-summary-label">Macro</span>
+                <div className="bento-meal-macro-row">
+                  <span className="bento-meal-macro-pill is-protein">
+                    <span className="bento-macro-dot" aria-hidden="true" />
+                    P {todayMacros.protein}g
+                  </span>
+                  <span className="bento-meal-macro-pill is-carb">
+                    <span className="bento-macro-dot" aria-hidden="true" />
+                    C {todayMacros.carbs}g
+                  </span>
+                  <span className="bento-meal-macro-pill is-fat">
+                    <span className="bento-macro-dot" aria-hidden="true" />
+                    F {todayMacros.fat}g
+                  </span>
+                </div>
+              </div>
+            </div>
+          )}
 
           <div className="bento-meals-body">
             {loading ? (
@@ -538,21 +627,6 @@ export default function DashboardPage() {
                   );
                 })}
               </ul>
-            )}
-
-            {remainingBudget != null && (
-              <div
-                className={`bento-budget-note${
-                  remainingBudget < 0 ? " over" : " ok"
-                }`}
-              >
-                <Wallet size={14} aria-hidden="true" />
-                <span>
-                  {remainingBudget >= 0
-                    ? `Còn dư ${formatVnd(remainingBudget)} so với ngân sách`
-                    : `Vượt ${formatVnd(Math.abs(remainingBudget))} ngân sách ngày`}
-                </span>
-              </div>
             )}
           </div>
 
