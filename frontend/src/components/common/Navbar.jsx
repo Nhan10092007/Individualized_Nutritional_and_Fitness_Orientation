@@ -1,5 +1,6 @@
 import {
   BookOpen,
+  ChevronRight,
   Dumbbell,
   LayoutDashboard,
   LogOut,
@@ -11,7 +12,7 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
-import filanLogo from "../../assets/filan-logo.jpg";
+import filanLogo from "../../assets/filan-logo.png";
 import { useAuth } from "../../context/useAuth";
 import { useTheme } from "../../context/useTheme";
 
@@ -21,7 +22,7 @@ const NAV_ITEMS = [
   { to: "/exercises", label: "Kho bài tập", icon: BookOpen },
   { to: "/nutrition", label: "Dinh dưỡng", icon: Utensils },
   { to: "/progress", label: "Tiến độ", icon: TrendingUp },
-  { to: "/profile", label: "Hồ sơ", icon: User },
+  { to: "/profile", label: "Hồ sơ", icon: User, hideOnMobile: true },
 ];
 
 const DARKNESS_PRESETS = [
@@ -64,7 +65,10 @@ export default function Navbar() {
     (animateMorph = false) => {
       const trackEl = trackRef.current;
       const activeEl = itemRefs.current[activeNavTo];
-      if (!trackEl || !activeEl) return;
+      if (!trackEl || !activeEl || activeEl.offsetWidth === 0) {
+        setPillStyle((prev) => (prev.ready ? { ...prev, ready: false } : prev));
+        return;
+      }
 
       const nextLeft = activeEl.offsetLeft;
       const nextWidth = activeEl.offsetWidth;
@@ -194,7 +198,9 @@ export default function Navbar() {
                     if (el) itemRefs.current[item.to] = el;
                   }}
                   onClick={() => setMenuOpen(false)}
-                  className={`glass-nav-item${isItemActive ? " active" : ""}`}
+                  className={`glass-nav-item${isItemActive ? " active" : ""}${
+                    item.hideOnMobile ? " glass-nav-item-desktop-only" : ""
+                  }`}
                 >
                   <Icon
                     size={18}
@@ -244,6 +250,18 @@ export default function Navbar() {
                   </div>
                 </div>
               </div>
+
+              <Link
+                to="/profile"
+                className="account-profile-link"
+                onClick={() => setMenuOpen(false)}
+              >
+                <span className="account-profile-link-left">
+                  <User size={16} aria-hidden="true" />
+                  <span>Hồ sơ cá nhân</span>
+                </span>
+                <ChevronRight size={15} aria-hidden="true" />
+              </Link>
 
               {/* Smooth Light -> Dark Slider (0% - 100%) */}
               <div className="account-theme-section">
