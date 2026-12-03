@@ -36,12 +36,6 @@ const LEVEL_LABELS = {
   advanced: "Nâng cao",
 };
 
-const SPLIT_DESCRIPTIONS = {
-  "Full Body": "Toàn thân mỗi buổi, tối ưu phục hồi cho lịch 3 buổi/tuần",
-  "Upper/Lower": "Luân phiên Thân trên & Thân dưới cho lịch 4 buổi/tuần",
-  "Push/Pull/Legs": "Chia nhóm Đẩy - Kéo - Chân cho lịch 6 buổi/tuần",
-};
-
 const BUBBLE_ANIMATION_MS = 1650;
 const TAB_TRANSITION_MS = 300;
 
@@ -626,10 +620,6 @@ export default function WorkoutPage() {
             </span>
           </div>
           <h1 className="dash-hero-title">Lịch tập luyện cá nhân hóa</h1>
-          <p className="dash-hero-desc">
-            Tự động phân chia nhóm cơ theo lịch rảnh, điều chỉnh số hiệp theo
-            trình độ và lọc bỏ các bài tập chống chỉ định với bệnh nền.
-          </p>
         </div>
 
         <div className="dash-hero-actions workout-hero-actions">
@@ -725,12 +715,6 @@ export default function WorkoutPage() {
                 </span>
               </div>
               <div className="dash-kpi-value">{plan.split_type}</div>
-              <div className="dash-kpi-sub">
-                <span>
-                  {SPLIT_DESCRIPTIONS[plan.split_type] ||
-                    "Phân bổ tối ưu theo tuần"}
-                </span>
-              </div>
             </div>
 
             <div className="dash-kpi-card workout-kpi-card">
@@ -801,10 +785,6 @@ export default function WorkoutPage() {
                 <h2 className="workout-week-title">
                   Lộ trình {weeklySchedule.length} buổi tập
                 </h2>
-                <p className="workout-week-hint">
-                  Chọn từng buổi bên dưới để xem chi tiết hiệp tập hoặc đổi bài
-                  theo nhóm cơ
-                </p>
               </div>
             </div>
 

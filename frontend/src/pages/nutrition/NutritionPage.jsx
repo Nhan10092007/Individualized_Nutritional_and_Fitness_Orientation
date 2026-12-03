@@ -351,10 +351,6 @@ export default function NutritionPage() {
       <section className="dash-hero">
         <div>
           <h1 className="dash-hero-title">Thực đơn dinh dưỡng cá nhân hóa</h1>
-          <p className="dash-hero-desc">
-            Tự động phân bổ thực đơn 7 ngày (Sáng · Trưa · Tối) cân bằng Protein,
-            Tinh bột, Chất béo và Calo trong phạm vi ngân sách hằng ngày của bạn.
-          </p>
         </div>
 
         <div className="dash-hero-actions">
@@ -476,13 +472,13 @@ export default function NutritionPage() {
                   ? formatVnd(budgetRemaining)
                   : `Vượt ${formatVnd(Math.abs(budgetRemaining))}`}
               </div>
-              <div className="dash-kpi-sub">
-                 <span>
-                  {extraBudgetNeeded > 0
-                    ? `${daysOverBudget}/${weeklyPlan.length} ngày vượt mức ${formatVnd(dailyBudget)} để đủ sàn calo`
-                    : `Thực đơn ${weeklyPlan.length} ngày · 3 bữa/ngày`}
-                </span>
-              </div>
+              {extraBudgetNeeded > 0 && (
+                <div className="dash-kpi-sub">
+                  <span>
+                    {`${daysOverBudget}/${weeklyPlan.length} ngày vượt mức ${formatVnd(dailyBudget)} để đủ sàn calo`}
+                  </span>
+                </div>
+              )}
             </div>
           </section>
 
