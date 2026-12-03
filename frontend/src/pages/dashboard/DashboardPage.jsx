@@ -4,7 +4,6 @@ import {
   BookOpen,
   CalendarDays,
   Check,
-  CheckCircle2,
   Dumbbell,
   ImagePlus,
   Sparkles,
@@ -326,6 +325,7 @@ export default function DashboardPage() {
     plannedSets > 0
       ? Math.min(100, Math.round((completedSets / plannedSets) * 100))
       : 0;
+  const remainingSessions = Math.max(0, plannedSessions - completedSessions);
 
   return (
     <div className="dash-bento-page">
@@ -339,13 +339,6 @@ export default function DashboardPage() {
           <h1 className="dash-welcome-title">
             Xin chào, {user?.full_name || "bạn"}
           </h1>
-        </div>
-
-        <div className="dash-welcome-actions">
-          <Link to="/progress" className="btn btn-primary">
-            <CheckCircle2 size={16} aria-hidden="true" />
-            <span>Ghi nhận buổi tập</span>
-          </Link>
         </div>
       </section>
 
@@ -465,7 +458,7 @@ export default function DashboardPage() {
 
           <Link
             to={workoutData ? "/progress" : "/workout"}
-            className="bento-cta-pill"
+            className="bento-cta-pill bento-cta-primary"
           >
             <span>
               {!workoutData
@@ -556,7 +549,7 @@ export default function DashboardPage() {
             )}
           </div>
 
-          <Link to="/nutrition" className="bento-cta-pill">
+          <Link to="/nutrition" className="bento-cta-pill bento-cta-secondary">
             <span>{mealData ? "Xem thực đơn 7 ngày" : "Tạo thực đơn ngay"}</span>
             <ArrowRight size={15} aria-hidden="true" />
           </Link>
@@ -582,6 +575,20 @@ export default function DashboardPage() {
               />
             </div>
           </div>
+
+          {plannedSessions > 0 && (
+            <div
+              className={`bento-momentum-pill${
+                isWeekAllCompleted ? " is-done" : ""
+              }`}
+            >
+              {isWeekAllCompleted
+                ? "Xuất sắc! Bạn đã hoàn thành trọn vẹn 100% mục tiêu tuần này."
+                : completedSessions > 0 && remainingSessions > 0
+                ? `Chỉ còn ${remainingSessions} buổi nữa là chốt 100% tuần — giữ vững đà tập nhé!`
+                : "Hoàn thành Buổi 1 hôm nay để khởi động đà tập luyện tuần này."}
+            </div>
+          )}
 
           <div className="bento-performance-grid">
             <div className="bento-perf-metrics">

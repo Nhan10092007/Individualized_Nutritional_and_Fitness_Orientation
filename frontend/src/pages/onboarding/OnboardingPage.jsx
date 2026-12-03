@@ -3,13 +3,15 @@ import {
   ArrowRight,
   CalendarDays,
   CheckCircle2,
+  Flame,
+  ShieldCheck,
+  Sparkles,
   Target,
   User,
   Wallet,
 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
-import Navbar from "../../components/common/Navbar";
 import {
   BiometricsFields,
   BudgetFields,
@@ -21,9 +23,15 @@ import { useAuth } from "../../context/useAuth";
 import { getApiErrorMessage } from "../../services/api";
 import { userService } from "../../services/userService";
 import {
+  clearPreviewDraft,
+  estimatePlanPreview,
+} from "../../utils/planPreviewEstimator";
+import {
   buildInitialFormData,
   buildSurveyPayload,
   formatBudgetTier,
+  GOAL_MAP,
+  LEVEL_MAP,
   validateSurveyStep,
 } from "../../utils/surveyConfig";
 
@@ -33,6 +41,13 @@ const STEP_LABELS = [
   "3. Lịch & Sức khỏe",
   "4. Ngân sách",
 ];
+
+const ENDOWED_PROGRESS_BY_STEP = {
+  1: 35,
+  2: 55,
+  3: 75,
+  4: 90,
+};
 
 const STEP_TRANSITION_MS = 550;
 
@@ -49,6 +64,8 @@ export default function OnboardingPage() {
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [firstTimeResult, setFirstTimeResult] = useState(null);
+
+  const livePreview = useMemo(() => estimatePlanPreview(formData), [formData]);
 
   useEffect(() => {
     return () => {
@@ -144,6 +161,7 @@ export default function OnboardingPage() {
     setSubmitting(true);
     try {
       const data = await userService.submitOnboarding(buildSurveyPayload(formData));
+      clearPreviewDraft();
       await refreshProfile();
       setFirstTimeResult(data);
     } catch (err) {
@@ -259,7 +277,6 @@ export default function OnboardingPage() {
   if (firstTimeResult) {
     return (
       <div className="app-shell">
-        <Navbar />
         <main className="main-content" style={{ margin: "0 auto", width: "100%" }}>
           <div className="onboarding-container onboarding-pop-in">
             <div className="dash-hero" style={{ marginBottom: "20px" }}>
@@ -422,20 +439,40 @@ export default function OnboardingPage() {
         : "card onboarding-step-card step-slide-in-left"
       : "card onboarding-step-card step-initial-pop";
 
-  // Người dùng MỚI chưa khảo sát -> Form Wizard 4 bước lần đầu
+  const progressPct = ENDOWED_PROGRESS_BY_STEP[step] || 35;
+
+  // Người dùng MỚI chưa khảo sát -> Form Wizard 4 bước lần đầu + Live Preview (IKEA Effect)
   return (
     <div className="app-shell">
-      <Navbar />
       <main className="main-content" style={{ margin: "0 auto", width: "100%" }}>
-        <div className="onboarding-container onboarding-pop-in">
-          <div className="dash-hero" style={{ marginBottom: "20px" }}>
+        <div className="onboarding-container onboarding-container-wide onboarding-pop-in">
+          <div className="dash-hero" style={{ marginBottom: "16px" }}>
             <div>
               <h1 className="dash-hero-title">Khảo sát thể chất &amp; Ràng buộc</h1>
               <p className="dash-hero-desc">
-                Cung cấp thông tin cá nhân để hệ thống tính toán BMR, TDEE, Macro và lọc bài tập an toàn.
+                Đã lưu tài khoản thành công — chỉ còn vài bước tùy chỉnh để tạo lộ trình riêng của bạn.
               </p>
             </div>
-            <span className="badge badge-accent">Bước {step} / 4</span>
+          </div>
+
+          {/* Endowed Progress / Goal Gradient Bar */}
+          <div className="goal-gradient-bar" aria-label={`Tiến độ ${progressPct}%`}>
+            <div className="goal-gradient-head">
+              <span className="goal-gradient-title">
+                Tiến độ thiết lập: <strong>{progressPct}%</strong>
+              </span>
+              <span className="goal-gradient-hint">
+                {step < 4
+                  ? `Chỉ còn ${5 - step} bước ngắn nữa`
+                  : "Bước cuối cùng để mở khóa lộ trình!"}
+              </span>
+            </div>
+            <div className="goal-gradient-track">
+              <div
+                className="goal-gradient-fill"
+                style={{ width: `${progressPct}%` }}
+              />
+            </div>
           </div>
 
           <div className="stepper">
@@ -459,26 +496,123 @@ export default function OnboardingPage() {
 
           {error && <div className="alert alert-error">{error}</div>}
 
-          <div className="onboarding-step-stage">
-            {prevStep !== null && (
-              <div
-                key={`step-exit-${prevStep}`}
-                className={exitClass}
-                aria-hidden="true"
-              >
-                {renderStepFields(prevStep)}
-                {renderStepActions(prevStep, true)}
-              </div>
-            )}
+          <div className="onboarding-workbench">
+            <div className="onboarding-step-stage">
+              {prevStep !== null && (
+                <div
+                  key={`step-exit-${prevStep}`}
+                  className={exitClass}
+                  aria-hidden="true"
+                >
+                  {renderStepFields(prevStep)}
+                  {renderStepActions(prevStep, true)}
+                </div>
+              )}
 
-            <form
-              key={`step-active-${step}`}
-              className={enterClass}
-              onSubmit={handleWizardSubmit}
-            >
-              {renderStepFields(step)}
-              {renderStepActions(step, false)}
-            </form>
+              <form
+                key={`step-active-${step}`}
+                className={enterClass}
+                onSubmit={handleWizardSubmit}
+              >
+                {renderStepFields(step)}
+                {renderStepActions(step, false)}
+              </form>
+            </div>
+
+            {/* Live Preview Card (IKEA Effect) */}
+            <aside className="card onboarding-live-card" aria-label="Xem trước lộ trình">
+              <div className="onboarding-live-head">
+                <span className="onboarding-live-badge">
+                  <Sparkles size={13} aria-hidden="true" />
+                  <span>Xem trước trực tiếp</span>
+                </span>
+                <h2 className="onboarding-live-title">Lộ trình của bạn đang thành hình</h2>
+              </div>
+
+              <div className="onboarding-live-kpi">
+                <div className="onboarding-live-kpi-head">
+                  <div className="onboarding-live-kpi-label">
+                    <Flame size={15} aria-hidden="true" />
+                    <span>Calo mục tiêu dự kiến</span>
+                  </div>
+                </div>
+                <div
+                  className={`onboarding-reveal-value${
+                    step < 4 ? " is-blurred" : ""
+                  }`}
+                >
+                  <div className="onboarding-live-kpi-val">
+                    {livePreview.targetCalories.toLocaleString("vi-VN")}{" "}
+                    <span>kcal / ngày</span>
+                  </div>
+                  <div className="onboarding-live-kpi-sub">
+                    {livePreview.macros.protein_g}g Đạm ·{" "}
+                    {livePreview.macros.carb_g}g Tinh bột ·{" "}
+                    {livePreview.macros.fat_g}g Béo
+                  </div>
+                </div>
+              </div>
+
+              <div className="onboarding-live-grid">
+                <div className="onboarding-live-item">
+                  <span>BMI hiện tại</span>
+                  <strong className="onboarding-reveal-value">
+                    {livePreview.bmi} · {livePreview.bmiCategory}
+                  </strong>
+                </div>
+
+                <div className="onboarding-live-item">
+                  <div className="onboarding-live-item-head">
+                    <span>Mục tiêu &amp; Trình độ</span>
+                  </div>
+                  <strong
+                    className={`onboarding-reveal-value${
+                      step < 2 ? " is-blurred" : ""
+                    }`}
+                  >
+                    {GOAL_MAP[formData.fitness_goal]?.title || "Duy trì"} ·{" "}
+                    {LEVEL_MAP[formData.fitness_level]?.title || "Mới bắt đầu"}
+                  </strong>
+                </div>
+
+                <div className="onboarding-live-item">
+                  <div className="onboarding-live-item-head">
+                    <span>Lịch tập &amp; Thời lượng</span>
+                  </div>
+                  <strong
+                    className={`onboarding-reveal-value${
+                      step < 3 ? " is-blurred" : ""
+                    }`}
+                  >
+                    {livePreview.splitName} ·{" "}
+                    {formData.session_duration_mins || 45}p
+                  </strong>
+                </div>
+
+                <div className="onboarding-live-item">
+                  <div className="onboarding-live-item-head">
+                    <span>Ngân sách dinh dưỡng</span>
+                  </div>
+                  <strong
+                    className={`onboarding-reveal-value${
+                      step < 4 ? " is-blurred" : ""
+                    }`}
+                  >
+                    {livePreview.budgetVnd.toLocaleString("vi-VN")} đ / ngày
+                  </strong>
+                </div>
+              </div>
+
+              {step >= 3 && formData.medical_conditions.length > 0 && (
+                <div className="onboarding-live-safety">
+                  <ShieldCheck size={15} aria-hidden="true" />
+                  <span>
+                    Đang bật lọc an toàn y khoa ({formData.medical_conditions.length}{" "}
+                    bệnh lý)
+                  </span>
+                </div>
+              )}
+            </aside>
           </div>
         </div>
       </main>

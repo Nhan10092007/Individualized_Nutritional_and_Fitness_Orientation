@@ -205,6 +205,20 @@ export function ScheduleHealthFields({
           onChange={(e) => onUpdateField("session_duration_mins", e.target.value)}
           required
         />
+        <div className="quick-chip-row" aria-label="Chọn nhanh thời lượng">
+          {[30, 45, 60, 75].map((mins) => (
+            <button
+              key={mins}
+              type="button"
+              className={`quick-chip-btn${
+                Number(formData.session_duration_mins) === mins ? " active" : ""
+              }`}
+              onClick={() => onUpdateField("session_duration_mins", mins)}
+            >
+              <span>{mins} phút</span>
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className="form-group">
