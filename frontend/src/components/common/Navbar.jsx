@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
-import filanLogo from "../../assets/filan-logo.jpg";
+import filanLogo from "../../assets/filan-logo.png";
 import { useAuth } from "../../context/useAuth";
 import { useTheme } from "../../context/useTheme";
 

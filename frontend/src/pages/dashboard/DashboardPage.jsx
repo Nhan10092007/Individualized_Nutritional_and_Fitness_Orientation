@@ -143,7 +143,7 @@ function getBmiCategory(bmi) {
 function ConcentricRings({ sessionsPct = 0, setsPct = 0 }) {
   const rings = [
     { r: 48, pct: sessionsPct, color: "var(--primary)" },
-    { r: 33, pct: setsPct, color: "#0ea5e9" },
+    { r: 33, pct: setsPct, color: "var(--warm-accent)" },
   ];
 
   return (
