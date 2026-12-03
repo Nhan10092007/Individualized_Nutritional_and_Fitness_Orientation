@@ -32,10 +32,3 @@ app.include_router(workout.router)
 app.include_router(nutrition.router)
 app.include_router(exercises.router)
 app.include_router(progress.router)
-
-
-@app.get("/health")
-def health_check():
-    """Health check endpoint cho Render."""
-    return {"status": "ok"}
-
