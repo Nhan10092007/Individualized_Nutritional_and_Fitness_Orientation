@@ -1,0 +1,813 @@
+/* ==========================================================================
+   FiLan 3D Map & Bauhaus Design System
+   Scoped strictly under [data-ui-mode="map3d"] + Map3DShell layout classes
+   ========================================================================== */
+
+:root[data-ui-mode="map3d"] {
+  --bauhaus-paper: #f6f4ee;
+  --bauhaus-white: #ffffff;
+  --bauhaus-muted: #efece4;
+  --bauhaus-black: #111111;
+  --bauhaus-red: #d92b2b;
+  --bauhaus-blue: #1d4ed8;
+  --bauhaus-yellow: #f5c400;
+  --bauhaus-shadow: 4px 4px 0 #111111;
+  --bauhaus-shadow-lg: 6px 6px 0 #111111;
+  --bauhaus-shadow-sm: 3px 3px 0 #111111;
+  --radius-bento: 0px;
+}
+
+/* ---------- Map3D Fullscreen Shell & Canvas ---------- */
+
+.map3d-shell {
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  background-color: #f4f2ec;
+  color: #111111;
+  overflow-x: hidden;
+}
+
+.map3d-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+}
+
+.map3d-canvas-wrap,
+.map3d-canvas-mount {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.map3d-canvas-mount canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  outline: none;
+}
+
+/* ---------- Floating Bauhaus Top Bar ---------- */
+
+.map3d-topbar {
+  position: fixed;
+  top: 0.9rem;
+  left: 1.15rem;
+  right: 1.15rem;
+  z-index: 40;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.85rem;
+  pointer-events: none;
+}
+
+.map3d-topbar-left,
+.map3d-topbar-center,
+.map3d-topbar-right {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.map3d-topbar-center {
+  justify-content: center;
+  min-width: 0;
+}
+
+.map3d-brand-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  height: 44px;
+  padding: 0 0.9rem;
+  background: #ffffff;
+  color: #111111;
+  border: 2px solid #111111;
+  box-shadow: 4px 4px 0 #111111;
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
+}
+
+.map3d-brand-btn:hover {
+  background: #f5c400;
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0 #111111;
+}
+
+.map3d-brand-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 #111111;
+}
+
+.map3d-brand-shapes {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.map3d-brand-shapes .shape-circle {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: #d92b2b;
+  border: 1.5px solid #111111;
+}
+
+.map3d-brand-shapes .shape-square {
+  width: 10px;
+  height: 10px;
+  background: #1d4ed8;
+  border: 1.5px solid #111111;
+}
+
+.map3d-brand-shapes .shape-tri {
+  width: 0;
+  height: 0;
+  border-left: 5.5px solid transparent;
+  border-right: 5.5px solid transparent;
+  border-bottom: 10px solid #f5c400;
+  filter: drop-shadow(0 0 0.5px #111111);
+}
+
+.map3d-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  height: 44px;
+  padding: 0 0.95rem;
+  background: #111111;
+  color: #ffffff;
+  border: 2px solid #111111;
+  box-shadow: 4px 4px 0 #d92b2b;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
+}
+
+.map3d-back-btn:hover:not(:disabled) {
+  background: #d92b2b;
+  box-shadow: 4px 4px 0 #111111;
+  transform: translate(-1px, -1px);
+}
+
+.map3d-back-btn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 #111111;
+}
+
+/* Quick-switch 6-room strip when inside a wall page */
+
+.map3d-room-strip {
+  display: flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.3rem;
+  background: #ffffff;
+  border: 2px solid #111111;
+  box-shadow: 4px 4px 0 #111111;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.map3d-room-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.map3d-room-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  height: 32px;
+  padding: 0 0.68rem;
+  background: #f6f4ee;
+  color: #111111;
+  border: 1.5px solid #111111;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.12s ease, background-color 0.12s ease, color 0.12s ease;
+}
+
+.map3d-room-pill:hover {
+  background: #f5c400;
+  color: #111111;
+  transform: translateY(-1px);
+}
+
+.map3d-room-pill.active {
+  background: var(--pill-accent, #1d4ed8);
+  color: var(--pill-text, #ffffff);
+  box-shadow: 2px 2px 0 #111111;
+}
+
+.map3d-room-pill-code {
+  font-family: var(--font-display);
+  font-size: 0.65rem;
+  font-weight: 800;
+  opacity: 0.85;
+}
+
+/* ---------- Floating Bauhaus Hover Bubble on 3D Map ---------- */
+
+.map3d-hover-bubble {
+  position: absolute;
+  z-index: 25;
+  transform: translate(-50%, -115%);
+  min-width: 225px;
+  max-width: 280px;
+  padding: 0.75rem 0.9rem;
+  background: #ffffff;
+  color: #111111;
+  border: 2px solid #111111;
+  box-shadow: 6px 6px 0 #111111;
+  pointer-events: none;
+  animation: bauhausBubbleIn 0.16s ease-out;
+}
+
+.map3d-hover-bubble::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -10px;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 9px solid transparent;
+  border-right: 9px solid transparent;
+  border-top: 10px solid #111111;
+}
+
+@keyframes bauhausBubbleIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -105%) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -115%) scale(1);
+  }
+}
+
+.map3d-hover-bar {
+  height: 6px;
+  background: var(--room-accent, #1d4ed8);
+  margin: -0.75rem -0.9rem 0.55rem;
+  border-bottom: 2px solid #111111;
+}
+
+.map3d-hover-page {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.2;
+  color: #111111;
+  margin-bottom: 0.25rem;
+}
+
+.map3d-hover-sub {
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: #404040;
+}
+
+/* ---------- WebGL Fallback 2D Architectural Grid ---------- */
+
+.map3d-fallback-grid {
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5.5rem 1.5rem 6rem;
+  background: #f6f4ee;
+}
+
+.map3d-fallback-inner {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(180px, 240px));
+  gap: 1.1rem;
+}
+
+.map3d-fallback-room {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.45rem;
+  padding: 1.25rem;
+  background: #ffffff;
+  border: 2px solid #111111;
+  box-shadow: 5px 5px 0 #111111;
+  cursor: pointer;
+  text-align: left;
+}
+
+.map3d-fallback-room:hover,
+.map3d-fallback-room.active {
+  background: var(--room-accent, #1d4ed8);
+  color: #ffffff;
+}
+
+.map3d-fallback-code {
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.map3d-fallback-name {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.map3d-fallback-page {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+/* ---------- Translucent Blurred Stage Over Live 360° Room Interior ---------- */
+
+.map3d-wall-stage {
+  position: relative;
+  z-index: 20;
+  min-height: 100vh;
+  padding-top: 5.1rem;
+  padding-bottom: 2.5rem;
+  background: rgba(246, 244, 238, 0.28);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  animation: bauhausWallReveal 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes bauhausWallReveal {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.map3d-wall-inner {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 1.4rem;
+}
+
+.map3d-room-ribbon {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  padding: 0.9rem 1.15rem;
+  margin-bottom: 1.15rem;
+  background: #ffffff;
+  border: 2px solid #111111;
+  border-top: 6px solid var(--room-accent, #1d4ed8);
+  box-shadow: 5px 5px 0 #111111;
+}
+
+.map3d-room-ribbon-left {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.map3d-ribbon-code {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  background: var(--room-accent, #1d4ed8);
+  color: var(--room-accent-text, #ffffff);
+  border: 2px solid #111111;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+
+.map3d-ribbon-kicker {
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #525252;
+}
+
+.map3d-ribbon-title {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #111111;
+  line-height: 1.2;
+}
+
+.map3d-room-ribbon-sub {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #3f3f46;
+}
+
+.map3d-wall-content {
+  padding: 0 !important;
+  max-width: none !important;
+  margin: 0 !important;
+}
+
+/* ==========================================================================
+   Comprehensive Bauhaus Component Overrides ([data-ui-mode="map3d"])
+   Transforms all boxes, cards, buttons, modals, inputs & badges across all 6 pages
+   ========================================================================== */
+
+[data-ui-mode="map3d"] body {
+  background-color: #f6f4ee;
+  background-image: none;
+  color: #111111;
+}
+
+/* Top-right Account Trigger & Popover in Bauhaus style */
+
+[data-ui-mode="map3d"] .navbar-account-trigger {
+  border-radius: 0;
+  border: 2px solid #111111;
+  background: #ffffff;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: 4px 4px 0 #111111;
+  padding: 3px;
+}
+
+[data-ui-mode="map3d"] .navbar-account-trigger:hover,
+[data-ui-mode="map3d"] .navbar-account-trigger.is-open {
+  transform: translate(-1px, -1px);
+  border-color: #111111;
+  background: #f5c400;
+  box-shadow: 5px 5px 0 #111111;
+}
+
+[data-ui-mode="map3d"] .navbar-account-avatar {
+  border-radius: 0;
+  background: #1d4ed8;
+  color: #ffffff;
+}
+
+[data-ui-mode="map3d"] .account-popover {
+  border-radius: 0 !important;
+  background: #ffffff !important;
+  border: 2px solid #111111 !important;
+  box-shadow: 6px 6px 0 #111111 !important;
+}
+
+[data-ui-mode="map3d"] .account-popover-avatar {
+  border-radius: 0;
+  background: #d92b2b;
+  border: 2px solid #111111;
+}
+
+[data-ui-mode="map3d"] .account-profile-link,
+[data-ui-mode="map3d"] .account-mode-section,
+[data-ui-mode="map3d"] .account-mode-btn,
+[data-ui-mode="map3d"] .account-logout-btn {
+  border-radius: 0;
+  border: 2px solid #111111;
+}
+
+[data-ui-mode="map3d"] .account-mode-badge {
+  border-radius: 0;
+  background: #f5c400;
+  color: #111111;
+  border: 1.5px solid #111111;
+}
+
+[data-ui-mode="map3d"] .account-mode-btn.active {
+  background: #1d4ed8;
+  color: #ffffff;
+  box-shadow: 2px 2px 0 #111111;
+}
+
+[data-ui-mode="map3d"] .account-logout-btn {
+  background: #fee2e2;
+  color: #b91c1c;
+  box-shadow: 3px 3px 0 #111111;
+}
+
+[data-ui-mode="map3d"] .account-logout-btn:hover {
+  background: #d92b2b;
+  color: #ffffff;
+}
+
+/* Primary Structural Boxes / Cards / Heroes / Modals across all 6 pages */
+
+[data-ui-mode="map3d"] .card,
+[data-ui-mode="map3d"] .bento-card,
+[data-ui-mode="map3d"] .dash-card,
+[data-ui-mode="map3d"] .dash-hero,
+[data-ui-mode="map3d"] .dash-kpi-card,
+[data-ui-mode="map3d"] .page-header,
+[data-ui-mode="map3d"] .simple-page-box,
+[data-ui-mode="map3d"] .workout-hero,
+[data-ui-mode="map3d"] .workout-kpi-card,
+[data-ui-mode="map3d"] .workout-day-card,
+[data-ui-mode="map3d"] .workout-session-header,
+[data-ui-mode="map3d"] .workout-table-wrap,
+[data-ui-mode="map3d"] .workout-skeleton-card,
+[data-ui-mode="map3d"] .exercises-hero,
+[data-ui-mode="map3d"] .exercises-muscle-card,
+[data-ui-mode="map3d"] .exercises-item-card,
+[data-ui-mode="map3d"] .nutrition-meal-card,
+[data-ui-mode="map3d"] .nutrition-meal-header,
+[data-ui-mode="map3d"] .progress-unified-card,
+[data-ui-mode="map3d"] .progress-cal-cell,
+[data-ui-mode="map3d"] .progress-ex-card,
+[data-ui-mode="map3d"] .progress-exercise-nav-card,
+[data-ui-mode="map3d"] .progress-exercises-header-card,
+[data-ui-mode="map3d"] .progress-summary-card,
+[data-ui-mode="map3d"] .progress-summary-kpi,
+[data-ui-mode="map3d"] .progress-completion-box,
+[data-ui-mode="map3d"] .progress-summary-pr-box,
+[data-ui-mode="map3d"] .progress-summary-chart-box,
+[data-ui-mode="map3d"] .profile-unified-card,
+[data-ui-mode="map3d"] .profile-bento-card,
+[data-ui-mode="map3d"] .profile-bento-banner,
+[data-ui-mode="map3d"] .profile-account-banner,
+[data-ui-mode="map3d"] .metric-box,
+[data-ui-mode="map3d"] .bento-mini-stat,
+[data-ui-mode="map3d"] .bento-mini-stat-lg,
+[data-ui-mode="map3d"] .bento-meal-summary-stat,
+[data-ui-mode="map3d"] .bento-session-banner,
+[data-ui-mode="map3d"] .bento-done-box,
+[data-ui-mode="map3d"] .bento-empty-box,
+[data-ui-mode="map3d"] .metric-modal-card,
+[data-ui-mode="map3d"] .metric-explain-modal,
+[data-ui-mode="map3d"] .ex-modal-card,
+[data-ui-mode="map3d"] .exercises-modal-card,
+[data-ui-mode="map3d"] .progress-day-modal-card,
+[data-ui-mode="map3d"] .swap-modal-card,
+[data-ui-mode="map3d"] .ex-modal-chart-card,
+[data-ui-mode="map3d"] .ex-modal-history-card,
+[data-ui-mode="map3d"] .ex-modal-chart-box {
+  border-radius: 0 !important;
+  background: #ffffff !important;
+  background-image: none !important;
+  border: 2px solid #111111 !important;
+  box-shadow: 4px 4px 0 #111111 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+[data-ui-mode="map3d"] .dash-hero,
+[data-ui-mode="map3d"] .workout-hero,
+[data-ui-mode="map3d"] .exercises-hero,
+[data-ui-mode="map3d"] .profile-bento-banner,
+[data-ui-mode="map3d"] .progress-exercises-header-card {
+  border-left: 8px solid var(--room-accent, #1d4ed8) !important;
+  box-shadow: 6px 6px 0 #111111 !important;
+}
+
+[data-ui-mode="map3d"] .bento-card:hover,
+[data-ui-mode="map3d"] .dash-kpi-card:hover,
+[data-ui-mode="map3d"] .workout-day-card:hover,
+[data-ui-mode="map3d"] .exercises-item-card:hover,
+[data-ui-mode="map3d"] .exercises-muscle-card:hover,
+[data-ui-mode="map3d"] .progress-cal-cell:hover,
+[data-ui-mode="map3d"] .metric-box:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 #111111 !important;
+}
+
+[data-ui-mode="map3d"] .workout-day-card.active,
+[data-ui-mode="map3d"] .exercises-muscle-card.active {
+  background: #fef9c3 !important;
+  border-color: #111111 !important;
+  box-shadow: 6px 6px 0 #1d4ed8 !important;
+}
+
+[data-ui-mode="map3d"] .bento-mini-stat,
+[data-ui-mode="map3d"] .bento-mini-stat-lg,
+[data-ui-mode="map3d"] .bento-meal-summary-stat,
+[data-ui-mode="map3d"] .metric-box {
+  background: #f6f4ee !important;
+  box-shadow: 3px 3px 0 #111111 !important;
+}
+
+/* Buttons, Action Pills & Tabs */
+
+[data-ui-mode="map3d"] .btn,
+[data-ui-mode="map3d"] .bento-cta-pill,
+[data-ui-mode="map3d"] .workout-action-btn,
+[data-ui-mode="map3d"] .workout-swap-btn,
+[data-ui-mode="map3d"] .workout-tab,
+[data-ui-mode="map3d"] .progress-cal-nav-btn,
+[data-ui-mode="map3d"] .progress-cal-today-btn,
+[data-ui-mode="map3d"] .progress-cal-expand-btn,
+[data-ui-mode="map3d"] .progress-add-set-btn,
+[data-ui-mode="map3d"] .progress-summary-done-btn,
+[data-ui-mode="map3d"] .progress-summary-open-btn,
+[data-ui-mode="map3d"] .swap-modal-choose-btn,
+[data-ui-mode="map3d"] .exercises-reset-icon-btn,
+[data-ui-mode="map3d"] .profile-metric-btn,
+[data-ui-mode="map3d"] .ex-modal-close-btn,
+[data-ui-mode="map3d"] .metric-modal-close {
+  border-radius: 0 !important;
+  border: 2px solid #111111 !important;
+  box-shadow: 3px 3px 0 #111111 !important;
+  font-weight: 700;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
+}
+
+[data-ui-mode="map3d"] .btn-primary,
+[data-ui-mode="map3d"] .bento-cta-pill.bento-cta-primary,
+[data-ui-mode="map3d"] .progress-summary-done-btn,
+[data-ui-mode="map3d"] .swap-modal-choose-btn {
+  background: #1d4ed8 !important;
+  color: #ffffff !important;
+}
+
+[data-ui-mode="map3d"] .btn-primary:hover:not(:disabled),
+[data-ui-mode="map3d"] .bento-cta-pill.bento-cta-primary:hover,
+[data-ui-mode="map3d"] .progress-summary-done-btn:hover,
+[data-ui-mode="map3d"] .swap-modal-choose-btn:hover {
+  background: #d92b2b !important;
+  color: #ffffff !important;
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 #111111 !important;
+}
+
+[data-ui-mode="map3d"] .btn-secondary,
+[data-ui-mode="map3d"] .bento-cta-pill.bento-cta-secondary,
+[data-ui-mode="map3d"] .workout-action-btn,
+[data-ui-mode="map3d"] .workout-swap-btn {
+  background: #ffffff !important;
+  color: #111111 !important;
+}
+
+[data-ui-mode="map3d"] .btn-secondary:hover:not(:disabled),
+[data-ui-mode="map3d"] .bento-cta-pill.bento-cta-secondary:hover,
+[data-ui-mode="map3d"] .workout-action-btn:hover,
+[data-ui-mode="map3d"] .workout-swap-btn:hover {
+  background: #f5c400 !important;
+  color: #111111 !important;
+  transform: translate(-1px, -1px);
+}
+
+[data-ui-mode="map3d"] .workout-tab.active,
+[data-ui-mode="map3d"] .ex-modal-tabs button.active {
+  background: #111111 !important;
+  color: #ffffff !important;
+}
+
+/* Badges, Chips & Pills */
+
+[data-ui-mode="map3d"] .badge,
+[data-ui-mode="map3d"] .bento-chip,
+[data-ui-mode="map3d"] .bento-momentum-pill,
+[data-ui-mode="map3d"] .bento-meal-macro-pill,
+[data-ui-mode="map3d"] .dash-date-pill,
+[data-ui-mode="map3d"] .workout-day-pill,
+[data-ui-mode="map3d"] .workout-idx-pill,
+[data-ui-mode="map3d"] .progress-status-pill,
+[data-ui-mode="map3d"] .progress-pr-pill,
+[data-ui-mode="map3d"] .progress-cal-day-pill,
+[data-ui-mode="map3d"] .progress-session-date-badge,
+[data-ui-mode="map3d"] .bmi-gauge-marker-pill {
+  border-radius: 0 !important;
+  border: 1.5px solid #111111 !important;
+  box-shadow: 2px 2px 0 #111111;
+}
+
+[data-ui-mode="map3d"] .bento-momentum-pill {
+  background: #fef3c7 !important;
+  color: #111111 !important;
+}
+
+[data-ui-mode="map3d"] .bento-momentum-pill.is-done {
+  background: #dcfce7 !important;
+  color: #14532d !important;
+}
+
+/* Inputs, Selects & Search Bars */
+
+[data-ui-mode="map3d"] .form-input,
+[data-ui-mode="map3d"] .form-select,
+[data-ui-mode="map3d"] .exercises-search-input,
+[data-ui-mode="map3d"] .exercises-intensity-select,
+[data-ui-mode="map3d"] .progress-set-input,
+[data-ui-mode="map3d"] .swap-modal-search,
+[data-ui-mode="map3d"] .checkbox-item {
+  border-radius: 0 !important;
+  border: 2px solid #111111 !important;
+  background: #ffffff !important;
+  color: #111111 !important;
+  box-shadow: 2px 2px 0 #111111;
+}
+
+[data-ui-mode="map3d"] .form-input:focus,
+[data-ui-mode="map3d"] .form-select:focus,
+[data-ui-mode="map3d"] .exercises-search-input:focus,
+[data-ui-mode="map3d"] .progress-set-input:focus {
+  outline: none;
+  border-color: #1d4ed8 !important;
+  box-shadow: 3px 3px 0 #1d4ed8 !important;
+}
+
+/* Tables, Alerts, Toast & Chatbot */
+
+[data-ui-mode="map3d"] .workout-table th,
+[data-ui-mode="map3d"] .progress-sets-table th,
+[data-ui-mode="map3d"] .ex-modal-history-table th {
+  background: #111111 !important;
+  color: #ffffff !important;
+  text-transform: uppercase;
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+}
+
+[data-ui-mode="map3d"] .workout-table td,
+[data-ui-mode="map3d"] .progress-sets-table td,
+[data-ui-mode="map3d"] .ex-modal-history-table td {
+  border-bottom: 1.5px solid #111111 !important;
+}
+
+[data-ui-mode="map3d"] .alert {
+  border-radius: 0 !important;
+  border: 2px solid #111111 !important;
+  box-shadow: 4px 4px 0 #111111 !important;
+}
+
+[data-ui-mode="map3d"] .toast-notice {
+  border-radius: 0 !important;
+  border: 2px solid #111111 !important;
+  box-shadow: 5px 5px 0 #111111 !important;
+}
+
+[data-ui-mode="map3d"] .chatbot-fab,
+[data-ui-mode="map3d"] .chatbot-panel {
+  border-radius: 0 !important;
+  border: 2px solid #111111 !important;
+  box-shadow: 5px 5px 0 #111111 !important;
+}
+
+[data-ui-mode="map3d"] .chatbot-fab {
+  background: #d92b2b !important;
+  color: #ffffff !important;
+}
+
+/* Typography Hierarchy */
+
+[data-ui-mode="map3d"] .page-title,
+[data-ui-mode="map3d"] .dash-hero-title,
+[data-ui-mode="map3d"] .card-title,
+[data-ui-mode="map3d"] .bento-card-title {
+  font-family: var(--font-display);
+  color: #111111;
+  letter-spacing: -0.02em;
+}
+
+/* Responsive Breakpoints */
+
+@media (max-width: 720px) {
+  .map3d-topbar {
+    top: 0.65rem;
+    left: 0.65rem;
+    right: 0.65rem;
+    grid-template-columns: auto 1fr auto;
+    gap: 0.45rem;
+  }
+
+  .map3d-brand-text {
+    display: none;
+  }
+
+  .map3d-back-btn {
+    padding: 0 0.65rem;
+    font-size: 0.74rem;
+  }
+
+  .map3d-wall-stage {
+    padding-top: 4.5rem;
+  }
+
+  .map3d-wall-inner {
+    padding: 0 0.75rem;
+  }
+
+  .map3d-fallback-inner {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

@@ -3,6 +3,61 @@ import AmbientMatrixBackground from "../components/common/AmbientMatrixBackgroun
 import { ThemeContext } from "./themeContextObject";
 
 const STORAGE_KEY = "filan_theme_darkness";
+const UI_MODE_STORAGE_KEY = "filan_ui_mode";
+
+function getInitialUiMode() {
+  try {
+    const saved = localStorage.getItem(UI_MODE_STORAGE_KEY);
+    if (saved === "map3d" || saved === "classic") {
+      return saved;
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return "classic";
+}
+
+function applyBauhausStudioTokens() {
+  const root = document.documentElement;
+  root.dataset.theme = "light";
+  root.style.setProperty("--bg", "#f6f4ee");
+  root.style.setProperty("--bg-gradient", "linear-gradient(180deg, #f6f4ee 0%, #f1ede4 100%)");
+  root.style.setProperty("--surface", "#ffffff");
+  root.style.setProperty("--surface-glass", "#ffffff");
+  root.style.setProperty("--surface-muted", "#efece4");
+  root.style.setProperty("--surface-subtle", "#e5e0d5");
+  root.style.setProperty("--text", "#111111");
+  root.style.setProperty("--text-secondary", "#262626");
+  root.style.setProperty("--text-muted", "#525252");
+  root.style.setProperty("--border", "#111111");
+  root.style.setProperty("--border-strong", "#111111");
+  root.style.setProperty("--primary", "#1d4ed8");
+  root.style.setProperty("--primary-hover", "#1e40af");
+  root.style.setProperty("--primary-soft", "#dbeafe");
+  root.style.setProperty("--primary-border", "#111111");
+  root.style.setProperty("--warm-accent", "#f5c400");
+  root.style.setProperty("--warm-accent-2", "#d92b2b");
+  root.style.setProperty("--warm-soft", "#fef3c7");
+  root.style.setProperty("--warm-border", "#111111");
+  root.style.setProperty("--accent", "#1d4ed8");
+  root.style.setProperty("--accent-soft", "#dbeafe");
+  root.style.setProperty("--accent-border", "#111111");
+  root.style.setProperty("--success", "#15803d");
+  root.style.setProperty("--success-bg", "#dcfce7");
+  root.style.setProperty("--success-border", "#111111");
+  root.style.setProperty("--warning", "#b45309");
+  root.style.setProperty("--warning-bg", "#fef3c7");
+  root.style.setProperty("--warning-border", "#111111");
+  root.style.setProperty("--danger", "#d92b2b");
+  root.style.setProperty("--danger-bg", "#fee2e2");
+  root.style.setProperty("--danger-border", "#111111");
+  root.style.setProperty("--glass-nav-bg", "#ffffff");
+  root.style.setProperty("--glass-nav-border", "#111111");
+  root.style.setProperty("--glass-pill-bg", "#f5c400");
+  root.style.setProperty("--glass-pill-border", "#111111");
+  root.style.setProperty("--shadow-card", "4px 4px 0 #111111");
+  root.style.setProperty("--shadow-card-hover", "6px 6px 0 #111111");
+}
 
 function lerp(a, b, t) {
   return Math.round(a + (b - a) * t);
@@ -151,16 +206,32 @@ export function ThemeProvider({ children }) {
     return 0;
   });
 
+  const [uiMode, setUiModeState] = useState(() => getInitialUiMode());
+  const [mapOverviewOpen, setMapOverviewOpen] = useState(
+    () => getInitialUiMode() === "map3d"
+  );
+
   useEffect(() => {
-    applyThemeTokens(darkness);
+    const root = document.documentElement;
+    root.dataset.uiMode = uiMode;
+
+    if (uiMode === "map3d") {
+      applyBauhausStudioTokens();
+    } else {
+      applyThemeTokens(darkness);
+    }
+
     try {
       localStorage.setItem(STORAGE_KEY, String(darkness));
+      localStorage.setItem(UI_MODE_STORAGE_KEY, uiMode);
     } catch {
       // ignore storage errors
     }
-  }, [darkness]);
+  }, [darkness, uiMode]);
 
   useEffect(() => {
+    if (uiMode === "map3d") return undefined;
+
     const root = document.documentElement;
     if (
       typeof window !== "undefined" &&
@@ -202,26 +273,50 @@ export function ThemeProvider({ children }) {
       window.removeEventListener("blur", handlePointerLeave);
       if (rafId) window.cancelAnimationFrame(rafId);
     };
-  }, []);
+  }, [uiMode]);
 
   const setDarkness = useCallback((value) => {
     const next = Math.max(0, Math.min(100, Math.round(Number(value) || 0)));
     setDarknessState(next);
   }, []);
 
+  const setUiMode = useCallback((nextMode) => {
+    const normalized = nextMode === "map3d" ? "map3d" : "classic";
+    setUiModeState(normalized);
+    if (normalized === "map3d") {
+      setMapOverviewOpen(true);
+    }
+  }, []);
+
+  const openMapOverview = useCallback(() => {
+    setMapOverviewOpen(true);
+  }, []);
+
+  const isMap3D = uiMode === "map3d";
+
   const value = useMemo(
     () => ({
       darkness,
-      isDark: darkness >= 45,
+      isDark: !isMap3D && darkness >= 45,
       setDarkness,
+      uiMode,
+      isMap3D,
+      setUiMode,
+      mapOverviewOpen,
+      setMapOverviewOpen,
+      openMapOverview,
     }),
-    [darkness, setDarkness]
+    [darkness, isMap3D, setDarkness, uiMode, setUiMode, mapOverviewOpen, openMapOverview]
   );
 
   return (
     <ThemeContext.Provider value={value}>
-      <div className="ambient-cursor-bg" aria-hidden="true" />
-      <AmbientMatrixBackground isDark={darkness >= 45} />
+      {!isMap3D && (
+        <>
+          <div className="ambient-cursor-bg" aria-hidden="true" />
+          <AmbientMatrixBackground isDark={darkness >= 45} />
+        </>
+      )}
       {children}
     </ThemeContext.Provider>
   );
