@@ -21,6 +21,10 @@ class WorkoutSessionLog(Base):
     __tablename__ = "workout_session_logs"
     __table_args__ = (
         UniqueConstraint("user_id", "logged_date", name="uq_workout_session_logs_user_date"),
+        CheckConstraint(
+            "body_weight_kg IS NULL OR body_weight_kg > 0",
+            name="ck_workout_session_logs_body_weight_positive",
+        ),
         Index("idx_workout_session_logs_user_date", "user_id", "logged_date"),
     )
 
@@ -32,6 +36,7 @@ class WorkoutSessionLog(Base):
     planned_exercise_count = Column(Integer, nullable=False, default=0)
     completed_exercise_count = Column(Integer, nullable=False, default=0)
     completion_pct = Column(Float, nullable=False, default=0.0)
+    body_weight_kg = Column(Float, nullable=True)
     created_at = Column(DateTime(timezone=True), default=utcnow)
     updated_at = Column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
 

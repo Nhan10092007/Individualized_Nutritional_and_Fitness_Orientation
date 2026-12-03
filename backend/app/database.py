@@ -1,7 +1,7 @@
 import json
 from datetime import datetime, timezone
 
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, inspect, text
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
 from app.config import BACKEND_DIR, settings
@@ -48,10 +48,17 @@ def utcnow() -> datetime:
 
 
 def init_db() -> None:
-    """Tạo toàn bộ bảng từ các model (thay cho file schema.sql)."""
+    """Tạo toàn bộ bảng từ các model (thay cho file schema.sql) và bổ sung cột mới nếu thiếu."""
     import app.models  # noqa: F401  # đăng ký toàn bộ model vào Base.metadata
 
     Base.metadata.create_all(bind=engine)
+
+    inspector = inspect(engine)
+    if inspector.has_table("workout_session_logs"):
+        existing_cols = {col["name"] for col in inspector.get_columns("workout_session_logs")}
+        if "body_weight_kg" not in existing_cols:
+            with engine.begin() as conn:
+                conn.execute(text("ALTER TABLE workout_session_logs ADD COLUMN body_weight_kg FLOAT"))
 
 
 def seed_catalog_if_empty() -> None:

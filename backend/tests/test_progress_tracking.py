@@ -21,7 +21,13 @@ from app.database import Base
 from app.models.exercise import Exercise
 from app.models.user import User
 from app.models.workout import WorkoutPlan
-from app.routers.progress import get_day_progress, get_logged_exercises, save_day_progress
+from app.routers.progress import (
+    get_day_progress,
+    get_logged_exercises,
+    get_progress_calendar,
+    get_weight_stats,
+    save_day_progress,
+)
 from app.schemas.progress import ExerciseSetsInput, SaveDayProgressRequest, SetInput
 
 
@@ -276,6 +282,93 @@ class TestProgressCarryoverAndSummary(unittest.TestCase):
         self.assertEqual(len(archive["sessions_by_date"][0]["exercises"]), 2)
         self.assertEqual(archive["sessions_by_date"][1]["logged_date"], day1.isoformat())
         self.assertEqual(len(archive["sessions_by_date"][1]["exercises"]), 1)
+
+    def test_body_weight_tracking_and_stats(self):
+        day1 = date.today() - timedelta(days=3)
+        day2 = date.today() - timedelta(days=1)
+
+        # Trước khi ghi nhận cân nặng -> weight-stats trả về has_data=False
+        empty_stats = get_weight_stats(current_user=self.user, db=self.db)
+        self.assertFalse(empty_stats["has_data"])
+        self.assertEqual(empty_stats["total_entries"], 0)
+
+        # Buổi 1: lưu cân nặng 70.5 kg
+        res1 = save_day_progress(
+            logged_date=day1,
+            payload=SaveDayProgressRequest(
+                session_index=0,
+                body_weight_kg=70.5,
+                exercises=[
+                    ExerciseSetsInput(
+                        exercise_id=self.ex1.id,
+                        sets=[SetInput(weight_kg=40.0, reps=10)],
+                    )
+                ],
+            ),
+            current_user=self.user,
+            db=self.db,
+        )
+        self.assertEqual(res1["body_weight_kg"], 70.5)
+        self.assertEqual(res1["session_summary"]["current_body_weight_kg"], 70.5)
+        self.assertIsNone(res1["session_summary"]["body_weight_delta_kg"])
+
+        # Buổi 2 (chưa lưu): previous_body_weight_kg tự động lấy 70.5 từ Buổi 1
+        day2_get = get_day_progress(
+            logged_date=day2,
+            session_index=0,
+            current_user=self.user,
+            db=self.db,
+        )
+        self.assertIsNone(day2_get["body_weight_kg"])
+        self.assertEqual(day2_get["previous_body_weight_kg"], 70.5)
+
+        # Buổi 2 (lưu): cân nặng giảm còn 69.8 kg -> delta -0.7 kg
+        res2 = save_day_progress(
+            logged_date=day2,
+            payload=SaveDayProgressRequest(
+                session_index=0,
+                body_weight_kg=69.8,
+                exercises=[
+                    ExerciseSetsInput(
+                        exercise_id=self.ex1.id,
+                        sets=[SetInput(weight_kg=40.0, reps=11)],
+                    )
+                ],
+            ),
+            current_user=self.user,
+            db=self.db,
+        )
+        self.assertEqual(res2["body_weight_kg"], 69.8)
+        self.assertEqual(res2["session_summary"]["current_body_weight_kg"], 69.8)
+        self.assertEqual(res2["session_summary"]["previous_body_weight_kg"], 70.5)
+        self.assertEqual(res2["session_summary"]["body_weight_delta_kg"], -0.7)
+
+        # Kiểm tra calendar & archive có trường body_weight_kg
+        cal = get_progress_calendar(
+            start_date=day1,
+            end_date=day2,
+            current_user=self.user,
+            db=self.db,
+        )
+        self.assertEqual(len(cal["days"]), 2)
+        self.assertEqual(cal["days"][0]["body_weight_kg"], 70.5)
+        self.assertEqual(cal["days"][1]["body_weight_kg"], 69.8)
+
+        archive = get_logged_exercises(current_user=self.user, db=self.db)
+        self.assertEqual(archive["sessions_by_date"][0]["body_weight_kg"], 69.8)
+        self.assertEqual(archive["sessions_by_date"][1]["body_weight_kg"], 70.5)
+
+        # Kiểm tra API thống kê cân nặng /weight-stats
+        stats = get_weight_stats(current_user=self.user, db=self.db)
+        self.assertTrue(stats["has_data"])
+        self.assertEqual(stats["total_entries"], 2)
+        self.assertEqual(stats["starting_weight_kg"], 70.5)
+        self.assertEqual(stats["latest_weight_kg"], 69.8)
+        self.assertEqual(stats["total_change_kg"], -0.7)
+        self.assertEqual(stats["recent_change_kg"], -0.7)
+        self.assertEqual(stats["min_weight_kg"], 69.8)
+        self.assertEqual(stats["max_weight_kg"], 70.5)
+        self.assertEqual(len(stats["chart"]), 2)
 
 
 if __name__ == "__main__":
