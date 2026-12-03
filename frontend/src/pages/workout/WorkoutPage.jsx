@@ -73,6 +73,32 @@ function extractVietnameseSubname(name) {
   return "";
 }
 
+function isPlankExercise(ex) {
+  if (!ex) return false;
+  if (Number(ex.exercise_id) === 58) return true;
+  return /\bplank\b/i.test(String(ex.name || ""));
+}
+
+function getExerciseVolumeDisplay(ex) {
+  if (isPlankExercise(ex)) {
+    const explicitMins = Number(ex?.duration_minutes);
+    const mins =
+      Number.isFinite(explicitMins) && explicitMins > 0 ? explicitMins : 1;
+    return {
+      cardLabel: `${ex?.sets}×${mins} phút`,
+      amount: mins,
+      unit: "phút",
+      mobileLabel: "Hiệp × Thời gian",
+    };
+  }
+  return {
+    cardLabel: `${ex?.sets}×${ex?.reps}`,
+    amount: ex?.reps,
+    unit: "lần",
+    mobileLabel: "Hiệp × Lần",
+  };
+}
+
 function getExerciseWarning(ex, fitnessLevel) {
   if (!ex) return null;
   if (ex.intensity_warning && ex.intensity_warning.type) {
@@ -472,6 +498,7 @@ export default function WorkoutPage() {
                     : "";
                 const displayName = formatExerciseName(ex.name);
                 const viSubname = extractVietnameseSubname(ex.name);
+                const volume = getExerciseVolumeDisplay(ex);
                 const isLast = eIdx === exercisesList.length - 1;
                 const estMins =
                   ex.estimated_time_seconds != null
@@ -546,10 +573,10 @@ export default function WorkoutPage() {
                       </div>
                     </td>
 
-                    <td data-label="Hiệp × Lần" className="workout-num">
+                    <td data-label={volume.mobileLabel} className="workout-num">
                       <span className="workout-sets-reps">
                         <strong>{ex.sets}</strong> hiệp ×{" "}
-                        <strong>{ex.reps}</strong> lần
+                        <strong>{volume.amount}</strong> {volume.unit}
                       </span>
                     </td>
 
@@ -861,6 +888,7 @@ export default function WorkoutPage() {
                     <ul className="workout-day-exercises">
                       {exercisesInSession.map((ex, eIdx) => {
                         const displayName = formatExerciseName(ex.name);
+                        const volume = getExerciseVolumeDisplay(ex);
                         const warning = getExerciseWarning(
                           ex,
                           targets.fitness_level
@@ -899,7 +927,7 @@ export default function WorkoutPage() {
                               {displayName}
                             </button>
                             <span className="workout-day-ex-sets workout-num">
-                              {ex.sets}×{ex.reps}
+                              {volume.cardLabel}
                             </span>
                           </li>
                         );
