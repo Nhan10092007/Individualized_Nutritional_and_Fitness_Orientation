@@ -124,7 +124,6 @@ export default function ExercisesPage() {
   const userConditions = Array.isArray(user?.constraints?.medical_conditions)
     ? user.constraints.medical_conditions
     : [];
-  const safeCount = exercises.filter((ex) => ex.is_safe_for_user).length;
 
   return (
     <div className="dash-stack">
@@ -136,11 +135,6 @@ export default function ExercisesPage() {
               <span className="badge badge-success">
                 {exercises.length} bài tập hiển thị
               </span>
-              {userConditions.length > 0 && (
-                <span className="badge badge-warning">
-                  Lọc y khoa: {safeCount}/{exercises.length} bài an toàn
-                </span>
-              )}
             </div>
             <h1 className="dash-hero-title" style={{ marginBottom: 0 }}>
               Kho lưu trữ bài tập
