@@ -4,13 +4,14 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
-from app.database import init_db
+from app.database import init_db, seed_catalog_if_empty
 from app.routers import auth, users, workout, nutrition, exercises, progress
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Tự động tạo các bảng còn thiếu trong SQLite từ models (thay cho schema.sql)
+    # Tự động tạo bảng nếu thiếu và nạp sẵn kho thực phẩm/bài tập nếu DB còn trống
     init_db()
+    seed_catalog_if_empty()
     yield
 
 
