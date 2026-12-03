@@ -3462,6 +3462,13 @@ select {
 .ex-modal-close-btn {
   width: 34px;
   height: 34px;
+  min-width: 34px;
+  min-height: 34px;
+  padding: 0;
+  margin: 0;
+  line-height: 1;
+  appearance: none;
+  -webkit-appearance: none;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background-color: #ffffff;
@@ -3472,6 +3479,13 @@ select {
   flex-shrink: 0;
   cursor: pointer;
   transition: all 0.15s ease;
+}
+
+.ex-modal-close-btn svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  display: block;
 }
 
 .ex-modal-close-btn:hover {
@@ -3738,8 +3752,9 @@ select {
 
 .ex-modal-history-badges {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 6px 8px;
 }
 
 .ex-modal-history-table {
@@ -4252,6 +4267,9 @@ select {
 .progress-set-del-btn {
   width: 30px;
   height: 30px;
+  padding: 0;
+  appearance: none;
+  -webkit-appearance: none;
   border-radius: var(--radius-sm);
   border: 1px solid transparent;
   background-color: transparent;
@@ -4862,6 +4880,13 @@ select {
       gap: 14px;
     }
 
+    .metric-modal-header > div,
+    .progress-day-modal-topbar > div,
+    .progress-summary-header > div {
+      flex: 1;
+      min-width: 0;
+    }
+
     .metric-modal-title {
       margin: 0;
       font-size: 20px;
@@ -4879,6 +4904,13 @@ select {
     .metric-modal-close {
       width: 34px;
       height: 34px;
+      min-width: 34px;
+      min-height: 34px;
+      padding: 0;
+      margin: 0;
+      line-height: 1;
+      appearance: none;
+      -webkit-appearance: none;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border);
       background-color: #ffffff;
@@ -4889,6 +4921,13 @@ select {
       cursor: pointer;
       flex-shrink: 0;
       transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .metric-modal-close svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      display: block;
     }
 
     .metric-modal-close:hover {
@@ -5176,6 +5215,9 @@ select {
       justify-content: center;
       width: 30px;
       height: 30px;
+      padding: 0;
+      appearance: none;
+      -webkit-appearance: none;
       border-radius: 8px;
       border: 1px solid var(--border-strong);
       background: var(--surface);
@@ -5183,6 +5225,12 @@ select {
       cursor: pointer;
       transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease,
         transform 0.12s ease;
+    }
+
+    .progress-set-check-btn svg,
+    .progress-set-del-btn svg {
+      flex-shrink: 0;
+      display: block;
     }
 
     .progress-set-check-btn:hover {
@@ -6462,6 +6510,61 @@ select {
 
   .swap-modal-card {
     padding: 16px;
+  }
+
+  .exercises-modal-backdrop,
+  .progress-day-modal-backdrop {
+    padding: 12px;
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+
+  .exercises-modal-card,
+  .metric-explain-modal,
+  .progress-day-modal-card,
+  .progress-summary-card,
+  .swap-modal-card {
+    padding: 16px;
+    border-radius: 18px;
+    max-height: 88vh;
+    max-height: calc(100dvh - 24px);
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .ex-modal-topbar {
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .ex-modal-tabs {
+    flex: 1;
+    min-width: 0;
+    gap: 6px;
+  }
+
+  .ex-modal-tab {
+    padding: 6px 10px;
+    font-size: 12.5px;
+  }
+
+  .ex-modal-close-btn,
+  .metric-modal-close {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    min-height: 38px;
+  }
+
+  .ex-modal-title,
+  .metric-modal-title,
+  .progress-summary-title {
+    font-size: 18px;
+  }
+
+  .ex-modal-history-table th,
+  .ex-modal-history-table td {
+    padding: 7px 9px;
+    font-size: 12.5px;
   }
 
   .swap-modal-search .input {
