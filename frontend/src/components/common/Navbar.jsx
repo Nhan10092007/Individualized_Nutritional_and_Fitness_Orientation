@@ -1,5 +1,6 @@
-import { Activity, LogOut } from "lucide-react";
+import { LogOut } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import filanLogo from "../../assets/filan-logo.jpg";
 import { useAuth } from "../../context/useAuth";
 
 function getInitials(fullName) {
@@ -21,8 +22,12 @@ export default function Navbar() {
   return (
     <header className="navbar">
       <div className="navbar-brand">
-        <span className="navbar-logo-mark" aria-hidden="true">
-          <Activity size={18} strokeWidth={2.4} />
+        <span className="navbar-logo-mark">
+          <img
+            src={filanLogo}
+            alt="FiLan logo"
+            className="navbar-logo-img"
+          />
         </span>
         <span>FiLan</span>
       </div>

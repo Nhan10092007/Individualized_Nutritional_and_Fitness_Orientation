@@ -1,8 +1,8 @@
 import math
-from fastapi import APIRouter, Body, Depends, HTTPException
+from fastapi import APIRouter, Body, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 from datetime import date
-from typing import Dict, List
+from typing import Dict, List, Literal
 
 from app.database import get_db
 from app.models.user import User
@@ -14,6 +14,9 @@ from app.schemas.nutrition import (
     SingleMealOutput,
     SelectedFoodItem,
     DailyMealPlan,
+    SwapFoodCandidateOut,
+    SwapFoodOptionsResponse,
+    SwapFoodRequest,
 )
 from app.algorithms.nutrition_calculator import (
     FIXED_3_MEAL_RATIOS,
@@ -23,6 +26,10 @@ from app.algorithms.nutrition_calculator import (
     format_budget_warning,
     generate_optimal_meal_plan,
     MealPlanRequest,
+)
+from app.algorithms.food_swapper import (
+    find_swap_candidates,
+    validate_and_compute_swap,
 )
 from app.dependencies import get_current_user
 
@@ -39,33 +46,8 @@ def _compute_user_min_calories_floor(user: User) -> float:
     return max(bmr_kcal, hard_floor)
 
 
-@router.post("/generate", response_model=MealPlanResponse)
-def generate_meal_plan(
-    payload: GeneratePlanRequest = Body(default_factory=GeneratePlanRequest),
-    current_user: User = Depends(get_current_user),
-    db: Session = Depends(get_db),
-):
-    """Sinh thực đơn tối ưu mới theo số ngày yêu cầu (mặc định 7 ngày) và lưu vào DB."""
-    min_calories_floor = _compute_user_min_calories_floor(current_user)
-    req = MealPlanRequest(
-        target_calories=float(current_user.target_calorie_kcal or 2000),
-        target_protein_g=float(current_user.protein_g or 100),
-        target_carbs_g=float(current_user.carb_g or 200),
-        target_fat_g=float(current_user.fat_g or 50),
-        max_budget_vnd=float(current_user.daily_budget_vnd or 100000),
-        min_calories_floor=min_calories_floor,
-        fitness_goal=current_user.fitness_goal or "maintain",
-        medical_conditions=list(current_user.medical_conditions or []),
-    )
-
-    raw_foods = db.query(Food).all()
-    if not raw_foods:
-        raise HTTPException(
-            status_code=404,
-            detail="Kho thực phẩm rỗng. Vui lòng seed dữ liệu bảng foods trước.",
-        )
-
-    food_list = [
+def _serialize_food_db(raw_foods: List[Food]) -> List[Dict[str, object]]:
+    return [
         {
             "id": f.id,
             "name": f.name_vi,
@@ -78,70 +60,13 @@ def generate_meal_plan(
         for f in raw_foods
     ]
 
-    try:
-        plan_result = generate_optimal_meal_plan(
-            request=req,
-            food_db=food_list,
-            days=payload.days,
-        )
-    except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
 
-    db.query(MealPlan).filter(MealPlan.user_id == current_user.id).delete()
-    db.flush()
-    
-    new_plan = MealPlan(
-        user_id=current_user.id,
-        generated_date=date.today(),
-        total_calories=plan_result.total_calories,
-        total_protein=plan_result.total_protein_g,
-        total_carbs=plan_result.total_carbs_g,
-        total_fat=plan_result.total_fat_g,
-        total_cost_vnd=plan_result.total_cost_vnd,
-    )
-    db.add(new_plan)
-    db.flush()
-
-    for daily_plan in plan_result.weekly_plan:
-        for meal in daily_plan.meals:
-            for item in meal.items:
-                db.add(
-                    MealPlanItem(
-                        plan_id=new_plan.id,
-                        food_id=item.food_id,
-                        day_of_week=daily_plan.day_of_week,
-                        meal_type=meal.meal_name,
-                        grams=item.grams,
-                        calories=item.calories,
-                        protein_g=item.protein_g,
-                        carbs_g=item.carbs_g,
-                        fat_g=item.fat_g,
-                        cost_vnd=item.cost_vnd,
-                    )
-                )
-
-    db.commit()
-    return plan_result
-
-
-@router.get("/plan", response_model=MealPlanResponse)
-def get_current_meal_plan(
-    current_user: User = Depends(get_current_user),
-    db: Session = Depends(get_db),
-):
-    """Lấy thực đơn gần nhất của người dùng."""
-    latest_plan = (
-        db.query(MealPlan)
-        .filter(MealPlan.user_id == current_user.id)
-        .order_by(MealPlan.created_at.desc(), MealPlan.id.desc())
-        .first()
-    )
-
-    if not latest_plan:
-        raise HTTPException(status_code=404, detail="Chưa có thực đơn nào.")
-
+def _build_meal_plan_response(
+    latest_plan: MealPlan,
+    current_user: User,
+    db: Session,
+) -> MealPlanResponse:
+    """Chuyển đổi ORM MealPlan + MealPlanItem sang MealPlanResponse kèm chỉ số NIN & ngân sách."""
     food_ids = {item.food_id for item in latest_plan.items}
     food_map: Dict[int, str] = {}
     if food_ids:
@@ -254,3 +179,259 @@ def get_current_meal_plan(
         ),
         weekly_plan=weekly_output,
     )
+
+
+def _extract_day_and_meal_items(
+    latest_plan: MealPlan,
+    day_of_week: int,
+    meal_type: str,
+    target_food_id: int,
+    food_name_map: Dict[int, str],
+):
+    day_items: List[SelectedFoodItem] = []
+    meal_items: List[SelectedFoodItem] = []
+    target_orm: MealPlanItem | None = None
+    target_selected: SelectedFoodItem | None = None
+
+    for item in latest_plan.items:
+        if item.day_of_week != day_of_week:
+            continue
+        f_name = food_name_map.get(item.food_id, "Unknown")
+        sel = SelectedFoodItem(
+            food_id=item.food_id,
+            name=f_name,
+            grams=item.grams,
+            unit_hint=build_unit_hint(f_name, item.grams),
+            calories=item.calories,
+            protein_g=item.protein_g,
+            carbs_g=item.carbs_g,
+            fat_g=item.fat_g,
+            cost_vnd=item.cost_vnd,
+        )
+        day_items.append(sel)
+        if item.meal_type == meal_type:
+            meal_items.append(sel)
+            if item.food_id == target_food_id and target_orm is None:
+                target_orm = item
+                target_selected = sel
+
+    return day_items, meal_items, target_orm, target_selected
+
+
+@router.post("/generate", response_model=MealPlanResponse)
+def generate_meal_plan(
+    payload: GeneratePlanRequest = Body(default_factory=GeneratePlanRequest),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Sinh thực đơn tối ưu mới theo số ngày yêu cầu (mặc định 7 ngày) và lưu vào DB."""
+    min_calories_floor = _compute_user_min_calories_floor(current_user)
+    req = MealPlanRequest(
+        target_calories=float(current_user.target_calorie_kcal or 2000),
+        target_protein_g=float(current_user.protein_g or 100),
+        target_carbs_g=float(current_user.carb_g or 200),
+        target_fat_g=float(current_user.fat_g or 50),
+        max_budget_vnd=float(current_user.daily_budget_vnd or 100000),
+        min_calories_floor=min_calories_floor,
+        fitness_goal=current_user.fitness_goal or "maintain",
+        medical_conditions=list(current_user.medical_conditions or []),
+    )
+
+    raw_foods = db.query(Food).all()
+    if not raw_foods:
+        raise HTTPException(
+            status_code=404,
+            detail="Kho thực phẩm rỗng. Vui lòng seed dữ liệu bảng foods trước.",
+        )
+
+    food_list = _serialize_food_db(raw_foods)
+
+    try:
+        plan_result = generate_optimal_meal_plan(
+            request=req,
+            food_db=food_list,
+            days=payload.days,
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+    db.query(MealPlan).filter(MealPlan.user_id == current_user.id).delete()
+    db.flush()
+
+    new_plan = MealPlan(
+        user_id=current_user.id,
+        generated_date=date.today(),
+        total_calories=plan_result.total_calories,
+        total_protein=plan_result.total_protein_g,
+        total_carbs=plan_result.total_carbs_g,
+        total_fat=plan_result.total_fat_g,
+        total_cost_vnd=plan_result.total_cost_vnd,
+    )
+    db.add(new_plan)
+    db.flush()
+
+    for daily_plan in plan_result.weekly_plan:
+        for meal in daily_plan.meals:
+            for item in meal.items:
+                db.add(
+                    MealPlanItem(
+                        plan_id=new_plan.id,
+                        food_id=item.food_id,
+                        day_of_week=daily_plan.day_of_week,
+                        meal_type=meal.meal_name,
+                        grams=item.grams,
+                        calories=item.calories,
+                        protein_g=item.protein_g,
+                        carbs_g=item.carbs_g,
+                        fat_g=item.fat_g,
+                        cost_vnd=item.cost_vnd,
+                    )
+                )
+
+    db.commit()
+    return plan_result
+
+
+@router.get("/plan", response_model=MealPlanResponse)
+def get_current_meal_plan(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Lấy thực đơn gần nhất của người dùng."""
+    latest_plan = (
+        db.query(MealPlan)
+        .filter(MealPlan.user_id == current_user.id)
+        .order_by(MealPlan.created_at.desc(), MealPlan.id.desc())
+        .first()
+    )
+
+    if not latest_plan:
+        raise HTTPException(status_code=404, detail="Chưa có thực đơn nào.")
+
+    return _build_meal_plan_response(latest_plan, current_user, db)
+
+
+@router.get("/plan/swap-options", response_model=SwapFoodOptionsResponse)
+def get_swap_food_options(
+    day_of_week: int = Query(..., ge=1, le=7),
+    meal_type: Literal["Bữa Sáng", "Bữa Trưa", "Bữa Tối"] = Query(...),
+    food_id: int = Query(..., gt=0),
+    limit: int = Query(default=5, ge=1, le=12),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Lấy danh sách thực phẩm cùng nhóm có thể swap, đảm bảo đạt sàn BMR & chuẩn NIN."""
+    latest_plan = (
+        db.query(MealPlan)
+        .filter(MealPlan.user_id == current_user.id)
+        .order_by(MealPlan.created_at.desc(), MealPlan.id.desc())
+        .first()
+    )
+    if not latest_plan:
+        raise HTTPException(status_code=404, detail="Chưa có thực đơn nào.")
+
+    raw_foods = db.query(Food).all()
+    if not raw_foods:
+        raise HTTPException(status_code=404, detail="Kho thực phẩm rỗng.")
+
+    food_list = _serialize_food_db(raw_foods)
+    food_name_map = {f.id: f.name_vi for f in raw_foods}
+
+    day_items, meal_items, target_orm, target_sel = _extract_day_and_meal_items(
+        latest_plan, day_of_week, meal_type, food_id, food_name_map
+    )
+    if target_orm is None or target_sel is None:
+        raise HTTPException(status_code=404, detail="Không tìm thấy thực phẩm cần đổi trong bữa ăn này.")
+
+    result = find_swap_candidates(
+        food_db=food_list,
+        day_items=day_items,
+        meal_items=meal_items,
+        old_item=target_sel,
+        meal_type=meal_type,
+        min_calories_floor=_compute_user_min_calories_floor(current_user),
+        daily_budget_vnd=float(current_user.daily_budget_vnd or 0),
+        fitness_goal=current_user.fitness_goal or "maintain",
+        medical_conditions=list(current_user.medical_conditions or []),
+        limit=limit,
+    )
+
+    return SwapFoodOptionsResponse(
+        day_of_week=day_of_week,
+        meal_type=meal_type,
+        role=result["role"],
+        role_label=result["role_label"],
+        current_item=target_sel,
+        candidates=[SwapFoodCandidateOut(**c) for c in result["candidates"]],
+        evaluated_count=result["evaluated_count"],
+        rejected_count=result["rejected_count"],
+    )
+
+
+@router.patch("/plan/swap-food", response_model=MealPlanResponse)
+def swap_meal_plan_food(
+    payload: SwapFoodRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Đổi riêng 1 thực phẩm trong bữa ăn đã chọn sang thực phẩm tương đương và lưu DB."""
+    latest_plan = (
+        db.query(MealPlan)
+        .filter(MealPlan.user_id == current_user.id)
+        .order_by(MealPlan.created_at.desc(), MealPlan.id.desc())
+        .first()
+    )
+    if not latest_plan:
+        raise HTTPException(status_code=404, detail="Chưa có thực đơn nào để chỉnh sửa.")
+
+    raw_foods = db.query(Food).all()
+    if not raw_foods:
+        raise HTTPException(status_code=404, detail="Kho thực phẩm rỗng.")
+
+    food_list = _serialize_food_db(raw_foods)
+    food_name_map = {f.id: f.name_vi for f in raw_foods}
+
+    day_items, meal_items, target_orm, target_sel = _extract_day_and_meal_items(
+        latest_plan, payload.day_of_week, payload.meal_type, payload.old_food_id, food_name_map
+    )
+    if target_orm is None or target_sel is None:
+        raise HTTPException(status_code=404, detail="Không tìm thấy thực phẩm cần đổi trong bữa ăn này.")
+
+    try:
+        chosen = validate_and_compute_swap(
+            food_db=food_list,
+            day_items=day_items,
+            meal_items=meal_items,
+            old_item=target_sel,
+            new_food_id=payload.new_food_id,
+            meal_type=payload.meal_type,
+            min_calories_floor=_compute_user_min_calories_floor(current_user),
+            daily_budget_vnd=float(current_user.daily_budget_vnd or 0),
+            fitness_goal=current_user.fitness_goal or "maintain",
+            medical_conditions=list(current_user.medical_conditions or []),
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+    # Cập nhật đúng dòng MealPlanItem của bữa đang chọn
+    target_orm.food_id = chosen["food_id"]
+    target_orm.grams = chosen["grams"]
+    target_orm.calories = chosen["calories"]
+    target_orm.protein_g = chosen["protein_g"]
+    target_orm.carbs_g = chosen["carbs_g"]
+    target_orm.fat_g = chosen["fat_g"]
+    target_orm.cost_vnd = chosen["cost_vnd"]
+
+    # Tính lại trung bình ngày của toàn bộ MealPlan
+    num_days = max(len({i.day_of_week for i in latest_plan.items}), 1)
+    latest_plan.total_calories = round(sum(i.calories for i in latest_plan.items) / num_days, 1)
+    latest_plan.total_protein = round(sum(i.protein_g for i in latest_plan.items) / num_days, 1)
+    latest_plan.total_carbs = round(sum(i.carbs_g for i in latest_plan.items) / num_days, 1)
+    latest_plan.total_fat = round(sum(i.fat_g for i in latest_plan.items) / num_days, 1)
+    latest_plan.total_cost_vnd = round(sum(i.cost_vnd for i in latest_plan.items) / num_days, 0)
+
+    db.commit()
+    db.refresh(latest_plan)
+    return _build_meal_plan_response(latest_plan, current_user, db)
