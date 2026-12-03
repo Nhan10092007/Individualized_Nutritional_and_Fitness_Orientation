@@ -1,9 +1,18 @@
 from pydantic import BaseModel, Field
-from typing import List, Optional
+from typing import List, Literal, Optional
+
 
 # --- 1. API Endpoint (Nhận từ Frontend) ---
 class GeneratePlanRequest(BaseModel):
     days: int = Field(default=7, ge=1, le=7, description="Số ngày muốn sinh thực đơn (mặc định 7)")
+
+
+class SwapFoodRequest(BaseModel):
+    day_of_week: int = Field(..., ge=1, le=7, description="Ngày trong tuần (1: Thứ 2 .. 7: Chủ nhật)")
+    meal_type: Literal["Bữa Sáng", "Bữa Trưa", "Bữa Tối"] = Field(..., description="Bữa ăn cần đổi món")
+    old_food_id: int = Field(..., gt=0, description="ID thực phẩm hiện tại cần đổi")
+    new_food_id: int = Field(..., gt=0, description="ID thực phẩm mới muốn thay thế")
+
 
 # --- 2. Thuật toán ---
 class MealPlanRequest(BaseModel):
@@ -27,7 +36,7 @@ class MealPlanRequest(BaseModel):
     )
 
 
-# --- 3.  Output trả về ---
+# --- 3. Output trả về ---
 class SelectedFoodItem(BaseModel):
     food_id: int
     name: str
@@ -39,11 +48,51 @@ class SelectedFoodItem(BaseModel):
     fat_g: float
     cost_vnd: float
 
+
+class SwapFoodCandidateOut(BaseModel):
+    food_id: int
+    name: str
+    role: str
+    role_label: str
+    grams: float
+    unit_hint: Optional[str] = None
+    calories: float
+    protein_g: float
+    carbs_g: float
+    fat_g: float
+    cost_vnd: float
+    delta_calories: float
+    delta_protein_g: float
+    delta_carbs_g: float
+    delta_fat_g: float
+    delta_cost_vnd: float
+    projected_daily_calories: float
+    projected_daily_cost: float
+    within_budget: bool
+    protein_pct: float
+    carbs_pct: float
+    fat_pct: float
+    saturated_fat_pct: float
+    is_nin_compliant: bool
+
+
+class SwapFoodOptionsResponse(BaseModel):
+    day_of_week: int
+    meal_type: str
+    role: str
+    role_label: str
+    current_item: SelectedFoodItem
+    candidates: List[SwapFoodCandidateOut]
+    evaluated_count: int
+    rejected_count: int
+
+
 class SingleMealOutput(BaseModel):
     meal_name: str
     total_calories: float
     total_cost_vnd: float
     items: List[SelectedFoodItem]
+
 
 class DailyMealPlan(BaseModel):
     day_of_week: int
@@ -57,6 +106,7 @@ class DailyMealPlan(BaseModel):
     saturated_fat_pct: Optional[float] = None
     is_nin_compliant: Optional[bool] = None
     meals: List[SingleMealOutput]
+
 
 class MealPlanResponse(BaseModel):
     total_calories: float

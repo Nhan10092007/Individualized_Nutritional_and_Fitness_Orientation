@@ -1,9 +1,10 @@
+import json
 from datetime import datetime, timezone
 
 from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
-from app.config import settings
+from app.config import BACKEND_DIR, settings
 
 
 def _resolve_database_url(url: str) -> str:
@@ -51,6 +52,43 @@ def init_db() -> None:
     import app.models  # noqa: F401  # đăng ký toàn bộ model vào Base.metadata
 
     Base.metadata.create_all(bind=engine)
+
+
+def seed_catalog_if_empty() -> None:
+    """Tự động nạp danh mục thực phẩm & bài tập nếu DB mới khởi tạo còn trống."""
+    from app.models.exercise import Exercise
+    from app.models.food import Food
+
+    data_dir = BACKEND_DIR / "data"
+    foods_json = data_dir / "vietnam_foods_curated.json"
+    exercises_json = data_dir / "exercises_65.json"
+
+    db = SessionLocal()
+    try:
+        inserted = False
+
+        if db.query(Food).count() == 0 and foods_json.exists():
+            foods_data = json.loads(foods_json.read_text(encoding="utf-8"))
+            for item in foods_data:
+                db.add(Food(**item))
+            inserted = True
+
+        if db.query(Exercise).count() == 0 and exercises_json.exists():
+            exercises_data = json.loads(exercises_json.read_text(encoding="utf-8"))
+            for item in exercises_data:
+                fields = dict(item)
+                fields.pop("id", None)
+                fields.pop("met_value", None)
+                db.add(Exercise(**fields))
+            inserted = True
+
+        if inserted:
+            db.commit()
+    except Exception:
+        db.rollback()
+        raise
+    finally:
+        db.close()
 
 
 # 5. Database dependency generator

@@ -1,9 +1,12 @@
+import { loadPreviewDraft } from "./planPreviewEstimator";
+
 export const TRAINING_FREQUENCY_OPTIONS = [
   {
     daysCount: 3,
     days: ["Mon", "Wed", "Fri"],
     title: "3 ngày rảnh / tuần",
     desc: "Mô hình Full Body · Chia thành 3 buổi (Buổi 1 – Buổi 3)",
+    recommended: true,
   },
   {
     daysCount: 4,
@@ -34,6 +37,7 @@ export const GOAL_OPTIONS = [
     value: "maintain",
     title: "Duy trì vóc dáng",
     desc: "Cân bằng calo ở mức TDEE để giữ cân và cải thiện thể lực",
+    recommended: true,
   },
 ];
 
@@ -44,6 +48,7 @@ export const LEVEL_OPTIONS = [
     value: "beginner",
     title: "Mới bắt đầu",
     desc: "Chưa từng tập hoặc mới tập dưới 3 tháng",
+    recommended: true,
   },
   {
     value: "experienced",
@@ -88,13 +93,15 @@ export function buildInitialFormData(user) {
   const savedBudget = user?.constraints?.daily_budget_vnd;
   const fallbackBudget =
     user?.constraints?.budget_tier === "tier_over_100k" ? 120000 : 80000;
+  const draft = !user?.is_onboarded ? loadPreviewDraft() : {};
 
   return {
-    gender: user?.biometrics?.gender || "male",
-    age: user?.biometrics?.age ?? 20,
-    height_cm: user?.biometrics?.height_cm ?? 170,
-    weight_kg: user?.biometrics?.weight_kg ?? 65,
-    fitness_goal: user?.plan_targets?.fitness_goal || "maintain",
+    gender: user?.biometrics?.gender || draft.gender || "male",
+    age: user?.biometrics?.age ?? draft.age ?? 20,
+    height_cm: user?.biometrics?.height_cm ?? draft.height_cm ?? 170,
+    weight_kg: user?.biometrics?.weight_kg ?? draft.weight_kg ?? 65,
+    fitness_goal:
+      user?.plan_targets?.fitness_goal || draft.fitness_goal || "maintain",
     fitness_level: user?.plan_targets?.fitness_level || "beginner",
     available_days: user?.plan_targets?.available_days?.length
       ? user.plan_targets.available_days

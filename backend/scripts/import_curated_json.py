@@ -70,8 +70,9 @@ def reset_and_import(reset_users: bool = False) -> None:
 
         db.flush()
 
-        for table_name in reset_tables:
-            db.execute(text(f"ALTER SEQUENCE IF EXISTS {table_name}_id_seq RESTART WITH 1"))
+        if not DATABASE_URL.startswith("sqlite"):
+            for table_name in reset_tables:
+                db.execute(text(f"ALTER SEQUENCE IF EXISTS {table_name}_id_seq RESTART WITH 1"))
 
         for item in foods_data:
             db.add(Food(**item))
