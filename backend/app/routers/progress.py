@@ -15,6 +15,10 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import and_, func, tuple_
 from sqlalchemy.orm import Session
 
+from app.algorithms.plan_adjuster import (
+    recalculate_user_energy_targets,
+    rescale_meal_plan_for_user,
+)
 from app.algorithms.progression_advisor import (
     build_session_summary,
     evaluate_exercise_rep_notice,
@@ -645,6 +649,20 @@ def save_day_progress(
                     volume_kg=s["volume_kg"],
                 )
             )
+
+    if body_weight_val is not None and current_user.is_onboarded:
+        newer_weight_log = (
+            db.query(WorkoutSessionLog.id)
+            .filter(
+                WorkoutSessionLog.user_id == current_user.id,
+                WorkoutSessionLog.logged_date > logged_date,
+                WorkoutSessionLog.body_weight_kg.isnot(None),
+            )
+            .first()
+        )
+        if newer_weight_log is None:
+            if recalculate_user_energy_targets(current_user, body_weight_val):
+                rescale_meal_plan_for_user(db, current_user)
 
     db.commit()
     db.refresh(existing_log)

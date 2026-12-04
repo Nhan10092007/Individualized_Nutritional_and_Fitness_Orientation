@@ -162,7 +162,7 @@ function buildDraftExercisesFromDay(exercises) {
 }
 
 export default function ProgressPage() {
-  const { user } = useAuth();
+  const { user, refreshProfile } = useAuth();
   const todayStr = useMemo(() => toYMD(new Date()), []);
 
   const [selectedDate, setSelectedDate] = useState(todayStr);
@@ -645,6 +645,7 @@ export default function ProgressPage() {
         fetchLoggedExercises(),
         fetchWeeklySummary(anchorDateStr),
         fetchWeightStats(),
+        ...(parsedBodyWeight !== null ? [refreshProfile()] : []),
       ]);
       setModalRefreshKey((k) => k + 1);
       if (updated?.is_saved && updated?.session_summary) {

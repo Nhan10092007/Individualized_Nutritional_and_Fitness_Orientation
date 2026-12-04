@@ -6,6 +6,7 @@ from app.dependencies import get_current_user
 from app.models.user import User
 from app.schemas.user import OnboardingRequest, OnboardingResponse
 from app.algorithms.input_validator import InputValidator
+from app.algorithms.plan_adjuster import rescale_meal_plan_for_user
 
 router = APIRouter(prefix = "/api/users", tags = ["Users"])
 
@@ -19,6 +20,7 @@ def submit_onboarding(payload: OnboardingRequest, current_user: User = Depends(g
         setattr(current_user, field, value)
 
     current_user.onboarded_at = utcnow()
+    rescale_meal_plan_for_user(db, current_user)
 
     db.commit()
     db.refresh(current_user)

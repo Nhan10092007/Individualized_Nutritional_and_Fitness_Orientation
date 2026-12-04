@@ -334,23 +334,23 @@ export function buildTabletopWorld() {
   worldGroup.add(succGroup);
 
   // 7. Softly Blurred 360° Outer Library Room Cylinder
-  const libraryWallGeo = new THREE.CylinderGeometry(62, 62, 46, 40, 1, true);
+  const libraryWallGeo = new THREE.CylinderGeometry(74, 74, 92, 40, 1, true);
   const libraryWallMat = new THREE.MeshBasicMaterial({
     map: panoTex,
     side: THREE.BackSide,
   });
   const libraryWall = new THREE.Mesh(libraryWallGeo, libraryWallMat);
-  libraryWall.position.set(0, 16, 0);
+  libraryWall.position.set(0, 14, 0);
   worldGroup.add(libraryWall);
 
-  const ceilingGeo = new THREE.CircleGeometry(62, 32);
+  const ceilingGeo = new THREE.CircleGeometry(74, 32);
   const ceilingMat = new THREE.MeshBasicMaterial({
     color: 0xf5f0e4,
     side: THREE.DoubleSide,
   });
   const ceiling = new THREE.Mesh(ceilingGeo, ceilingMat);
   ceiling.rotation.x = Math.PI / 2;
-  ceiling.position.y = 39;
+  ceiling.position.y = 60;
   worldGroup.add(ceiling);
 
   // 8. Two Stylized Library Patrons Strolling Past the Outer Desk
@@ -408,7 +408,7 @@ export function buildTabletopWorld() {
     const leftLeg = makeLeg(-1);
     const rightLeg = makeLeg(1);
 
-    root.scale.setScalar(11.8);
+    root.scale.setScalar(34.0);
     return { root, bodyPivot, leftArm, rightArm, leftLeg, rightLeg };
   }
 
@@ -418,7 +418,7 @@ export function buildTabletopWorld() {
     hairHex: 0x5c4033,
     bookMat: mutedClayMat,
   });
-  patron1.root.position.set(-64, -18.5, -39.5);
+  patron1.root.position.set(-68, -36.5, -43);
   worldGroup.add(patron1.root);
 
   const patron2 = createLibraryPatron({
@@ -427,7 +427,7 @@ export function buildTabletopWorld() {
     hairHex: 0x2f241f,
     bookMat: mutedBlueMat,
   });
-  patron2.root.position.set(44.5, -18.5, -62);
+  patron2.root.position.set(47, -36.5, -66);
   worldGroup.add(patron2.root);
 
   function updateOccasionalMistWalk(
@@ -476,10 +476,10 @@ export function buildTabletopWorld() {
     // Patron 1 walks occasionally from mist across back of desk, then disappears into mist
     updateOccasionalMistWalk(
       patron1,
-      [-64, -39.5],
-      [64, -39.5],
+      [-68, -43],
+      [68, -43],
       elapsedSec,
-      12,
+      13,
       14,
       3,
       0
@@ -488,10 +488,10 @@ export function buildTabletopWorld() {
     // Patron 2 walks occasionally from mist past right side of desk, then back into mist
     updateOccasionalMistWalk(
       patron2,
-      [44.5, -62],
-      [44.5, 62],
+      [47, -66],
+      [47, 66],
       elapsedSec,
-      13,
+      14,
       17,
       14,
       1.4
