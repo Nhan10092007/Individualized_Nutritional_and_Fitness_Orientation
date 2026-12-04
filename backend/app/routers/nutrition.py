@@ -157,13 +157,29 @@ def _build_meal_plan_response(
     w_pro_pct, w_carb_pct, w_fat_pct, w_sat_pct, w_compliant = compute_macro_percentages(all_plan_items)
     all_days_compliant = all(bool(d.is_nin_compliant) for d in weekly_output) and w_compliant
 
+    num_days = len(weekly_output)
+    if num_days > 0:
+        avg_calories = round(sum(d.daily_total_calories for d in weekly_output) / num_days, 1)
+        avg_protein = round(sum(i.protein_g for i in all_plan_items) / num_days, 1)
+        avg_carbs = round(sum(i.carbs_g for i in all_plan_items) / num_days, 1)
+        avg_fat = round(sum(i.fat_g for i in all_plan_items) / num_days, 1)
+        avg_cost = round(sum(d.daily_total_cost for d in weekly_output) / num_days, 0)
+    else:
+        avg_calories = latest_plan.total_calories
+        avg_protein = latest_plan.total_protein
+        avg_carbs = latest_plan.total_carbs
+        avg_fat = latest_plan.total_fat
+        avg_cost = latest_plan.total_cost_vnd
+
+    budget_remaining = round(budget - avg_cost, 0) if budget > 0 else 0.0
+
     return MealPlanResponse(
-        total_calories=latest_plan.total_calories,
-        total_protein_g=latest_plan.total_protein,
-        total_carbs_g=latest_plan.total_carbs,
-        total_fat_g=latest_plan.total_fat,
-        total_cost_vnd=latest_plan.total_cost_vnd,
-        budget_remaining_vnd=round(budget - latest_plan.total_cost_vnd, 0),
+        total_calories=avg_calories,
+        total_protein_g=avg_protein,
+        total_carbs_g=avg_carbs,
+        total_fat_g=avg_fat,
+        total_cost_vnd=avg_cost,
+        budget_remaining_vnd=budget_remaining,
         min_calories_floor=round(min_calories_floor, 1),
         extra_budget_needed_vnd=max_extra_budget,
         days_over_budget=days_over_budget,
@@ -257,7 +273,22 @@ def generate_meal_plan(
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
-    db.query(MealPlan).filter(MealPlan.user_id == current_user.id).delete()
+    old_plan_ids = [
+        pid
+        for (pid,) in db.query(MealPlan.id)
+        .filter(MealPlan.user_id == current_user.id)
+        .all()
+    ]
+    if old_plan_ids:
+        db.query(MealPlanItem).filter(
+            MealPlanItem.plan_id.in_(old_plan_ids)
+        ).delete(synchronize_session=False)
+        db.query(MealPlan).filter(MealPlan.id.in_(old_plan_ids)).delete(
+            synchronize_session=False
+        )
+    db.query(MealPlanItem).filter(
+        ~MealPlanItem.plan_id.in_(db.query(MealPlan.id))
+    ).delete(synchronize_session=False)
     db.flush()
 
     new_plan = MealPlan(
