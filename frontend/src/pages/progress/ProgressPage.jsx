@@ -804,7 +804,6 @@ export default function ProgressPage() {
                 >
                   <div className="progress-cal-day-top">
                     <span className="progress-cal-day-num">{dObj.getDate()}</span>
-                    {isToday && <span className="progress-cal-today-tag">Hôm nay</span>}
                   </div>
                   {dayLog ? (
                     <div className="progress-cal-logged-info">
@@ -960,7 +959,7 @@ export default function ProgressPage() {
                 <ResponsiveContainer width="100%" height={190}>
                   <AreaChart
                     data={weightStats.chart}
-                    margin={{ top: 10, right: 12, left: -12, bottom: 2 }}
+                    margin={{ top: 10, right: 12, left: 0, bottom: 2 }}
                   >
                     <defs>
                       <linearGradient id="weightAreaFill" x1="0" y1="0" x2="0" y2="1">
@@ -978,7 +977,8 @@ export default function ProgressPage() {
                       domain={["dataMin - 1", "dataMax + 1"]}
                       tick={{ fontSize: 11.5, fill: "#64748b" }}
                       axisLine={{ stroke: "#cbd5e1" }}
-                      tickFormatter={(v) => `${v}`}
+                      width={56}
+                      tickFormatter={(v) => `${Number(Number(v).toFixed(1))} kg`}
                     />
                     <Tooltip
                       formatter={(val) => [`${val} kg`, "Cân nặng"]}

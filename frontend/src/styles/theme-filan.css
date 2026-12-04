@@ -1877,7 +1877,7 @@ h2,
 
 .bento-feature-media {
   position: relative;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 16 / 9;
   width: 100%;
   background:
     radial-gradient(circle at 20% 25%, rgba(16, 185, 129, 0.16), transparent 60%),
@@ -1894,7 +1894,13 @@ h2,
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: top center;
   display: block;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bento-feature-card:hover .bento-feature-img {
+  transform: scale(1.03);
 }
 
 .bento-feature-placeholder {
