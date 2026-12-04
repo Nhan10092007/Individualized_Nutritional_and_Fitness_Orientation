@@ -4,21 +4,21 @@ export const TRAINING_FREQUENCY_OPTIONS = [
   {
     daysCount: 3,
     days: ["Mon", "Wed", "Fri"],
-    title: "3 ngày rảnh / tuần",
-    desc: "Mô hình Full Body · Chia thành 3 buổi (Buổi 1 – Buổi 3)",
+    title: "3 ngày / tuần",
+    desc: "Full Body",
     recommended: true,
   },
   {
     daysCount: 4,
     days: ["Mon", "Tue", "Thu", "Fri"],
-    title: "4 ngày rảnh / tuần",
-    desc: "Mô hình Upper / Lower · Chia thành 4 buổi (Buổi 1 – Buổi 4)",
+    title: "4 ngày / tuần",
+    desc: "Upper / Lower",
   },
   {
     daysCount: 6,
     days: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
-    title: "6 ngày rảnh / tuần",
-    desc: "Mô hình Push / Pull / Legs · Chia thành 6 buổi (Buổi 1 – Buổi 6)",
+    title: "6 ngày / tuần",
+    desc: "Push / Pull / Legs",
   },
 ];
 
@@ -26,17 +26,17 @@ export const GOAL_OPTIONS = [
   {
     value: "fat_loss",
     title: "Giảm mỡ",
-    desc: "Thâm hụt 500 kcal so với TDEE, ưu tiên đạm cao",
+    desc: "TDEE - 500 kcal, ưu tiên mỡ",
   },
   {
     value: "muscle_gain",
     title: "Tăng cơ",
-    desc: "Thặng dư 300 kcal so với TDEE, ưu tiên tinh bột phục hồi",
+    desc: "TDEE + 300 kcal, ưu tiên tinh bột",
   },
   {
     value: "maintain",
     title: "Duy trì vóc dáng",
-    desc: "Cân bằng calo ở mức TDEE để giữ cân và cải thiện thể lực",
+    desc: "Cân bằng TDEE",
     recommended: true,
   },
 ];
@@ -47,18 +47,18 @@ export const LEVEL_OPTIONS = [
   {
     value: "beginner",
     title: "Mới bắt đầu",
-    desc: "Chưa từng tập hoặc mới tập dưới 3 tháng",
+    desc: "0-3 tháng",
     recommended: true,
   },
   {
     value: "experienced",
     title: "Có kinh nghiệm",
-    desc: "Đã tập đều đặn từ 3 đến 12 tháng",
+    desc: "3-12 tháng",
   },
   {
     value: "advanced",
     title: "Nâng cao",
-    desc: "Tập luyện bài bản trên 1 năm",
+    desc: "1+ năm",
   },
 ];
 

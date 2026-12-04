@@ -18,6 +18,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { MUSCLE_LABELS } from "../../constants/exerciseLabels";
 import { useAuth } from "../../context/useAuth";
+import { useTheme } from "../../context/useTheme";
 import { nutritionService } from "../../services/nutritionService";
 import { progressService } from "../../services/progressService";
 import { workoutService } from "../../services/workoutService";
@@ -190,6 +191,7 @@ function ConcentricRings({ sessionsPct = 0, setsPct = 0 }) {
 
 export default function DashboardPage() {
   const { user } = useAuth();
+  const { isMap3D } = useTheme();
 
   const [now] = useState(() => new Date());
   const todayIso = useMemo(() => getIsoWeekday(now), [now]);
@@ -358,7 +360,7 @@ export default function DashboardPage() {
       : 0;
   const remainingSessions = Math.max(0, plannedSessions - completedSessions);
 
-  return (
+  const dashboardContent = (
     <div className="dash-bento-page">
       {/* Compact Welcome Strip */}
       <section className="dash-welcome-strip">
@@ -784,6 +786,48 @@ export default function DashboardPage() {
           })}
         </div>
       </section>
+    </div>
+  );
+
+  if (!isMap3D) {
+    return dashboardContent;
+  }
+
+  return (
+    <div className="crt-monitor-shell">
+      <div className="crt-bezel">
+        <div className="crt-screen">
+          <div className="crt-terminal-bar" aria-hidden="true">
+            <span>&gt; FILAN-80 SYSTEM MONITOR · READY</span>
+            <span className="crt-terminal-right">
+              <span>MEM 512KB OK</span>
+              <span className="crt-cursor" />
+            </span>
+          </div>
+          {dashboardContent}
+        </div>
+
+        <div className="crt-chin" aria-hidden="true">
+          <div className="crt-brand-plate">
+            <span className="crt-brand-badge">FILAN-80</span>
+            <span className="crt-brand-model">CRT TERMINAL · PHOSPHOR P39</span>
+          </div>
+          <div className="crt-vents">
+            <span />
+            <span />
+            <span />
+            <span />
+            <span />
+            <span />
+          </div>
+          <div className="crt-controls-cluster">
+            <span className="crt-dial" />
+            <span className="crt-dial" />
+            <span className="crt-power-led" />
+            <span className="crt-power-label">PWR</span>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
