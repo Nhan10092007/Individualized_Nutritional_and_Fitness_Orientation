@@ -674,12 +674,20 @@
   color: #ffffff !important;
 }
 
-/* Badges, Chips & Pills */
+/* Badges, Chips & Pills (unboxed clean text / soft tint in Bauhaus) */
+
+[data-ui-mode="map3d"] .bento-meal-macro-pill {
+  border: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  padding: 0 2px !important;
+  border-radius: 0 !important;
+  color: #111111 !important;
+}
 
 [data-ui-mode="map3d"] .badge,
 [data-ui-mode="map3d"] .bento-chip,
 [data-ui-mode="map3d"] .bento-momentum-pill,
-[data-ui-mode="map3d"] .bento-meal-macro-pill,
 [data-ui-mode="map3d"] .dash-date-pill,
 [data-ui-mode="map3d"] .workout-day-pill,
 [data-ui-mode="map3d"] .workout-idx-pill,
@@ -688,13 +696,13 @@
 [data-ui-mode="map3d"] .progress-cal-day-pill,
 [data-ui-mode="map3d"] .progress-session-date-badge,
 [data-ui-mode="map3d"] .bmi-gauge-marker-pill {
-  border-radius: 0 !important;
-  border: 1.5px solid #111111 !important;
-  box-shadow: 2px 2px 0 #111111;
+  border-radius: 2px !important;
+  border: none !important;
+  box-shadow: none !important;
 }
 
 [data-ui-mode="map3d"] .badge {
-  background: #f6f4ee;
+  background: #f0ece1;
   color: #111111;
 }
 
@@ -721,6 +729,14 @@
 [data-ui-mode="map3d"] .bento-momentum-pill.is-done {
   background: #dcfce7 !important;
   color: #14532d !important;
+}
+
+[data-ui-mode="map3d"] .progress-synced-metrics-box,
+[data-ui-mode="map3d"] .progress-synced-metrics-bar {
+  border-radius: 0 !important;
+  border: 2px solid #111111 !important;
+  background: #f6f4ee !important;
+  box-shadow: 3px 3px 0 #111111 !important;
 }
 
 /* Inputs, Selects & Search Bars */
