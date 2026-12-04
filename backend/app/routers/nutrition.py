@@ -349,7 +349,7 @@ def get_swap_food_options(
     day_of_week: int = Query(..., ge=1, le=7),
     meal_type: Literal["Bữa Sáng", "Bữa Trưa", "Bữa Tối"] = Query(...),
     food_id: int = Query(..., gt=0),
-    limit: int = Query(default=5, ge=1, le=12),
+    limit: int = Query(default=5, ge=1, le=200),
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):

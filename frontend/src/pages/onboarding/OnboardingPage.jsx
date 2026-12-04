@@ -29,6 +29,7 @@ import {
 import {
   buildInitialFormData,
   buildSurveyPayload,
+  CONDITION_LABELS,
   formatBudgetTier,
   GOAL_MAP,
   LEVEL_MAP,
@@ -275,6 +276,12 @@ export default function OnboardingPage() {
 
   // Người dùng mới vừa hoàn thành khảo sát lần đầu -> hiện màn hình kết quả
   if (firstTimeResult) {
+    const selectedConditions =
+      firstTimeResult.medical_conditions ??
+      user?.constraints?.medical_conditions ??
+      formData.medical_conditions ??
+      [];
+
     return (
       <div className="app-shell">
         <main className="main-content" style={{ margin: "0 auto", width: "100%" }}>
@@ -380,18 +387,18 @@ export default function OnboardingPage() {
                   </div>
                 </div>
                 <div>
-                  <div className="info-item-label">Nhãn bài tập bị loại bỏ</div>
+                  <div className="info-item-label">Bệnh lý nền</div>
                   <div className="tag-list" style={{ marginTop: "6px" }}>
-                    {firstTimeResult.banned_exercise_tags?.length > 0 ? (
-                      firstTimeResult.banned_exercise_tags.map((tag) => (
-                        <span key={tag} className="badge badge-danger">
-                          {tag}
+                    {selectedConditions.length > 0 ? (
+                      selectedConditions.map((cond) => (
+                        <span key={cond} className="badge badge-danger">
+                          {CONDITION_LABELS[cond] || cond}
                         </span>
                       ))
                     ) : (
                       <span className="badge badge-success">
                         <CheckCircle2 size={14} />
-                        <span>Không có giới hạn bài tập</span>
+                        <span>Không có bệnh lý nền</span>
                       </span>
                     )}
                   </div>

@@ -950,13 +950,22 @@ def get_exercise_progress(
         weight_chart.append({"date": iso, "label": label, "max_weight_kg": w_val})
         volume_chart.append({"date": iso, "label": label, "total_volume_kg": v_val})
 
+    is_plank = "plank" in f"{ex_obj.name_en or ''} {ex_obj.name_vi or ''}".lower()
+    unit_short = "phút" if is_plank else "rep"
+    metric_label = "Thời gian giữ trung bình" if is_plank else "Rep trung bình"
+    next_step_hint = (
+        "tăng thêm thời gian giữ hoặc tăng nhẹ tạ."
+        if is_plank
+        else "thử thêm 1–2 rep hoặc tăng nhẹ tạ."
+    )
+
     rep_trend: Optional[Dict[str, Any]] = None
     if len(rep_chart) == 1:
         only = rep_chart[0]
         rep_trend = {
             "tone": "info",
             "message": (
-                f"Đã ghi nhận buổi đầu tiên ({only['avg_reps']} rep/set, "
+                f"Đã ghi nhận buổi đầu tiên ({only['avg_reps']} {unit_short}/set, "
                 f"tạ cao nhất {only['max_weight_kg']} kg). Hãy tiếp tục ghi nhận ở buổi tới để theo dõi xu hướng tăng tiến!"
             ),
         }
@@ -972,22 +981,22 @@ def get_exercise_progress(
                 "message": (
                     f"Tiến bộ tốt! Mức tạ cao nhất tăng +{weight_delta} kg "
                     f"(từ {prev_pt['max_weight_kg']} kg lên {curr_pt['max_weight_kg']} kg, "
-                    f"trung bình {curr_pt['avg_reps']} rep/set)."
+                    f"trung bình {curr_pt['avg_reps']} {unit_short}/set)."
                 ),
             }
         elif weight_delta == 0 and rep_delta > 0:
             rep_trend = {
                 "tone": "success",
                 "message": (
-                    f"Đang tăng tiến! Rep trung bình tăng +{rep_delta} rep/set "
-                    f"(từ {prev_pt['avg_reps']} lên {curr_pt['avg_reps']} rep/set ở mức tạ {curr_pt['max_weight_kg']} kg)."
+                    f"Đang tăng tiến! {metric_label} tăng +{rep_delta} {unit_short}/set "
+                    f"(từ {prev_pt['avg_reps']} lên {curr_pt['avg_reps']} {unit_short}/set ở mức tạ {curr_pt['max_weight_kg']} kg)."
                 ),
             }
         elif weight_delta < 0 or rep_delta < 0:
             rep_trend = {
                 "tone": "warning",
                 "message": (
-                    f"Nhẹ hơn buổi trước ({prev_pt['avg_reps']} → {curr_pt['avg_reps']} rep/set, "
+                    f"Nhẹ hơn buổi trước ({prev_pt['avg_reps']} → {curr_pt['avg_reps']} {unit_short}/set, "
                     f"tạ max {curr_pt['max_weight_kg']} kg) — hãy chú ý nghỉ hồi phục đủ giấc và dinh dưỡng nhé."
                 ),
             }
@@ -995,8 +1004,8 @@ def get_exercise_progress(
             rep_trend = {
                 "tone": "info",
                 "message": (
-                    f"Phong độ ổn định ở mức {curr_pt['avg_reps']} rep/set "
-                    f"({curr_pt['max_weight_kg']} kg) — buổi tới có thể thử thêm 1–2 rep hoặc tăng nhẹ tạ."
+                    f"Phong độ ổn định ở mức {curr_pt['avg_reps']} {unit_short}/set "
+                    f"({curr_pt['max_weight_kg']} kg) — buổi tới có thể {next_step_hint}"
                 ),
             }
 
@@ -1134,6 +1143,45 @@ def get_weekly_summary(
     }
 
 
+def _evaluate_fat_loss_weight_warning(
+    fitness_goal: Optional[str],
+    weights: List[float],
+) -> tuple[int, Optional[Dict[str, Any]]]:
+    """
+    Đếm số lần tăng cân liên tiếp tính tới lần ghi nhận gần nhất.
+    Nếu mục tiêu là 'fat_loss' và tăng cân >= 3 lần liên tiếp thì trả về cảnh báo;
+    nếu lần ghi nhận mới nhất giảm hoặc giữ nguyên thì chuỗi kết thúc và không còn cảnh báo.
+    """
+    consecutive_increases = 0
+    for idx in range(len(weights) - 1, 0, -1):
+        if weights[idx] > weights[idx - 1]:
+            consecutive_increases += 1
+        else:
+            break
+
+    if (fitness_goal or "").strip().lower() != "fat_loss" or consecutive_increases < 3:
+        return consecutive_increases, None
+
+    start_idx = len(weights) - 1 - consecutive_increases
+    from_weight = round(weights[start_idx], 1)
+    to_weight = round(weights[-1], 1)
+    total_gain = round(to_weight - from_weight, 1)
+
+    return consecutive_increases, {
+        "active": True,
+        "consecutive_increases": consecutive_increases,
+        "from_weight_kg": from_weight,
+        "to_weight_kg": to_weight,
+        "total_gain_kg": total_gain,
+        "title": f"Cảnh báo tăng cân {consecutive_increases} lần liên tiếp",
+        "message": (
+            f"Mục tiêu của bạn là Giảm mỡ (Fat Loss), nhưng cân nặng đã tăng "
+            f"{consecutive_increases} lần liên tiếp (+{total_gain} kg, từ {from_weight} kg lên {to_weight} kg). "
+            "Hãy kiểm tra lại lượng calo nạp vào, đồ ăn phụ/nước ngọt và độ đều đặn của các buổi tập."
+        ),
+    }
+
+
 @router.get("/weight-stats", summary="Thống kê và biểu đồ cân nặng theo từng buổi tập")
 def get_weight_stats(
     current_user: User = Depends(get_current_user),
@@ -1160,6 +1208,8 @@ def get_weight_stats(
             "min_weight_kg": None,
             "max_weight_kg": None,
             "total_entries": 0,
+            "consecutive_weight_increases": 0,
+            "fat_loss_weight_warning": None,
             "chart": [],
             "current_metrics": _build_user_metrics_snapshot(current_user),
         }
@@ -1183,6 +1233,10 @@ def get_weight_stats(
     starting = weights[0]
     total_change = round(latest - starting, 1) if len(weights) >= 2 else 0.0
     recent_change = round(latest - weights[-2], 1) if len(weights) >= 2 else None
+    consecutive_increases, fat_loss_weight_warning = _evaluate_fat_loss_weight_warning(
+        current_user.fitness_goal,
+        weights,
+    )
 
     return {
         "has_data": True,
@@ -1194,6 +1248,8 @@ def get_weight_stats(
         "min_weight_kg": min(weights),
         "max_weight_kg": max(weights),
         "total_entries": len(weights),
+        "consecutive_weight_increases": consecutive_increases,
+        "fat_loss_weight_warning": fat_loss_weight_warning,
         "chart": chart,
         "current_metrics": _build_user_metrics_snapshot(current_user),
     }

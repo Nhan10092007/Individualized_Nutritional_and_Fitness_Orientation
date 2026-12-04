@@ -96,10 +96,24 @@ function ExerciseDetailModalInner({
     ? INTENSITY_LABELS[exercise.intensity_level] || exercise.intensity_level
     : "-";
 
+  const isPlank = /\bplank\b/i.test(
+    String(exercise?.name_en || exercise?.name_vi || "")
+  );
+
   const maxAvgReps =
     progressData?.rep_chart?.length > 0
       ? Math.max(...progressData.rep_chart.map((pt) => Number(pt.avg_reps || 0)))
       : 0;
+
+  const repTrendMessage = progressData?.rep_trend?.message
+    ? isPlank
+      ? progressData.rep_trend.message
+          .replace(/Rep trung bình/g, "Thời gian giữ trung bình")
+          .replace(/rep\/set/gi, "phút/set")
+          .replace(/\bthử thêm 1–2 rep\b/gi, "tăng thêm thời gian giữ")
+          .replace(/\brep\b/gi, "phút")
+      : progressData.rep_trend.message
+    : "";
 
   return (
     <div className="card exercises-modal-card">
@@ -174,29 +188,34 @@ function ExerciseDetailModalInner({
                 </div>
               </div>
 
-              {/* Biểu đồ Tăng tiến Rep, Mức tạ & Volume */}
+              {/* Biểu đồ Tăng tiến Rep (hoặc Phút với Plank), Mức tạ & Volume */}
               {progressLoading ? (
                 <div className="ex-modal-empty-chart">
-                  Đang tải dữ liệu thống kê tiến độ, mức tạ và volume...
+                  {isPlank
+                    ? "Đang tải dữ liệu thống kê thời gian giữ và mức tạ..."
+                    : "Đang tải dữ liệu thống kê tiến độ, mức tạ và volume..."}
                 </div>
               ) : progressData?.has_data ? (
                 <>
-                  {progressData.rep_trend?.message && (
+                  {repTrendMessage && (
                     <div
-                      className={`ex-modal-trend-banner tone-${progressData.rep_trend.tone || "info"}`}
+                      className={`ex-modal-trend-banner tone-${progressData.rep_trend?.tone || "info"}`}
                     >
-                      {progressData.rep_trend.message}
+                      {repTrendMessage}
                     </div>
                   )}
 
-                  {/* Đồ thị 1: Rep trung bình / set */}
+                  {/* Đồ thị 1: Phút TB / Set (Plank) hoặc Rep TB / Set (bài thường) */}
                   <div className="ex-modal-chart-card">
                     <div className="ex-modal-chart-head">
                       <h3 className="ex-modal-chart-title">
-                        Biểu đồ Tăng tiến (Rep TB / Set)
+                        {isPlank
+                          ? "Biểu đồ Tăng tiến (Phút TB / Set)"
+                          : "Biểu đồ Tăng tiến (Rep TB / Set)"}
                       </h3>
                       <span className="ex-modal-chart-peak rep">
-                        TB cao nhất: {formatNumber(maxAvgReps)} rep/set
+                        TB cao nhất: {formatNumber(maxAvgReps)}{" "}
+                        {isPlank ? "phút/set" : "rep/set"}
                       </span>
                     </div>
                     <div className="ex-modal-chart-box">
@@ -220,15 +239,17 @@ function ExerciseDetailModalInner({
                             padding={{ left: 16, right: 16 }}
                           />
                           <YAxis
-                            allowDecimals={false}
-                            unit=" rep"
+                            allowDecimals={isPlank}
+                            unit={isPlank ? " phút" : " rep"}
                             tick={{ fontSize: 12, fill: "#64748b" }}
                             axisLine={{ stroke: "#cbd5e1" }}
-                            width={62}
+                            width={isPlank ? 68 : 62}
                           />
                           <Tooltip
                             formatter={(val, _name, item) => [
-                              `${formatNumber(val)} rep/set (Tạ max: ${formatNumber(
+                              `${formatNumber(val)} ${
+                                isPlank ? "phút/set" : "rep/set"
+                              } (Tạ max: ${formatNumber(
                                 item?.payload?.max_weight_kg
                               )} kg)`,
                               "Trung bình",
@@ -310,66 +331,70 @@ function ExerciseDetailModalInner({
                     </div>
                   </div>
 
-                  {/* Đồ thị 3: Volume theo ngày */}
-                  <div className="ex-modal-chart-card">
-                    <div className="ex-modal-chart-head">
-                      <h3 className="ex-modal-chart-title">
-                        Biểu đồ Volume (kg)
-                      </h3>
-                      <span className="ex-modal-chart-peak volume">
-                        Volume cao nhất: {formatNumber(progressData.max_volume_kg)} kg
-                      </span>
+                  {/* Đồ thị 3: Volume theo ngày (ẩn với Plank) */}
+                  {!isPlank && (
+                    <div className="ex-modal-chart-card">
+                      <div className="ex-modal-chart-head">
+                        <h3 className="ex-modal-chart-title">
+                          Biểu đồ Volume (kg)
+                        </h3>
+                        <span className="ex-modal-chart-peak volume">
+                          Volume cao nhất: {formatNumber(progressData.max_volume_kg)} kg
+                        </span>
+                      </div>
+                      <div className="ex-modal-chart-box">
+                        <ResponsiveContainer width="100%" height={220}>
+                          <AreaChart
+                            data={progressData.volume_chart || []}
+                            margin={{ top: 10, right: 16, left: 0, bottom: 8 }}
+                          >
+                            <defs>
+                              <linearGradient id="volumeFill" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="5%" stopColor="#2563eb" stopOpacity={0.25} />
+                                <stop offset="95%" stopColor="#2563eb" stopOpacity={0.02} />
+                              </linearGradient>
+                            </defs>
+                            <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                            <XAxis
+                              dataKey="label"
+                              tick={{ fontSize: 12, fill: "#64748b" }}
+                              axisLine={{ stroke: "#cbd5e1" }}
+                              tickMargin={10}
+                              padding={{ left: 16, right: 16 }}
+                            />
+                            <YAxis
+                              tick={{ fontSize: 12, fill: "#64748b" }}
+                              axisLine={{ stroke: "#cbd5e1" }}
+                              width={62}
+                            />
+                            <Tooltip
+                              formatter={(val) => [`${formatNumber(val)} kg`, "Tổng Volume"]}
+                              labelFormatter={(lbl, payload) =>
+                                payload?.[0]?.payload?.date || lbl
+                              }
+                            />
+                            <Area
+                              type="monotone"
+                              dataKey="total_volume_kg"
+                              stroke="#2563eb"
+                              strokeWidth={2.5}
+                              fill="url(#volumeFill)"
+                              dot={{ r: 4, fill: "#2563eb", strokeWidth: 2, stroke: "#fff" }}
+                              activeDot={{ r: 6 }}
+                            />
+                          </AreaChart>
+                        </ResponsiveContainer>
+                      </div>
                     </div>
-                    <div className="ex-modal-chart-box">
-                      <ResponsiveContainer width="100%" height={220}>
-                        <AreaChart
-                          data={progressData.volume_chart || []}
-                          margin={{ top: 10, right: 16, left: 0, bottom: 8 }}
-                        >
-                          <defs>
-                            <linearGradient id="volumeFill" x1="0" y1="0" x2="0" y2="1">
-                              <stop offset="5%" stopColor="#2563eb" stopOpacity={0.25} />
-                              <stop offset="95%" stopColor="#2563eb" stopOpacity={0.02} />
-                            </linearGradient>
-                          </defs>
-                          <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                          <XAxis
-                            dataKey="label"
-                            tick={{ fontSize: 12, fill: "#64748b" }}
-                            axisLine={{ stroke: "#cbd5e1" }}
-                            tickMargin={10}
-                            padding={{ left: 16, right: 16 }}
-                          />
-                          <YAxis
-                            tick={{ fontSize: 12, fill: "#64748b" }}
-                            axisLine={{ stroke: "#cbd5e1" }}
-                            width={62}
-                          />
-                          <Tooltip
-                            formatter={(val) => [`${formatNumber(val)} kg`, "Tổng Volume"]}
-                            labelFormatter={(lbl, payload) =>
-                              payload?.[0]?.payload?.date || lbl
-                            }
-                          />
-                          <Area
-                            type="monotone"
-                            dataKey="total_volume_kg"
-                            stroke="#2563eb"
-                            strokeWidth={2.5}
-                            fill="url(#volumeFill)"
-                            dot={{ r: 4, fill: "#2563eb", strokeWidth: 2, stroke: "#fff" }}
-                            activeDot={{ r: 6 }}
-                          />
-                        </AreaChart>
-                      </ResponsiveContainer>
-                    </div>
-                  </div>
+                  )}
                 </>
               ) : (
                 <div className="ex-modal-empty-chart">
                   Chưa có dữ liệu tập luyện cho bài tập này. Hãy ghi nhận buổi
-                  tập trong trang <strong>Tiến độ</strong> để theo dõi biểu đồ tăng tiến,
-                  mức tạ và volume.
+                  tập trong trang <strong>Tiến độ</strong> để theo dõi{" "}
+                  {isPlank
+                    ? "biểu đồ thời gian giữ (phút) và mức tạ."
+                    : "biểu đồ tăng tiến, mức tạ và volume."}
                 </div>
               )}
             </div>
@@ -412,9 +437,11 @@ function ExerciseDetailModalInner({
                           <span className="badge">
                             Tạ max: {formatNumber(entry.max_weight_kg)} kg
                           </span>
-                          <span className="badge">
-                            Volume: {formatNumber(entry.total_volume_kg)} kg
-                          </span>
+                          {!isPlank && (
+                            <span className="badge">
+                              Volume: {formatNumber(entry.total_volume_kg)} kg
+                            </span>
+                          )}
                         </div>
                       </div>
 
@@ -423,8 +450,8 @@ function ExerciseDetailModalInner({
                           <tr>
                             <th>Set</th>
                             <th>Mức tạ</th>
-                            <th>Số reps</th>
-                            <th>Volume</th>
+                            <th>{isPlank ? "Thời gian" : "Số reps"}</th>
+                            {!isPlank && <th>Volume</th>}
                           </tr>
                         </thead>
                         <tbody>
@@ -432,8 +459,14 @@ function ExerciseDetailModalInner({
                             <tr key={s.set_number}>
                               <td>Hiệp {s.set_number}</td>
                               <td>{formatNumber(s.weight_kg)} kg</td>
-                              <td>{s.reps} lần</td>
-                              <td>{formatNumber(s.volume_kg)} kg</td>
+                              <td>
+                                {isPlank
+                                  ? `${formatNumber(s.reps)} phút`
+                                  : `${s.reps} lần`}
+                              </td>
+                              {!isPlank && (
+                                <td>{formatNumber(s.volume_kg)} kg</td>
+                              )}
                             </tr>
                           ))}
                         </tbody>
