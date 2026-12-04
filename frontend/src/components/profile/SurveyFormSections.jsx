@@ -1,3 +1,4 @@
+import { Info } from "lucide-react";
 import {
   GOAL_OPTIONS,
   LEVEL_OPTIONS,
@@ -24,7 +25,7 @@ export function BiometricsFields({ formData, onUpdateField }) {
     <div className="form-stack">
       <div className="form-group">
         <label className="form-label">Giới tính sinh học</label>
-        <div className="option-grid">
+        <div className="option-grid option-grid-compact">
           <button
             type="button"
             className={
@@ -35,7 +36,6 @@ export function BiometricsFields({ formData, onUpdateField }) {
             onClick={() => onUpdateField("gender", "male")}
           >
             <span className="option-title">Nam</span>
-            <span className="option-desc">Áp dụng công thức tính chỉ số cho nam</span>
           </button>
           <button
             type="button"
@@ -47,15 +47,14 @@ export function BiometricsFields({ formData, onUpdateField }) {
             onClick={() => onUpdateField("gender", "female")}
           >
             <span className="option-title">Nữ</span>
-            <span className="option-desc">Áp dụng công thức tính chỉ số cho nữ</span>
           </button>
         </div>
       </div>
 
-      <div className="form-row">
+      <div className="form-row form-row-3">
         <div className="form-group">
           <label className="form-label" htmlFor="onb-age">
-            Tuổi (10 - 70)
+            Tuổi
           </label>
           <input
             id="onb-age"
@@ -71,7 +70,7 @@ export function BiometricsFields({ formData, onUpdateField }) {
 
         <div className="form-group">
           <label className="form-label" htmlFor="onb-height">
-            Chiều cao (cm, từ 125 - 200)
+            Chiều cao (cm)
           </label>
           <input
             id="onb-height"
@@ -85,23 +84,23 @@ export function BiometricsFields({ formData, onUpdateField }) {
             required
           />
         </div>
-      </div>
 
-      <div className="form-group">
-        <label className="form-label" htmlFor="onb-weight">
-          Cân nặng hiện tại (kg, từ 35 - 150)
-        </label>
-        <input
-          id="onb-weight"
-          type="number"
-          step="0.5"
-          className="form-input"
-          min={35}
-          max={150}
-          value={formData.weight_kg}
-          onChange={(e) => onUpdateField("weight_kg", e.target.value)}
-          required
-        />
+        <div className="form-group">
+          <label className="form-label" htmlFor="onb-weight">
+            Cân nặng (kg)
+          </label>
+          <input
+            id="onb-weight"
+            type="number"
+            step="0.5"
+            className="form-input"
+            min={35}
+            max={150}
+            value={formData.weight_kg}
+            onChange={(e) => onUpdateField("weight_kg", e.target.value)}
+            required
+          />
+        </div>
       </div>
     </div>
   );
@@ -112,7 +111,7 @@ export function GoalFields({ formData, onUpdateField }) {
     <div className="form-stack">
       <div className="form-group">
         <label className="form-label">Mục tiêu chính của bạn</label>
-        <div className="option-grid">
+        <div className="option-grid option-grid-3">
           {GOAL_OPTIONS.map((opt) => (
             <button
               key={opt.value}
@@ -133,7 +132,7 @@ export function GoalFields({ formData, onUpdateField }) {
 
       <div className="form-group">
         <label className="form-label">Trình độ tập luyện hiện tại</label>
-        <div className="option-grid">
+        <div className="option-grid option-grid-3">
           {LEVEL_OPTIONS.map((opt) => (
             <button
               key={opt.value}
@@ -164,9 +163,9 @@ export function ScheduleHealthFields({
     <div className="form-stack">
       <div className="form-group">
         <label className="form-label">
-          Số ngày rảnh có thể tập mỗi tuần
+          Số ngày tập mỗi tuần
         </label>
-        <div className="option-grid">
+        <div className="option-grid option-grid-3">
           {TRAINING_FREQUENCY_OPTIONS.map((opt) => {
             const selected = formData.available_days.length === opt.daysCount;
             return (
@@ -184,7 +183,7 @@ export function ScheduleHealthFields({
         </div>
         {![3, 4, 6].includes(formData.available_days.length) && (
           <span className="field-error">
-            Vui lòng chọn 3 ngày rảnh, 4 ngày rảnh hoặc 6 ngày rảnh mỗi tuần (hiện tại:{" "}
+            Vui lòng chọn 3 ngày, 4 ngày hoặc 6 ngày mỗi tuần (hiện tại:{" "}
             {formData.available_days.length} ngày).
           </span>
         )}
@@ -192,7 +191,7 @@ export function ScheduleHealthFields({
 
       <div className="form-group">
         <label className="form-label" htmlFor="onb-duration">
-          Thời lượng mỗi buổi tập (30 - 120 phút)
+          Thời lượng / buổi (phút)
         </label>
         <input
           id="onb-duration"
@@ -229,16 +228,19 @@ export function ScheduleHealthFields({
           {MEDICAL_OPTIONS.map((cond) => {
             const checked = formData.medical_conditions.includes(cond.value);
             return (
-              <label key={cond.value} className="checkbox-item">
+              <label key={cond.value} className="checkbox-item checkbox-item-has-tooltip">
                 <input
                   type="checkbox"
                   checked={checked}
                   onChange={() => onToggleCondition(cond.value)}
                 />
-                <div>
-                  <div className="option-title">{cond.title}</div>
-                  <div className="option-desc">{cond.desc}</div>
-                </div>
+                <span className="condition-title-row">
+                  <span className="option-title">{cond.title}</span>
+                  <Info size={14} className="condition-info-icon" aria-hidden="true" />
+                </span>
+                <span className="condition-tooltip" role="tooltip">
+                  {cond.desc}
+                </span>
               </label>
             );
           })}
@@ -253,7 +255,7 @@ export function BudgetFields({ formData, onUpdateField }) {
     <div className="form-stack">
       <div className="form-group">
         <label className="form-label" htmlFor="onb-budget">
-          Ngân sách ăn uống mỗi ngày (VNĐ, tối thiểu 80.000 VNĐ)
+          Ngân sách ăn uống mỗi ngày (VNĐ)
         </label>
         <input
           id="onb-budget"
@@ -265,12 +267,9 @@ export function BudgetFields({ formData, onUpdateField }) {
           onChange={(e) => onUpdateField("daily_budget_vnd", e.target.value)}
           required
         />
-        <span className="form-hint">
-          Hệ thống phân nhóm từ 80.000 – 100.000 VNĐ hoặc trên 100.000 VNĐ. Nếu ngân sách chưa đủ ngưỡng calo an toàn (BMR / Hard Floor), hệ thống sẽ tự động gợi ý số tiền cần bổ sung.
-        </span>
       </div>
 
-      <div className="option-grid">
+      <div className="option-grid option-grid-4">
         {[80000, 100000, 120000, 150000].map((preset) => (
           <button
             key={preset}
