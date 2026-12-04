@@ -16,6 +16,7 @@ from sqlalchemy import and_, func, tuple_
 from sqlalchemy.orm import Session
 
 from app.algorithms.plan_adjuster import (
+    get_effective_energy_bounds,
     recalculate_user_energy_targets,
     rescale_meal_plan_for_user,
 )
@@ -164,6 +165,8 @@ def _sync_user_metrics_from_latest_weight(db: Session, current_user: User) -> bo
         return False
 
     latest_weight = round(float(latest_row[0]), 1)
+    prev_eff_floor, prev_eff_target = get_effective_energy_bounds(current_user)
+
     if latest_weight > 0:
         current_user.weight_kg = latest_weight
         if current_user.height_cm and current_user.height_cm > 0:
@@ -171,7 +174,13 @@ def _sync_user_metrics_from_latest_weight(db: Session, current_user: User) -> bo
             current_user.bmi = round(latest_weight / (height_m * height_m), 1)
 
     if recalculate_user_energy_targets(current_user, latest_weight):
-        rescale_meal_plan_for_user(db, current_user)
+        new_eff_floor, new_eff_target = get_effective_energy_bounds(current_user)
+        if abs(new_eff_target - prev_eff_target) >= 1.0 or abs(new_eff_floor - prev_eff_floor) >= 1.0:
+            rescale_meal_plan_for_user(
+                db,
+                current_user,
+                allow_regenerate_on_budget_overflow=True,
+            )
         return True
     return latest_weight > 0
 

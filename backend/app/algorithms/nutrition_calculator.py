@@ -28,20 +28,45 @@ WHO_SAT_FAT_MAX_PCT = 10.0  # WHO: chất béo bão hòa < 10%
 PROTEIN_CORE_KEYWORDS = (
     "thịt bò",
     "bắp bò",
+    "thịt bê",
+    "thịt dê",
     "ức gà",
+    "lườn gà",
     "đùi gà",
     "cánh gà",
     "thịt gà",
+    "thịt vịt",
     "thịt heo",
+    "thịt lợn nạc",
     "sườn non",
     "ba chỉ",
     "nạc dăm",
+    "giò lụa",
+    "chả lụa",
+    "đùi ếch",
     "tôm",
     "cá thu",
     "cá hồi",
     "cá basa",
     "cá điêu hồng",
+    "cá rô phi",
+    "cá lóc",
+    "cá chép",
+    "cá mòi",
+    "cá ngừ",
+    "cá nục",
+    "cá rô đồng",
+    "cá trắm",
+    "mực",
+    "cua bể",
+    "cua ghẹ",
+    "lươn đồng",
+    "đậu hũ",
+    "lòng trắng trứng",
     "trứng gà",
+    "trứng vịt",
+    "trứng chim cút",
+    "trứng cá",
 )
 CARB_CORE_KEYWORDS = (
     "cơm trắng",
@@ -49,23 +74,53 @@ CARB_CORE_KEYWORDS = (
     "yến mạch",
     "bánh mì sandwich",
     "bánh mì",
-    "khoai lang",
+    "bánh phở",
     "bún",
+    "mỳ sợi",
+    "miến dong",
+    "khoai lang",
+    "khoai tây",
+    "khoai môn",
+    "khoai sọ",
+    "khoai mỡ",
+    "bắp ngọt",
+    "ngô ngọt",
+    "ngô nếp",
 )
+SWAP_ONLY_CARB_KEYWORDS = (
+    "củ ấu",
+    "củ dong",
+    "củ từ",
+    "củ sắn",
+    "khoai nước",
+    "khoai riềng",
+)
+SWAP_ONLY_VEGGIE_KEYWORDS = ("hành tây",)
+SWAP_ONLY_FAT_KEYWORDS = ("dầu hạt bông",)
+SWAP_ONLY_SIDE_KEYWORDS = ("sữa đặc", "sữa dê")
+MAIN_MEAL_AVOID_SOLE_VEG_KEYWORDS = ("cà chua", "cà rốt")
 RAW_GRAIN_KEYWORDS = (
     "gạo tẻ",
     "gạo nếp",
     "gạo lứt",
     "gạo thơm",
     "gạo trắng",
+    "hạt kê",
 )
 FAT_CORE_KEYWORDS = (
     "bơ đậu phộng",
     "bơ sáp",
     "bơ trái",
+    "phô mai",
     "dầu oliu",
     "dầu ô-liu",
     "dầu ăn",
+    "dầu cám gạo",
+    "dầu đậu nành",
+    "dầu mè",
+    "dầu ngô",
+    "dầu đậu phộng",
+    "dầu hạt bông",
     "hạt điều",
     "hạnh nhân",
     "óc chó",
@@ -80,23 +135,119 @@ VEGGIE_CORE_KEYWORDS = (
     "bông cải",
     "cà chua",
     "cà rốt",
+    "cà tím",
     "dưa leo",
     "dưa chuột",
+    "bầu tươi",
     "bí xanh",
     "bí đao",
     "bí đỏ",
     "xà lách",
     "nấm ",
     "giá đỗ",
+    "đậu cô ve quả",
+    "hành tây",
+    "mướp đắng",
+    "khổ qua",
+    "ớt chuông",
+)
+SIDE_DAIRY_KEYWORDS = (
+    "sữa tươi",
+    "sữa bò tươi",
+    "sữa dê tươi",
+    "sữa đậu nành",
+    "sữa chua",
+    "sữa đặc",
+)
+SIDE_FRUIT_KEYWORDS = (
+    "chuối",
+    "táo tây",
+    "dưa hấu",
+    "cam sành",
+    "ổi tươi",
+    "đu đủ",
+    "thanh long",
+    "xoài chín",
+    "bưởi tươi",
+    "chôm chôm",
+    "dâu tây",
+    "dứa tây",
+    "lê tươi",
+    "nhãn tươi",
+    "nho ngọt",
+    "kiwi",
+)
+SIDE_SWEET_KEYWORDS = (
+    "bánh bích cốt",
+    "bánh quy",
+    "bánh đậu xanh",
+    "bánh kem xốp",
+    "bánh khảo",
+    "bánh quế",
+    "sô cô la thanh",
+)
+SIDE_CORE_KEYWORDS = SIDE_DAIRY_KEYWORDS + SIDE_FRUIT_KEYWORDS + SIDE_SWEET_KEYWORDS
+EXCLUDED_FOOD_KEYWORDS = (
+    "gạo tẻ",
+    "gạo nếp",
+    "gạo lứt",
+    "gạo thơm",
+    "gạo trắng",
+    "hạt kê",
+    "bột mì",
+    "bột gạo",
+    "bột sắn dây",
+    "bột cà ri",
+    "bột ca cao",
+    "tinh bột nghệ",
+    "bánh đa nem",
+    "hạt khô",
+    "cùi dừa",
+    "váng đậu",
+    "đậu tương",
+    "củ sắn dây",
+    "sữa bột",
+    "mỡ lợn",
+    "bơ thực vật",
+    "margarine",
+    "bơ lạt động vật",
+    "dầu dừa",
+    "chanh tươi",
+    "ngao biển",
+    "lòng đỏ trứng",
+    "đường cát",
+    "đường kính",
+    "kẹo vừng",
+    "mật ong",
+    "gừng",
+    "tiêu đen",
+    "ớt khô",
+    "riềng tươi",
+    "nước tương",
+    "tương nếp",
+    "nước mắm",
+    "tương ớt",
+    "xì dầu",
+    "mayonnaise",
+    "bia ",
+    "cocktail",
+    "nước ngọt",
+    "nước cam",
+    "nước dừa",
+    "nước quít",
+    "nước dứa",
+    "rượu",
 )
 NON_VEGGIE_KEYWORDS = (
     "sữa",
     "bơ",
+    "phô mai",
     "hạt",
     "lạc",
     "đậu phộng",
     "dầu",
-    "phô mai",
+    "bánh ",
+    "sô cô la",
     "dưa hấu",
     "cam ",
     "ổi",
@@ -105,9 +256,17 @@ NON_VEGGIE_KEYWORDS = (
     "xoài",
     "táo",
     "chuối",
+    "bưởi",
+    "chôm chôm",
+    "dâu tây",
+    "dứa tây",
+    "lê tươi",
+    "nhãn tươi",
+    "nho ngọt",
+    "kiwi",
 )
 
-# Phân loại đạm theo mục tiêu & bệnh lý nền (Edge Case 7)
+# Phân loại đạm, chất béo & đồ phụ theo mục tiêu & bệnh lý nền (Edge Case 7)
 HYPERTENSION_AVOID_PRO_KEYWORDS = (
     "ba chỉ",
     "ba rọi",
@@ -117,35 +276,138 @@ HYPERTENSION_AVOID_PRO_KEYWORDS = (
     "có da",
     "thịt heo xay",
     "thịt bò xay",
+    "thịt vịt",
+    "giò lụa",
+    "chả lụa",
+    "đậu hũ chiên",
+    "trứng vịt lộn",
+    "trứng cá",
 )
 FAT_LOSS_AVOID_PRO_KEYWORDS = (
     "ba chỉ",
     "ba rọi",
     "sườn non",
     "cánh gà",
+    "thịt vịt",
+    "giò lụa",
+    "chả lụa",
+    "đậu hũ chiên",
+)
+HYPERTENSION_AVOID_FAT_KEYWORDS = ("phô mai",)
+SWEET_AND_SUGARY_SIDE_KEYWORDS = SIDE_SWEET_KEYWORDS + ("sữa đặc", "sữa chua có đường")
+SPECIALTY_PRO_KEYWORDS = (
+    "trứng vịt",
+    "trứng chim cút",
+    "trứng cá",
+    "đùi ếch",
+    "lươn đồng",
+    "thịt dê",
+    "thịt vịt",
+    "giò lụa",
+    "chả lụa",
 )
 
 # Từ khóa ghép món tự nhiên theo ẩm thực Việt Nam (Edge Case 6)
-BREAKFAST_CARB_KEYWORDS = ("bánh mì sandwich", "bánh mì", "yến mạch", "khoai lang", "bún")
-MAIN_MEAL_CARB_KEYWORDS = ("cơm trắng", "cơm", "khoai lang", "bún")
+BREAKFAST_CARB_KEYWORDS = (
+    "bánh mì sandwich",
+    "bánh mì",
+    "yến mạch",
+    "bánh phở",
+    "bún",
+    "mỳ sợi",
+    "miến dong",
+    "khoai lang",
+    "khoai tây",
+    "ngô nếp",
+    "bắp ngọt",
+)
+MAIN_MEAL_CARB_KEYWORDS = (
+    "cơm trắng",
+    "cơm",
+    "bánh phở",
+    "bún",
+    "mỳ sợi",
+    "miến dong",
+    "khoai lang",
+    "khoai tây",
+    "khoai môn",
+    "khoai sọ",
+    "khoai mỡ",
+    "ngô nếp",
+    "bắp ngọt",
+)
 STAPLE_RICE_KEYWORDS = ("cơm trắng", "cơm")
+NOODLE_CARB_KEYWORDS = ("bún", "bánh phở", "mỳ sợi", "miến dong")
+PHO_CARB_KEYWORDS = ("bánh phở",)
+PHO_PRO_KEYWORDS = ("thịt bò", "bắp bò", "ức gà", "lườn gà", "thịt gà")
 
-BREAD_PRO_KEYWORDS = ("trứng gà", "trứng", "ức gà", "thịt heo nạc thăn", "thịt bò thăn")
+BREAD_PRO_KEYWORDS = ("trứng gà", "trứng", "ức gà", "lườn gà", "thịt heo nạc thăn", "thịt lợn nạc", "thịt bò thăn", "giò lụa")
 BREAD_VEGGIE_KEYWORDS = ("dưa leo", "dưa chuột", "cà chua", "xà lách")
-BREAD_FAT_KEYWORDS = ("bơ đậu phộng", "bơ sáp", "bơ trái", "dầu oliu", "dầu ô-liu")
+BREAD_FAT_KEYWORDS = ("bơ đậu phộng", "bơ sáp", "bơ trái", "phô mai", "dầu oliu", "dầu ô-liu")
 
-OATS_PRO_KEYWORDS = ("trứng gà", "trứng", "ức gà")
+OATS_PRO_KEYWORDS = ("trứng gà", "trứng", "ức gà", "lườn gà")
 OATS_FAT_KEYWORDS = ("bơ đậu phộng", "hạt điều", "bơ sáp", "bơ trái")
 
-POTATO_PRO_KEYWORDS = ("trứng gà", "trứng", "ức gà", "thịt heo nạc thăn", "tôm")
+POTATO_PRO_KEYWORDS = ("trứng gà", "trứng", "ức gà", "lườn gà", "thịt heo nạc thăn", "thịt lợn nạc", "tôm", "đậu hũ")
 POTATO_VEGGIE_KEYWORDS = ("súp lơ", "bông cải", "dưa leo", "dưa chuột", "cà chua", "xà lách")
-POTATO_FAT_KEYWORDS = ("dầu oliu", "dầu ô-liu", "bơ sáp", "bơ trái", "hạt điều")
+POTATO_FAT_KEYWORDS = ("bơ sáp", "bơ trái", "hạt điều", "hạnh nhân", "bơ đậu phộng", "lạc")
 
-BUN_PRO_KEYWORDS = ("thịt bò", "bắp bò", "thịt heo", "ức gà", "tôm")
-BUN_VEGGIE_KEYWORDS = ("giá đỗ", "xà lách", "dưa leo", "dưa chuột", "cà chua", "rau muống")
-OLIVE_OIL_KEYWORDS = ("dầu oliu", "dầu ô-liu", "dầu ăn")
-MAIN_MEAL_FAT_KEYWORDS = ("dầu oliu", "dầu ô-liu", "dầu ăn", "hạt điều", "bơ sáp", "bơ trái")
-FISH_KEYWORDS = ("cá ",)
+BUN_PRO_KEYWORDS = (
+    "thịt bò",
+    "bắp bò",
+    "thịt heo",
+    "thịt lợn nạc",
+    "ức gà",
+    "lườn gà",
+    "tôm",
+    "mực",
+    "cá lóc",
+    "cá rô phi",
+    "đậu hũ",
+)
+BUN_VEGGIE_KEYWORDS = ("giá đỗ", "xà lách", "dưa leo", "dưa chuột", "cà chua", "rau muống", "cải ngọt", "cải thìa", "hành tây")
+OLIVE_OIL_KEYWORDS = (
+    "dầu oliu",
+    "dầu ô-liu",
+    "dầu ăn",
+    "dầu cám gạo",
+    "dầu đậu nành",
+    "dầu mè",
+    "dầu ngô",
+    "dầu đậu phộng",
+    "dầu hạt bông",
+)
+MAIN_MEAL_FAT_KEYWORDS = (
+    "dầu oliu",
+    "dầu ô-liu",
+    "dầu ăn",
+    "dầu cám gạo",
+    "dầu đậu nành",
+    "dầu mè",
+    "dầu ngô",
+    "dầu đậu phộng",
+    "hạt điều",
+    "bơ sáp",
+    "bơ trái",
+)
+FISH_KEYWORDS = ("cá ", "mực", "tôm", "cua ")
+ALL_SLOT_ROLES = ("carb", "protein", "veggie", "fat", "side")
+
+
+def get_side_subgroup(food_name: str) -> str:
+    """Phân nhóm con cho vai trò Tráng miệng & Sữa: dairy | fruit | sweet."""
+    low = (food_name or "").lower()
+    if _matches_any(low, SIDE_DAIRY_KEYWORDS):
+        return "dairy"
+    if _matches_any(low, SIDE_SWEET_KEYWORDS):
+        return "sweet"
+    return "fruit"
+
+
+def is_whole_egg(food_name: str) -> bool:
+    """True nếu là trứng nguyên quả (gà/vịt/cút/lộn), loại trừ lòng trắng trứng và trứng cá."""
+    low = (food_name or "").lower()
+    return "trứng" in low and "lòng trắng" not in low and "trứng cá" not in low
 
 
 def format_budget_warning(extra_vnd: float) -> str:
@@ -153,6 +415,16 @@ def format_budget_warning(extra_vnd: float) -> str:
     amount = max(1, int(math.ceil(extra_vnd)))
     formatted = f"{amount:,}".replace(",", ".")
     return f"Bạn nên thêm {formatted} VNĐ để đảm bảo đủ lượng calories cần thiết cho 1 ngày."
+
+
+def format_swap_budget_warning(extra_vnd: float) -> str:
+    """Thông báo khi ngày ăn vượt ngân sách do lựa chọn món hiện tại (không phải do sàn calo BMR)."""
+    amount = max(1, int(math.ceil(extra_vnd)))
+    formatted = f"{amount:,}".replace(",", ".")
+    return (
+        f"Ngày này đang vượt ngân sách {formatted} VNĐ do lựa chọn món hiện tại. "
+        "Bạn có thể đổi sang món tiết kiệm hơn hoặc tăng ngân sách trong Hồ sơ."
+    )
 
 
 def _matches_any(name: str, keywords: Tuple[str, ...]) -> bool:
@@ -168,20 +440,34 @@ def estimate_sat_fat_ratio(food_name: str) -> float:
     low = food_name.lower()
     if any(kw in low for kw in ("dầu oliu", "dầu ô-liu", "bơ sáp", "bơ trái")):
         return 0.14
+    if any(kw in low for kw in ("dầu cám gạo", "dầu đậu nành", "dầu mè", "dầu ngô", "dầu đậu phộng", "dầu hạt bông", "dầu ăn")):
+        return 0.16
+    if "sữa đậu nành" in low or "đậu hũ trắng" in low:
+        return 0.15
+    if "đậu hũ chiên" in low or "đậu hũ" in low:
+        return 0.22
     if any(kw in low for kw in ("hạt điều", "hạnh nhân", "óc chó")):
         return 0.18
     if any(kw in low for kw in ("bơ đậu phộng", "đậu phộng", "lạc")):
         return 0.20
-    if any(kw in low for kw in ("cá ", "tôm")):
+    if any(kw in low for kw in ("cá ", "tôm", "mực", "cua ", "đùi ếch", "lươn")):
         return 0.23
-    if "ức gà" in low:
+    if any(kw in low for kw in ("ức gà", "lườn gà", "thịt bê", "lòng trắng")):
         return 0.28
-    if any(kw in low for kw in ("đùi gà", "cánh gà", "trứng")):
+    if any(kw in low for kw in ("đùi gà", "cánh gà", "trứng gà")):
         return 0.31
-    if any(kw in low for kw in ("ba chỉ", "ba rọi", "sườn non", "thịt heo xay", "thịt bò xay")):
+    if any(kw in low for kw in ("trứng vịt", "trứng chim cút", "trứng cá")):
+        return 0.33
+    if any(kw in low for kw in ("ba chỉ", "ba rọi", "sườn non", "thịt heo xay", "thịt bò xay", "thịt vịt", "giò lụa", "chả lụa")):
         return 0.41
-    if any(kw in low for kw in ("thịt bò", "bắp bò", "thịt heo", "nạc dăm")):
+    if any(kw in low for kw in ("thịt bò", "bắp bò", "thịt heo", "thịt lợn", "nạc dăm", "thịt dê")):
         return 0.36
+    if any(kw in low for kw in ("phô mai", "sữa tươi", "sữa bò", "sữa dê", "sữa chua", "sữa đặc")):
+        return 0.60
+    if any(kw in low for kw in ("sô cô la", "bánh kem xốp")):
+        return 0.55
+    if any(kw in low for kw in ("bánh quy", "bánh bích cốt", "bánh đậu xanh", "bánh khảo", "bánh quế")):
+        return 0.38
     return 0.25
 
 
@@ -196,6 +482,17 @@ def build_unit_hint(food_name: str, grams: float) -> str:
     Quy đổi đơn vị đời thực song song với gam & làm rõ sống/chín (Edge Case 1).
     """
     low = food_name.lower()
+    if "lòng trắng trứng" in low:
+        whites = max(1, int(round(grams / 35.0)))
+        return f"~{whites} lòng trắng (cân sống)"
+    if "trứng vịt" in low:
+        eggs = max(1, int(round(grams / 70.0)))
+        return f"~{eggs} quả ({'đã luộc chín' if 'lộn' in low else 'cân sống'})"
+    if "trứng chim cút" in low:
+        eggs = max(1, int(round(grams / 10.0)))
+        return f"~{eggs} quả cút (cân sống)"
+    if "trứng cá" in low:
+        return "cân sống trước khi nấu"
     if "trứng" in low:
         eggs = max(1, int(round(grams / 50.0)))
         return f"~{eggs} quả (cân sống)"
@@ -210,9 +507,19 @@ def build_unit_hint(food_name: str, grams: float) -> str:
         return f"~{_fmt_vi_num(loaves)} ổ (ăn liền)"
     if "yến mạch" in low:
         return "cân khô trước khi nấu"
-    if "bún" in low:
-        return "bún tươi (đã chín)"
-    if any(kw in low for kw in ("dầu oliu", "dầu ô-liu")):
+    if any(kw in low for kw in ("mỳ sợi khô", "miến dong khô")):
+        return "cân khô trước khi nấu"
+    if any(kw in low for kw in ("bún", "bánh phở")):
+        return "đã trụng/tươi (ăn liền)"
+    if "ngô nếp luộc" in low:
+        return "đã luộc chín"
+    if "đậu hũ" in low:
+        blocks = max(0.5, round((grams / 100.0) * 2.0) / 2.0)
+        return f"~{_fmt_vi_num(blocks)} bìa"
+    if "phô mai" in low:
+        slices = max(1, int(round(grams / 15.0)))
+        return f"~{slices} miếng/lát"
+    if "dầu " in low:
         tsp = max(1.0, round(grams / 5.0, 1))
         return f"~{_fmt_vi_num(tsp)} muỗng cà phê (dùng chế biến)"
     if "bơ đậu phộng" in low:
@@ -227,16 +534,35 @@ def build_unit_hint(food_name: str, grams: float) -> str:
     if "hạt điều" in low:
         nuts = max(5, int(round(grams / 1.5)))
         return f"~{nuts} hạt"
+    if "sữa chua" in low:
+        cups = max(1, int(round(grams / 100.0)))
+        return f"~{cups} hũ (ăn liền)"
+    if "sữa đặc" in low:
+        tbsp = max(1, int(round(grams / 15.0)))
+        return f"~{tbsp} muỗng canh"
+    if "sữa " in low:
+        return f"~{int(round(grams))} ml (uống liền)"
+    if "chuối" in low:
+        pieces = max(1, int(round(grams / 100.0)))
+        return f"~{pieces} quả (ăn liền)"
+    if _matches_any(low, SIDE_FRUIT_KEYWORDS):
+        return "trái cây tươi (ăn liền)"
+    if _matches_any(low, SIDE_SWEET_KEYWORDS):
+        return "khẩu phần ăn nhẹ"
     if any(kw in low for kw in ("luộc", "áp chảo", "nướng", "chín", "rang")):
         return "đã chế biến chín"
-    if any(kw in low for kw in VEGGIE_CORE_KEYWORDS):
+    if _matches_any(low, VEGGIE_CORE_KEYWORDS):
         return "cân tươi trước khi chế biến"
-    if any(kw in low for kw in ("khoai", "thịt", "bò", "gà", "heo", "sườn", "cá ", "tôm")):
+    if any(kw in low for kw in ("khoai", "bắp", "ngô", "thịt", "bò", "gà", "heo", "lợn", "bê", "dê", "vịt", "ếch", "lươn", "giò", "sườn", "cá ", "tôm", "mực", "cua ")):
         return "cân sống trước khi nấu"
     return "định lượng tham khảo"
 
 
-def build_dietary_notes(fitness_goal: Optional[str], medical_conditions: List[str]) -> List[str]:
+def build_dietary_notes(
+    fitness_goal: Optional[str],
+    medical_conditions: List[str],
+    target_calories: Optional[float] = None,
+) -> List[str]:
     """Tạo ghi chú dinh dưỡng minh bạch theo hồ sơ cá nhân & chuẩn Viện Dinh Dưỡng."""
     notes: List[str] = []
     conds = {c.strip().lower() for c in (medical_conditions or [])}
@@ -250,6 +576,10 @@ def build_dietary_notes(fitness_goal: Optional[str], medical_conditions: List[st
     if goal == "fat_loss":
         notes.append(
             "Mục tiêu giảm mỡ: ưu tiên nguồn đạm nạc ít béo bão hòa để kiểm soát tổng chất béo < 30%."
+        )
+    if target_calories is not None and float(target_calories) > 3500.0:
+        notes.append(
+            "Nhu cầu năng lượng của bạn khá cao (> 3.500 kcal/ngày): thực đơn 3 bữa chính đã được tối ưu ở mức khẩu phần dễ ăn; bạn có thể bổ sung thêm 1–2 bữa phụ nhẹ (sữa, chuối, yến mạch hoặc các loại hạt) để đạt đủ tổng calo mà không bị quá no."
         )
     notes.append(
         "Cân đối theo khuyến nghị Viện Dinh Dưỡng TP.HCM & WHO: Carb 45–65%, Đạm 10–35%, Chất béo 20–30% (< 30%), béo bão hòa < 10%."
@@ -334,44 +664,80 @@ def _get_portion_rules(
     Trả về (min_g, max_g, step_g) thực tế cho từng loại thực phẩm (Edge Cases 1, 2, 3).
     """
     low = food_name.lower()
+    is_very_high_cal = meal_target_cal >= 1200.0
     is_high_cal = meal_target_cal >= 1050.0
     is_low_cal = meal_target_cal <= 400.0
 
     if role == "protein":
+        if "lòng trắng trứng" in low:
+            return 100.0, 250.0, 10
+        if "trứng vịt" in low:
+            max_duck = 70.0 if (is_hypertension or is_low_cal) else 140.0
+            return 70.0, max_duck, 70
+        if "trứng chim cút" in low:
+            max_quail = 60.0 if (is_hypertension or is_low_cal) else 100.0
+            return 50.0, max_quail, 10
+        if "trứng cá" in low:
+            return 60.0, 120.0, 1
         if "trứng" in low:
             # Trứng làm tròn theo quả (50g), tối đa 2 quả (huyết áp cao / bữa nhỏ) hoặc 3 quả
             max_egg = 100.0 if (is_hypertension or is_low_cal) else 150.0
             return 50.0, max_egg, 50
-        max_p = 320.0 if is_high_cal else (180.0 if is_low_cal else 270.0)
+        if "đậu hũ" in low:
+            return 100.0, (280.0 if is_high_cal else 220.0), 1
+        max_p = 360.0 if is_very_high_cal else (320.0 if is_high_cal else (180.0 if is_low_cal else 270.0))
         return 60.0, max_p, 1
 
     if role == "carb":
         if "yến mạch" in low:
-            # Yến mạch cân khô: không vượt quá 90g/bữa (110g nếu bulk rất cao)
-            return 35.0, (110.0 if is_high_cal else 90.0), 1
+            # Yến mạch cân khô: không vượt quá 90g/bữa (110-120g nếu bulk rất cao)
+            max_oats = 120.0 if is_very_high_cal else (110.0 if is_high_cal else 90.0)
+            return 35.0, max_oats, 1
+        if any(kw in low for kw in ("mỳ sợi khô", "miến dong khô")):
+            max_dry_noodle = 110.0 if is_very_high_cal else (100.0 if is_high_cal else 80.0)
+            return 40.0, max_dry_noodle, 1
         if "bánh mì sandwich" in low:
-            # Làm tròn theo lát (30g/lát): 1-4 lát
+            # Làm tròn theo lát (30g/lát)
             min_s = 30.0 if is_low_cal else 60.0
-            max_s = 150.0 if is_high_cal else 120.0
+            max_s = 180.0 if is_very_high_cal else (150.0 if is_high_cal else 120.0)
             return min_s, max_s, 30
         if "bánh mì" in low:
-            return (50.0 if is_low_cal else 60.0), (160.0 if is_high_cal else 140.0), 1
+            max_b = 180.0 if is_very_high_cal else (160.0 if is_high_cal else 140.0)
+            return (50.0 if is_low_cal else 60.0), max_b, 1
         if "cơm" in low:
             # Không để phần cơm kỳ quặc dưới nửa chén (80g) và không dồn 700g vào 1 bữa
-            max_c = 440.0 if is_high_cal else 360.0
+            max_c = 500.0 if is_very_high_cal else (440.0 if is_high_cal else 360.0)
             return 80.0, max_c, 1
-        # Khoai lang / bún
-        max_other_c = 420.0 if is_high_cal else 350.0
+        # Khoai lang / khoai tây / khoai môn / ngô / bún / bánh phở
+        max_other_c = 480.0 if is_very_high_cal else (420.0 if is_high_cal else 350.0)
         return 80.0, max_other_c, 1
 
     if role == "fat":
-        if any(kw in low for kw in ("dầu oliu", "dầu ô-liu", "dầu ăn")):
-            return 5.0, (25.0 if is_high_cal else 20.0), 1
+        if "phô mai" in low:
+            return 15.0, (30.0 if is_high_cal else 20.0), 5
+        if "dầu " in low:
+            max_oil = 30.0 if is_very_high_cal else (25.0 if is_high_cal else 20.0)
+            return 5.0, max_oil, 1
         if any(kw in low for kw in ("bơ đậu phộng", "hạt điều", "hạnh nhân", "óc chó")):
-            return 10.0, (40.0 if is_high_cal else 32.0), 1
+            max_nut = 45.0 if is_very_high_cal else (40.0 if is_high_cal else 32.0)
+            return 10.0, max_nut, 1
         if any(kw in low for kw in ("bơ sáp", "bơ trái")):
-            return 40.0, (110.0 if is_high_cal else 90.0), 1
+            max_avo = 120.0 if is_very_high_cal else (110.0 if is_high_cal else 90.0)
+            return 40.0, max_avo, 1
         return 10.0, 60.0, 1
+
+    if role == "side":
+        if "sữa chua" in low:
+            return 100.0, (200.0 if is_high_cal else 100.0), 100
+        if "sữa đặc" in low:
+            return 15.0, 30.0, 5
+        if _matches_any(low, SIDE_DAIRY_KEYWORDS):
+            return 180.0, (360.0 if is_high_cal else 220.0), 20
+        if "chuối" in low:
+            return 100.0, (200.0 if is_high_cal else 150.0), 50
+        if _matches_any(low, SIDE_SWEET_KEYWORDS):
+            return 20.0, 35.0, 5
+        return 100.0, (250.0 if is_high_cal else 200.0), 10
 
     # Veggie
     return (80.0 if is_low_cal else 90.0), 150.0, 1
@@ -387,21 +753,42 @@ def _round_grams_up(grams: float, step_g: int = 1) -> float:
 
 def categorize_foods_by_macro(food_db: List[Dict[str, Any]]) -> Dict[str, List[Dict[str, Any]]]:
     """
-    Subtask 1: Phân nhóm thực phẩm chuẩn xác thành 4 nhóm:
-    1. Chất béo tốt (fat) | 2. Tinh bột (carb) | 3. Đạm (protein) | 4. Rau củ (veggie)
+    Subtask 1: Phân nhóm thực phẩm chuẩn xác thành 4 nhóm chính + 1 nhóm phụ tùy chọn:
+    1. Tráng miệng & Sữa (side) | 2. Chất béo tốt (fat) | 3. Tinh bột (carb) | 4. Đạm (protein) | 5. Rau củ (veggie)
     """
     if not food_db:
         raise ValueError("Danh sách thực phẩm đầu vào đang trống.")
 
+    eligible_foods = [
+        f for f in food_db if not _matches_any(f["name"], EXCLUDED_FOOD_KEYWORDS)
+    ]
+    if not eligible_foods:
+        eligible_foods = list(food_db)
+
     used_ids: Set[int] = set()
 
-    # 1. Nhóm Chất béo tốt (tách trước để bơ đậu phộng / hạt điều không bị nhầm sang Đạm)
-    fat_sources = [f for f in food_db if _matches_any(f["name"], FAT_CORE_KEYWORDS)]
+    # 0. Nhóm phụ Tráng miệng & Sữa (tách trước để không lọt sang Carb / Protein / Veggie)
+    side_sources = [
+        f
+        for f in eligible_foods
+        if _matches_any(f["name"], SIDE_CORE_KEYWORDS)
+        and not _matches_any(f["name"], ("bơ sáp", "bơ trái"))
+    ]
+    side_sources.sort(key=lambda x: x["cost_per_100g"] / max(x["calories"], 1.0))
+    used_ids |= {f["id"] for f in side_sources}
+
+    # 1. Nhóm Chất béo tốt (tách trước để bơ đậu phộng / hạt điều / phô mai không bị nhầm sang Đạm)
+    fat_sources = [
+        f
+        for f in eligible_foods
+        if f["id"] not in used_ids and _matches_any(f["name"], FAT_CORE_KEYWORDS)
+    ]
     if not fat_sources:
         fat_sources = [
             f
-            for f in food_db
-            if f["fat_g"] >= 14
+            for f in eligible_foods
+            if f["id"] not in used_ids
+            and f["fat_g"] >= 14
             and f["protein_g"] < 15
             and f["carbs_g"] < 20
             and not _matches_any(f["name"], PROTEIN_CORE_KEYWORDS)
@@ -409,31 +796,32 @@ def categorize_foods_by_macro(food_db: List[Dict[str, Any]]) -> Dict[str, List[D
     fat_sources.sort(key=lambda x: x["cost_per_100g"] / max(x["calories"], 1.0))
     used_ids |= {f["id"] for f in fat_sources}
 
-    # 2. Nhóm Tinh bột (cơm trắng, yến mạch, bánh mì sandwich, khoai lang, bún)
+    # 2. Nhóm Tinh bột (bao gồm cả củ dùng cho Swap A6)
+    all_carb_keywords = CARB_CORE_KEYWORDS + SWAP_ONLY_CARB_KEYWORDS
     has_cooked_rice = any(
         _matches_any(f["name"], STAPLE_RICE_KEYWORDS) and not _matches_any(f["name"], RAW_GRAIN_KEYWORDS)
-        for f in food_db
+        for f in eligible_foods
     )
     carb_sources = [
         f
-        for f in food_db
+        for f in eligible_foods
         if f["id"] not in used_ids
-        and _matches_any(f["name"], CARB_CORE_KEYWORDS)
+        and _matches_any(f["name"], all_carb_keywords)
         and not (has_cooked_rice and _matches_any(f["name"], RAW_GRAIN_KEYWORDS))
     ]
     if not carb_sources:
         carb_sources = [
             f
-            for f in food_db
+            for f in eligible_foods
             if f["id"] not in used_ids and f["carbs_g"] >= 20 and f["protein_g"] < 15
         ]
     carb_sources.sort(key=lambda x: x["cost_per_100g"] / max(x["calories"], 1.0))
     used_ids |= {f["id"] for f in carb_sources}
 
-    # 3. Nhóm Đạm (thịt bò, thịt gà, thịt heo, tôm, cá thu/hồi/basa/điêu hồng, trứng gà)
+    # 3. Nhóm Đạm
     protein_sources = [
         f
-        for f in food_db
+        for f in eligible_foods
         if f["id"] not in used_ids
         and _matches_any(f["name"], PROTEIN_CORE_KEYWORDS)
         and "nấm" not in f["name"].lower()
@@ -441,7 +829,7 @@ def categorize_foods_by_macro(food_db: List[Dict[str, Any]]) -> Dict[str, List[D
     if not protein_sources:
         protein_sources = [
             f
-            for f in food_db
+            for f in eligible_foods
             if f["id"] not in used_ids and f["protein_g"] >= 12
         ]
     protein_sources.sort(key=lambda x: x["cost_per_100g"] / max(x["protein_g"], 1.0))
@@ -450,10 +838,10 @@ def categorize_foods_by_macro(food_db: List[Dict[str, Any]]) -> Dict[str, List[D
     if not (protein_sources and carb_sources):
         raise ValueError("Cơ sở dữ liệu thiếu nguồn Protein hoặc Tinh bột để cân bằng bữa ăn.")
 
-    # 4. Nhóm Rau củ xanh (loại trừ trái cây, sữa, hạt)
+    # 4. Nhóm Rau củ xanh (loại trừ trái cây, sữa, hạt, đồ ngọt)
     veggie_sources = [
         f
-        for f in food_db
+        for f in eligible_foods
         if f["id"] not in used_ids
         and _matches_any(f["name"], VEGGIE_CORE_KEYWORDS)
         and not _matches_any(f["name"], NON_VEGGIE_KEYWORDS)
@@ -461,7 +849,7 @@ def categorize_foods_by_macro(food_db: List[Dict[str, Any]]) -> Dict[str, List[D
     if not veggie_sources:
         veggie_sources = [
             f
-            for f in food_db
+            for f in eligible_foods
             if f["id"] not in used_ids
             and f["calories"] <= 55
             and f["fat_g"] < 5
@@ -471,7 +859,7 @@ def categorize_foods_by_macro(food_db: List[Dict[str, Any]]) -> Dict[str, List[D
 
     if not fat_sources:
         fat_sources = sorted(
-            [f for f in food_db if f["id"] not in used_ids and f["fat_g"] >= 5],
+            [f for f in eligible_foods if f["id"] not in used_ids and f["fat_g"] >= 5],
             key=lambda x: x["cost_per_100g"] / max(x["calories"], 1.0),
         )
 
@@ -480,7 +868,40 @@ def categorize_foods_by_macro(food_db: List[Dict[str, Any]]) -> Dict[str, List[D
         "carb": carb_sources,
         "fat": fat_sources,
         "veggie": veggie_sources,
+        "side": side_sources,
     }
+
+
+def _filter_fats_for_profile(
+    fats: List[Dict[str, Any]],
+    medical_conditions: List[str],
+) -> List[Dict[str, Any]]:
+    """Loại bỏ phô mai với user tăng huyết áp (ưu tiên giữ fallback an toàn nếu tập nhỏ)."""
+    if not fats:
+        return []
+    conds = {c.strip().lower() for c in (medical_conditions or [])}
+    if "hypertension" in conds:
+        safe = [f for f in fats if not _matches_any(f["name"], HYPERTENSION_AVOID_FAT_KEYWORDS)]
+        if safe:
+            return safe
+    return list(fats)
+
+
+def _filter_sides_for_profile(
+    sides: List[Dict[str, Any]],
+    fitness_goal: Optional[str],
+    medical_conditions: List[str],
+) -> List[Dict[str, Any]]:
+    """Cấm tuyệt đối đồ ngọt, sữa đặc, sữa chua có đường cho mục tiêu Giảm mỡ hoặc Huyết áp cao."""
+    if not sides:
+        return []
+    conds = {c.strip().lower() for c in (medical_conditions or [])}
+    goal = (fitness_goal or "maintain").strip().lower()
+    if "hypertension" in conds or goal == "fat_loss":
+        return [
+            s for s in sides if not _matches_any(s["name"], SWEET_AND_SUGARY_SIDE_KEYWORDS)
+        ]
+    return list(sides)
 
 
 def _filter_proteins_for_profile(
@@ -518,7 +939,7 @@ def _pick_cost_aware_pool(items: List[Dict[str, Any]], daily_budget_vnd: float) 
         return []
     affordable = [f for f in items if f["cost_per_100g"] <= daily_budget_vnd * 0.45]
     base_pool = affordable if len(affordable) >= 2 else items
-    limit = 10 if daily_budget_vnd <= 100000 else len(base_pool)
+    limit = 14 if daily_budget_vnd <= 100000 else len(base_pool)
     return base_pool[: max(3, min(len(base_pool), limit))]
 
 
@@ -581,7 +1002,7 @@ def _build_selected_item(food_obj: Dict[str, Any], grams: float, step_g: int = 1
 def _sum_slot_metrics(slot: Dict[str, Any]) -> Tuple[float, float, float, float, float]:
     """Tính tổng (cal, pro, carb, fat, cost) của 1 meal slot từ các role hiện tại."""
     cal = pro = carb = fat = cost = 0.0
-    for role in ("carb", "protein", "veggie", "fat"):
+    for role in ALL_SLOT_ROLES:
         entry = slot["roles"].get(role)
         if not entry:
             continue
@@ -607,9 +1028,34 @@ def _init_meal_slot(
     meal_target_carb: float,
     meal_target_fat: float,
     is_hypertension: bool,
+    side_food: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """Khởi tạo định lượng hợp lý cho 1 bữa ăn theo phần ăn thực tế và làm tròn lên."""
     c_food, p_food, v_food, f_food = combo
+
+    used_ids = {p_food["id"], c_food["id"]}
+    if v_food:
+        used_ids.add(v_food["id"])
+    if f_food:
+        used_ids.add(f_food["id"])
+
+    s_grams = 0.0
+    active_side: Optional[Dict[str, Any]] = None
+    if side_food and side_food["id"] not in used_ids:
+        s_min, s_max, s_step = _get_portion_rules(side_food["name"], "side", meal_target_cal, is_hypertension)
+        subgroup = get_side_subgroup(side_food["name"])
+        if subgroup == "dairy":
+            default_s = 100.0 if "sữa chua" in side_food["name"].lower() else 180.0
+        elif subgroup == "sweet":
+            default_s = 25.0
+        else:
+            default_s = 150.0
+        s_grams = _round_grams_up(min(max(default_s, s_min), s_max), s_step)
+        active_side = side_food
+        s_factor = s_grams / 100.0
+        meal_target_pro = max(meal_target_pro - side_food["protein_g"] * s_factor, 10.0)
+        meal_target_carb = max(meal_target_carb - side_food["carbs_g"] * s_factor, 15.0)
+        meal_target_fat = max(meal_target_fat - side_food["fat_g"] * s_factor, 4.0)
 
     p_min, p_max, p_step = _get_portion_rules(p_food["name"], "protein", meal_target_cal, is_hypertension)
     c_min, c_max, c_step = _get_portion_rules(c_food["name"], "carb", meal_target_cal, is_hypertension)
@@ -647,6 +1093,7 @@ def _init_meal_slot(
         "protein": (p_food, p_grams),
         "veggie": (v_food, v_grams),
         "fat": (f_food, f_grams),
+        "side": (active_side, s_grams),
     }
 
     return {
@@ -683,8 +1130,8 @@ def _sync_lunch_dinner_fat_parity(meal_slots: List[Dict[str, Any]], is_hypertens
 def _day_totals_from_slots(meal_slots: List[Dict[str, Any]]) -> Dict[str, float]:
     total_cal = total_pro = total_carb = total_fat = total_cost = total_sat_fat = 0.0
     for slot in meal_slots:
-        for role in ("carb", "protein", "veggie", "fat"):
-            f, g = slot["roles"][role]
+        for role in ALL_SLOT_ROLES:
+            f, g = slot["roles"].get(role, (None, 0.0))
             if not f or g <= 0:
                 continue
             factor = g / 100.0
@@ -732,6 +1179,7 @@ def _adjust_role_distributed(
     direction: int,
     is_hypertension: bool,
     allow_remove_fat: bool = False,
+    allow_remove_side: bool = False,
     relax_max_factor: float = 1.0,
 ) -> bool:
     """
@@ -750,13 +1198,13 @@ def _adjust_role_distributed(
 
     for idx in order:
         slot = meal_slots[idx]
-        f, g = slot["roles"][role]
+        f, g = slot["roles"].get(role, (None, 0.0))
         if not f:
             continue
 
         min_g, max_g, step_g = _get_portion_rules(f["name"], role, slot["target_cal"], is_hypertension)
-        # Không bao giờ nới trần số quả trứng (luôn giữ tối đa 2-3 quả/bữa kể cả khi bulk cao)
-        eff_max = max_g if "trứng" in f["name"].lower() else (max_g * relax_max_factor)
+        # Không bao giờ nới trần số quả trứng nguyên quả (gà/vịt/cút)
+        eff_max = max_g if is_whole_egg(f["name"]) else (max_g * relax_max_factor)
 
         # Chọn bước nhảy vừa phải (tinh hơn với dầu ăn / hạt)
         if step_g > 1:
@@ -804,6 +1252,9 @@ def _adjust_role_distributed(
                 else:
                     slot["roles"]["fat"] = (f, 0.0)
                 return True
+            elif allow_remove_side and role == "side":
+                slot["roles"]["side"] = (None, 0.0)
+                return True
 
     return False
 
@@ -838,7 +1289,7 @@ def _rebalance_day_slots(
             candidates = [
                 ("carb", target_c_pct - m["carb_pct"]),
                 ("protein", target_p_pct - m["pro_pct"]),
-                ("fat", (target_f_pct - m["fat_pct"]) if m["fat_pct"] < 28.0 else -99.0),
+                ("fat", (target_f_pct - m["fat_pct"]) if m["fat_pct"] < 27.5 else -99.0),
             ]
             candidates.sort(key=lambda x: x[1], reverse=True)
             moved = False
@@ -879,13 +1330,24 @@ def _rebalance_day_slots(
 
     # Vòng 2: Kiểm soát ngân sách (chỉ cắt giảm khi vẫn giữ được calo >= min_calories_floor)
     if daily_budget_vnd > 0:
-        for _ in range(25):
+        for _ in range(28):
             m = _day_totals_from_slots(meal_slots)
             if m["cost"] <= daily_budget_vnd:
                 break
             if min_calories_floor > 0 and m["cal"] <= min_calories_floor * 1.015:
                 break
-            # Cắt giảm đạm đắt trước (nếu còn biên độ trên 13%), sau đó mới tới chất béo/tinh bột
+            # Ưu tiên cắt/gỡ slot phụ Tráng miệng & Sữa trước để bảo vệ Cơm + Đạm + Rau
+            prev_roles_side = [dict(slot["roles"]) for slot in meal_slots]
+            if _adjust_role_distributed(
+                meal_slots, "side", -1, is_hypertension, allow_remove_side=True
+            ):
+                after_side = _day_totals_from_slots(meal_slots)
+                if min_calories_floor <= 0 or after_side["cal"] >= min_calories_floor:
+                    continue
+                for slot, snap in zip(meal_slots, prev_roles_side):
+                    slot["roles"] = snap
+
+            # Sau đó mới cắt giảm đạm đắt -> chất béo -> tinh bột
             trim_order = []
             if m["pro_pct"] > 14.0:
                 trim_order.append("protein")
@@ -918,6 +1380,8 @@ def _rebalance_day_slots(
         # 3a. Tổng chất béo >= 30% HOẶC chất béo bão hòa >= 10%
         if m["fat_pct"] >= 29.9 or m["sat_fat_pct"] >= WHO_SAT_FAT_MAX_PCT:
             if _adjust_role_distributed(meal_slots, "fat", -1, is_hypertension, allow_remove_fat=True):
+                changed = True
+            elif _adjust_role_distributed(meal_slots, "side", -1, is_hypertension, allow_remove_side=True):
                 changed = True
             elif _adjust_role_distributed(meal_slots, "protein", -1, is_hypertension):
                 changed = True
@@ -952,6 +1416,8 @@ def _rebalance_day_slots(
         # 3d. Carbohydrate > 65%
         elif m["carb_pct"] > NIN_CARB_MAX_PCT:
             if _adjust_role_distributed(meal_slots, "carb", -1, is_hypertension):
+                changed = True
+            elif _adjust_role_distributed(meal_slots, "side", -1, is_hypertension, allow_remove_side=True):
                 changed = True
             after = _day_totals_from_slots(meal_slots)
             if after["cal"] < low_cal_tol:
@@ -990,6 +1456,33 @@ def _rebalance_day_slots(
         if not changed:
             break
 
+    # Tạo khoảng đệm nhẹ dưới trần Fat 30% (<= 28.5%) để bước Đổi món ít bị đụng trần WHO
+    for _ in range(6):
+        m_buf = _day_totals_from_slots(meal_slots)
+        if not (m_buf["is_compliant"] and m_buf["fat_pct"] > 28.5):
+            break
+        prev_roles = [dict(slot["roles"]) for slot in meal_slots]
+        moved = _adjust_role_distributed(
+            meal_slots, "fat", -1, is_hypertension, allow_remove_fat=False
+        )
+        if not moved:
+            moved = _adjust_role_distributed(meal_slots, "carb", +1, is_hypertension)
+        if not moved:
+            break
+        after = _day_totals_from_slots(meal_slots)
+        valid = (
+            after["is_compliant"]
+            and (min_calories_floor <= 0 or after["cal"] >= min_calories_floor)
+            and after["cal"] >= low_cal_tol * 0.98
+            and after["cal"] <= high_cal_tol
+            and (daily_budget_vnd <= 0 or after["cost"] <= daily_budget_vnd or after["cost"] <= m_buf["cost"])
+            and after["fat_pct"] < m_buf["fat_pct"]
+        )
+        if not valid:
+            for slot, snap in zip(meal_slots, prev_roles):
+                slot["roles"] = snap
+            break
+
     # Chốt đồng nhất món Trưa = Tối và kiểm tra cuối sàn calo
     _sync_lunch_dinner_fat_parity(meal_slots, is_hypertension)
     final_m = _day_totals_from_slots(meal_slots)
@@ -1018,11 +1511,13 @@ def _evaluate_day_plan(
     target_f_pct: float,
     daily_budget_vnd: float,
     is_hypertension: bool,
+    side_foods: Optional[Tuple[Optional[Dict[str, Any]], Optional[Dict[str, Any]], Optional[Dict[str, Any]]]] = None,
 ) -> Dict[str, Any]:
     """
     Sinh 1 ngày ăn hoàn chỉnh:
     - Bữa Sáng dùng breakfast_combo (30%)
-    - Bữa Trưa (40%) và Bữa Tối (30%) DÙNG CHUNG 100% món ăn trong main_combo
+    - Bữa Trưa (40%) và Bữa Tối (30%) DÙNG CHUNG 100% 4 món nấu chính trong main_combo
+    - Vai trò phụ Tráng miệng & Sữa (side_foods) tùy chọn, Bữa Trưa/Tối kèm tối đa 1 món tráng miệng
     - Cân bằng calo & macro toàn ngày đạt chuẩn Viện Dinh Dưỡng & WHO
     """
     meal_slots: List[Dict[str, Any]] = []
@@ -1039,6 +1534,7 @@ def _evaluate_day_plan(
             meal_target_carb=target_carbs_g * ratio,
             meal_target_fat=target_fat_g * ratio,
             is_hypertension=is_hypertension,
+            side_food=side_foods[idx] if side_foods else None,
         )
         meal_slots.append(slot)
 
@@ -1056,8 +1552,8 @@ def _evaluate_day_plan(
     meal_entries: List[Dict[str, Any]] = []
     for slot in meal_slots:
         items: List[SelectedFoodItem] = []
-        for role in ("carb", "protein", "veggie", "fat"):
-            f, g = slot["roles"][role]
+        for role in ALL_SLOT_ROLES:
+            f, g = slot["roles"].get(role, (None, 0.0))
             if not f or g <= 0:
                 continue
             _, _, step_g = _get_portion_rules(f["name"], role, slot["target_cal"], is_hypertension)
@@ -1092,6 +1588,17 @@ def _evaluate_day_plan(
         "is_compliant": is_compliant,
         "breakfast_combo": breakfast_combo,
         "main_combo": main_combo,
+        "side_ids": [
+            s[0]["id"]
+            for slot in meal_slots
+            for s in [slot["roles"].get("side", (None, 0.0))]
+            if s[0] and s[1] > 0
+        ],
+        "has_sweet": any(
+            s[0] and s[1] > 0 and _matches_any(s[0]["name"], SIDE_SWEET_KEYWORDS)
+            for slot in meal_slots
+            for s in [slot["roles"].get("side", (None, 0.0))]
+        ),
     }
 
 
@@ -1117,22 +1624,36 @@ def _sample_breakfast_combo(
         target_cal_density=desired_carb_cal,
     )
     c_name = (c_food["name"] if c_food else "").lower()
+    breakfast_pro_pool = [
+        p for p in protein_pool if "trứng cá" not in p["name"].lower()
+    ] or protein_pool
 
     if "yến mạch" in c_name:
-        p_food = _pick_food_for_meal(protein_pool, rng, OATS_PRO_KEYWORDS, avoid_ids=avoid_p, prefer_lean=prefer_lean)
+        p_food = _pick_food_for_meal(breakfast_pro_pool, rng, OATS_PRO_KEYWORDS, avoid_ids=avoid_p, prefer_lean=prefer_lean)
         v_food = None  # Không ghép rau canh với yến mạch
         f_food = _pick_food_for_meal(fat_pool, rng, OATS_FAT_KEYWORDS)
     elif "bánh mì" in c_name:
-        p_food = _pick_food_for_meal(protein_pool, rng, BREAD_PRO_KEYWORDS, avoid_ids=avoid_p, prefer_lean=prefer_lean)
+        p_food = _pick_food_for_meal(breakfast_pro_pool, rng, BREAD_PRO_KEYWORDS, avoid_ids=avoid_p, prefer_lean=prefer_lean)
         v_food = _pick_food_for_meal(veggie_pool, rng, BREAD_VEGGIE_KEYWORDS, avoid_ids=avoid_v)
         f_food = _pick_food_for_meal(fat_pool, rng, BREAD_FAT_KEYWORDS)
-    elif "bún" in c_name:
-        p_food = _pick_food_for_meal(protein_pool, rng, BUN_PRO_KEYWORDS, avoid_ids=avoid_p, prefer_lean=prefer_lean)
+    elif _matches_any(c_name, PHO_CARB_KEYWORDS):
+        pho_pros = [p for p in breakfast_pro_pool if _matches_any(p["name"], PHO_PRO_KEYWORDS)]
+        p_food = _pick_food_for_meal(
+            pho_pros or breakfast_pro_pool,
+            rng,
+            PHO_PRO_KEYWORDS if pho_pros else BUN_PRO_KEYWORDS,
+            avoid_ids=avoid_p,
+            prefer_lean=prefer_lean,
+        )
+        v_food = _pick_food_for_meal(veggie_pool, rng, BUN_VEGGIE_KEYWORDS, avoid_ids=avoid_v)
+        f_food = _pick_food_for_meal(fat_pool, rng, OLIVE_OIL_KEYWORDS)
+    elif _matches_any(c_name, NOODLE_CARB_KEYWORDS):
+        p_food = _pick_food_for_meal(breakfast_pro_pool, rng, BUN_PRO_KEYWORDS, avoid_ids=avoid_p, prefer_lean=prefer_lean)
         v_food = _pick_food_for_meal(veggie_pool, rng, BUN_VEGGIE_KEYWORDS, avoid_ids=avoid_v)
         f_food = _pick_food_for_meal(fat_pool, rng, OLIVE_OIL_KEYWORDS)
     else:
-        # Khoai lang hoặc carb khác
-        p_food = _pick_food_for_meal(protein_pool, rng, POTATO_PRO_KEYWORDS, avoid_ids=avoid_p, prefer_lean=prefer_lean)
+        # Khoai lang / khoai tây / ngô luộc: ưu tiên chất béo ăn kèm tự nhiên (bơ/hạt)
+        p_food = _pick_food_for_meal(breakfast_pro_pool, rng, POTATO_PRO_KEYWORDS, avoid_ids=avoid_p, prefer_lean=prefer_lean)
         v_food = _pick_food_for_meal(veggie_pool, rng, POTATO_VEGGIE_KEYWORDS, avoid_ids=avoid_v)
         f_food = _pick_food_for_meal(fat_pool, rng, POTATO_FAT_KEYWORDS)
 
@@ -1153,9 +1674,9 @@ def _sample_main_combo(
     prefer_lean: bool,
     daily_target_pro: float,
 ) -> Tuple[Dict[str, Any], Dict[str, Any], Optional[Dict[str, Any]], Optional[Dict[str, Any]]]:
-    """Ghép bữa Trưa & Tối kiểu cơm gia đình Việt Nam (dùng chung 100% món)."""
+    """Ghép bữa Trưa & Tối kiểu cơm gia đình Việt Nam (~65% cơm trắng, 35% đổi vị bún/phở/mỳ/khoai)."""
     rice_items = [f for f in carb_pool if _matches_any(f["name"], STAPLE_RICE_KEYWORDS)]
-    if rice_items and rng.random() < 0.80:
+    if rice_items and rng.random() < 0.65:
         c_food = rice_items[0]
     else:
         c_food = _pick_food_for_meal(
@@ -1167,16 +1688,25 @@ def _sample_main_combo(
         )
 
     c_name = (c_food["name"] if c_food else "").lower()
-    is_bun = "bún" in c_name
+    is_pho = _matches_any(c_name, PHO_CARB_KEYWORDS)
+    is_noodle = _matches_any(c_name, NOODLE_CARB_KEYWORDS)
 
-    # Tránh dùng trứng làm nguồn đạm duy nhất cho cả Trưa + Tối khi nhu cầu đạm cao (để không vượt 3 quả/bữa)
+    # Tránh dùng trứng nguyên quả làm nguồn đạm duy nhất cho cả Trưa + Tối khi nhu cầu đạm cao
     main_pro_pool = protein_pool
-    if is_bun:
+    if is_pho:
+        pho_pros = [p for p in protein_pool if _matches_any(p["name"], PHO_PRO_KEYWORDS)]
+        if pho_pros:
+            main_pro_pool = pho_pros
+        else:
+            bun_pros = [p for p in protein_pool if _matches_any(p["name"], BUN_PRO_KEYWORDS)]
+            if bun_pros:
+                main_pro_pool = bun_pros
+    elif is_noodle:
         bun_pros = [p for p in protein_pool if _matches_any(p["name"], BUN_PRO_KEYWORDS)]
         if bun_pros:
             main_pro_pool = bun_pros
     elif daily_target_pro >= 95.0:
-        non_egg_pros = [p for p in protein_pool if "trứng" not in p["name"].lower()]
+        non_egg_pros = [p for p in protein_pool if not is_whole_egg(p["name"])]
         if non_egg_pros:
             main_pro_pool = non_egg_pros
 
@@ -1189,12 +1719,15 @@ def _sample_main_combo(
         prefer_lean=prefer_lean,
     )
 
-    if is_bun:
+    if is_noodle:
         v_food = _pick_food_for_meal(veggie_pool, rng, BUN_VEGGIE_KEYWORDS, avoid_ids=avoid_v)
         f_food = _pick_food_for_meal(fat_pool, rng, OLIVE_OIL_KEYWORDS)
     else:
-        v_food = _pick_food_for_meal(veggie_pool, rng, (), avoid_ids=avoid_v)
-        # Ưu tiên dầu oliu dùng chế biến món xào/áp chảo (~85%) để hợp ẩm thực cơm gia đình
+        main_veg_pool = [
+            v for v in veggie_pool if not _matches_any(v["name"], MAIN_MEAL_AVOID_SOLE_VEG_KEYWORDS)
+        ] or veggie_pool
+        v_food = _pick_food_for_meal(main_veg_pool, rng, (), avoid_ids=avoid_v)
+        # Dùng đúng chai dầu thực vật cố định của tuần cho món xào/áp chảo (~85%)
         olive_items = [f for f in fat_pool if _matches_any(f["name"], OLIVE_OIL_KEYWORDS)]
         is_fish = _matches_any(p_food["name"], FISH_KEYWORDS) if p_food else False
         if olive_items and (is_fish or rng.random() < 0.85):
@@ -1203,6 +1736,162 @@ def _sample_main_combo(
             f_food = _pick_food_for_meal(fat_pool, rng, MAIN_MEAL_FAT_KEYWORDS)
 
     return c_food, p_food, v_food, f_food
+
+
+def _build_weekly_pantry(
+    fat_pool: List[Dict[str, Any]],
+    side_pool: List[Dict[str, Any]],
+    daily_budget_vnd: float,
+    fitness_goal: str,
+    is_hypertension: bool,
+    rng: random.Random,
+) -> Dict[str, Any]:
+    """
+    Khởi tạo 'Giỏ đi chợ tuần':
+    - Cố định 1 chai dầu ăn nấu chính cả tuần (ưu tiên dầu ăn thực vật/đậu nành/oliu).
+    - Cố định tối đa 2 loại trái cây/tuần để ăn nối tiếp 3-4 ngày mỗi loại.
+    - Cố định 1 loại sữa uống + 1 loại sữa chua dùng xuyên suốt tuần.
+    """
+    oils = [f for f in fat_pool if _matches_any(f["name"], OLIVE_OIL_KEYWORDS)]
+    non_oils = [f for f in fat_pool if not _matches_any(f["name"], OLIVE_OIL_KEYWORDS)]
+    weekly_oil = _pick_food_for_meal(oils, rng) if oils else None
+    weekly_fat_pool = ([weekly_oil] if weekly_oil else []) + non_oils
+    if not weekly_fat_pool:
+        weekly_fat_pool = list(fat_pool)
+
+    dairy_all = [s for s in side_pool if get_side_subgroup(s["name"]) == "dairy"]
+    milk_items = [s for s in dairy_all if "sữa chua" not in s["name"].lower()]
+    yogurt_items = [s for s in dairy_all if "sữa chua" in s["name"].lower()]
+    fruit_items = [s for s in side_pool if get_side_subgroup(s["name"]) == "fruit"]
+    if daily_budget_vnd <= 100000 and len(fruit_items) > 6:
+        fruit_items = sorted(fruit_items, key=lambda x: x["cost_per_100g"])[:6]
+
+    weekly_milk = _pick_food_for_meal(milk_items, rng) if milk_items else None
+    weekly_yogurt = _pick_food_for_meal(yogurt_items, rng) if yogurt_items else None
+
+    weekly_fruits: List[Dict[str, Any]] = []
+    if fruit_items:
+        first_fruit = _pick_food_for_meal(fruit_items, rng)
+        if first_fruit:
+            weekly_fruits.append(first_fruit)
+            rem_fruits = [f for f in fruit_items if f["id"] != first_fruit["id"]]
+            if rem_fruits:
+                second_fruit = _pick_food_for_meal(rem_fruits, rng)
+                if second_fruit:
+                    weekly_fruits.append(second_fruit)
+
+    goal = (fitness_goal or "maintain").strip().lower()
+    weekly_sweets = (
+        [s for s in side_pool if get_side_subgroup(s["name"]) == "sweet"]
+        if (not is_hypertension and goal in ("maintain", "muscle_gain"))
+        else []
+    )
+
+    return {
+        "weekly_oil": weekly_oil,
+        "weekly_fat_pool": weekly_fat_pool,
+        "weekly_milk": weekly_milk,
+        "weekly_yogurt": weekly_yogurt,
+        "weekly_fruits": weekly_fruits,
+        "weekly_sweets": weekly_sweets,
+    }
+
+
+def _sample_optional_sides(
+    pantry: Dict[str, Any],
+    b_carb: Optional[Dict[str, Any]],
+    effective_target_cal: float,
+    daily_budget_vnd: float,
+    fitness_goal: str,
+    is_hypertension: bool,
+    week_sweet_days: int,
+    day_index: int,
+    num_days: int,
+    rng: random.Random,
+) -> Tuple[Optional[Dict[str, Any]], Optional[Dict[str, Any]], Optional[Dict[str, Any]]]:
+    """
+    Chọn vai trò phụ Tráng miệng & Sữa theo Giỏ đi chợ tuần:
+    - Tối đa 2 loại trái cây/tuần, ăn nối tiếp (nửa đầu tuần quả #1, nửa cuối quả #2), tối đa 1 loại/ngày.
+    - Bữa Sáng khô (Yến mạch/Bánh mì/Khoai/Ngô) ưu tiên Sữa/Sữa chua/Chuối; Bún/Phở/Mỳ/Miến KHÔNG uống sữa cùng bữa.
+    - Bữa Trưa hoặc Tối kèm tối đa 1 món tráng miệng.
+    """
+    weekly_milk = pantry.get("weekly_milk")
+    weekly_yogurt = pantry.get("weekly_yogurt")
+    weekly_fruits = pantry.get("weekly_fruits") or []
+    weekly_sweets = pantry.get("weekly_sweets") or []
+
+    if not (weekly_milk or weekly_yogurt or weekly_fruits or weekly_sweets):
+        return None, None, None
+
+    split_day = max(1, (num_days + 1) // 2)
+    if len(weekly_fruits) >= 2:
+        day_fruit = weekly_fruits[0] if day_index <= split_day else weekly_fruits[1]
+    elif weekly_fruits:
+        day_fruit = weekly_fruits[0]
+    else:
+        day_fruit = None
+
+    goal = (fitness_goal or "maintain").strip().lower()
+    sweets_allowed = (
+        (not is_hypertension)
+        and goal in ("maintain", "muscle_gain")
+        and week_sweet_days < 2
+    )
+
+    b_side: Optional[Dict[str, Any]] = None
+    b_name = (b_carb["name"] if b_carb else "").lower()
+    is_noodle_breakfast = _matches_any(b_name, NOODLE_CARB_KEYWORDS)
+
+    if effective_target_cal >= 1500.0 and daily_budget_vnd >= 80000.0:
+        if "yến mạch" in b_name:
+            oats_dairy = [x for x in (weekly_milk, weekly_yogurt) if x]
+            if oats_dairy:
+                b_side = rng.choice(oats_dairy)
+            elif day_fruit:
+                b_side = day_fruit
+        elif is_noodle_breakfast:
+            # Không uống sữa cùng Bún / Phở / Mỳ / Miến
+            noodle_sides = [x for x in (weekly_yogurt, day_fruit) if x]
+            if noodle_sides and rng.random() < 0.35:
+                b_side = rng.choice(noodle_sides)
+        elif rng.random() < 0.70:
+            morning_opts: List[Dict[str, Any]] = []
+            if weekly_milk:
+                morning_opts.append(weekly_milk)
+            if weekly_yogurt:
+                morning_opts.append(weekly_yogurt)
+            if day_fruit and any(k in day_fruit["name"].lower() for k in ("chuối", "táo", "ổi")):
+                morning_opts.append(day_fruit)
+            elif day_fruit and not morning_opts:
+                morning_opts.append(day_fruit)
+            if morning_opts:
+                b_side = rng.choice(morning_opts)
+
+    used_fruit_today = bool(b_side and get_side_subgroup(b_side["name"]) == "fruit")
+
+    l_side: Optional[Dict[str, Any]] = None
+    d_side: Optional[Dict[str, Any]] = None
+    if effective_target_cal >= 1800.0 or daily_budget_vnd >= 90000.0:
+        if rng.random() < 0.65:
+            chosen_dessert: Optional[Dict[str, Any]] = None
+            if sweets_allowed and weekly_sweets and rng.random() < 0.25:
+                chosen_dessert = rng.choice(weekly_sweets)
+            else:
+                dessert_opts: List[Dict[str, Any]] = []
+                if day_fruit and not used_fruit_today:
+                    dessert_opts.extend([day_fruit, day_fruit])
+                if weekly_yogurt and (not b_side or b_side["id"] != weekly_yogurt["id"]):
+                    dessert_opts.append(weekly_yogurt)
+                if dessert_opts:
+                    chosen_dessert = rng.choice(dessert_opts)
+
+            if chosen_dessert:
+                if day_index % 2 == 1:
+                    l_side = chosen_dessert
+                else:
+                    d_side = chosen_dessert
+
+    return b_side, l_side, d_side
 
 
 def _find_cheapest_valid_day(
@@ -1222,6 +1911,7 @@ def _find_cheapest_valid_day(
     recent_main_pro_ids: Set[int],
     recent_main_veg_ids: Set[int],
     week_pro_counts: Dict[int, int],
+    preferred_oil: Optional[Dict[str, Any]] = None,
 ) -> Optional[Dict[str, Any]]:
     """
     Fallback ngân sách eo hẹp (Edge Case 4):
@@ -1230,8 +1920,11 @@ def _find_cheapest_valid_day(
     - Nếu TẤT CẢ đều vượt ngân sách -> chọn phương án rẻ nhất đạt chuẩn Viện Dinh Dưỡng & sàn calo
       (chỉ cho xoay vòng các món rẻ tương đương trong biên +1.500 VNĐ để không đội giá cảnh báo).
     """
+    eligible_carbs = [
+        c for c in grouped["carb"] if not _matches_any(c["name"], SWAP_ONLY_CARB_KEYWORDS)
+    ] or grouped["carb"]
     cheapest_carbs = sorted(
-        grouped["carb"],
+        eligible_carbs,
         key=lambda x: x["cost_per_100g"] / max(x["calories"], 1.0),
     )
     rice_carbs = [c for c in cheapest_carbs if _matches_any(c["name"], STAPLE_RICE_KEYWORDS)]
@@ -1246,57 +1939,83 @@ def _find_cheapest_valid_day(
         if p["id"] not in seen_p:
             seen_p.add(p["id"])
             pro_candidates.append(p)
-    non_egg_main = [p for p in pro_candidates if "trứng" not in p["name"].lower()]
+    non_egg_main = [p for p in pro_candidates if not is_whole_egg(p["name"])]
     if non_egg_main and target_protein_g >= 95.0:
         pro_candidates = non_egg_main
 
     # Xoay vòng carb bữa sáng giá rẻ
-    breakfast_carbs = [c for c in grouped["carb"] if _matches_any(c["name"], BREAKFAST_CARB_KEYWORDS)]
+    breakfast_carbs = [c for c in eligible_carbs if _matches_any(c["name"], BREAKFAST_CARB_KEYWORDS)]
     breakfast_carbs.sort(key=lambda x: x["cost_per_100g"] / max(x["calories"], 1.0))
     non_rep_b_carbs = [c for c in breakfast_carbs if c["id"] not in recent_b_carb_ids]
     b_carb_candidates = (non_rep_b_carbs[:2] + breakfast_carbs[:2])[:3] if breakfast_carbs else cheapest_carbs[:1]
 
     # Xoay vòng rau xanh giá rẻ (top 6 rau rẻ nhất chỉ chênh 200-800đ/100g)
-    cheap_vegs = grouped["veggie"][:6]
+    auto_vegs = [
+        v
+        for v in grouped["veggie"]
+        if not _matches_any(v["name"], SWAP_ONLY_VEGGIE_KEYWORDS)
+        and not _matches_any(v["name"], MAIN_MEAL_AVOID_SOLE_VEG_KEYWORDS)
+    ] or grouped["veggie"]
+    cheap_vegs = auto_vegs[:6]
     non_rep_vegs = [v for v in cheap_vegs if v["id"] not in recent_main_veg_ids]
     chosen_main_veg = non_rep_vegs[0] if non_rep_vegs else (cheap_vegs[0] if cheap_vegs else None)
 
-    olive_fats = [f for f in grouped["fat"] if _matches_any(f["name"], OLIVE_OIL_KEYWORDS)]
-    main_fat = olive_fats[0] if olive_fats else (grouped["fat"][0] if grouped["fat"] else None)
+    filtered_fats = _filter_fats_for_profile(
+        grouped["fat"], ["hypertension"] if is_hypertension else []
+    )
+    auto_fats = [
+        f for f in filtered_fats if not _matches_any(f["name"], SWAP_ONLY_FAT_KEYWORDS)
+    ] or filtered_fats
+    olive_fats = [f for f in auto_fats if _matches_any(f["name"], OLIVE_OIL_KEYWORDS)]
+    main_fat = (
+        preferred_oil
+        if preferred_oil
+        else (olive_fats[0] if olive_fats else (auto_fats[0] if auto_fats else None))
+    )
 
     if not (pro_candidates and main_carb_candidates and b_carb_candidates):
         return None
 
     def _make_b_combo(bc: Dict[str, Any]) -> Tuple[Dict[str, Any], Dict[str, Any], Optional[Dict[str, Any]], Optional[Dict[str, Any]]]:
         bc_low = bc["name"].lower()
-        if "bún" in bc_low:
-            b_pros = [p for p in pro_candidates if _matches_any(p["name"], BUN_PRO_KEYWORDS)]
-            bp = b_pros[0] if b_pros else pro_candidates[0]
+        b_pro_pool = [p for p in filtered_proteins if "trứng cá" not in p["name"].lower()] or filtered_proteins
+        b_cheap_pros = [p for p in pro_candidates if "trứng cá" not in p["name"].lower()] or pro_candidates
+        if _matches_any(bc_low, PHO_CARB_KEYWORDS):
+            b_pros = [p for p in b_cheap_pros if _matches_any(p["name"], PHO_PRO_KEYWORDS)] or [
+                p for p in b_cheap_pros if _matches_any(p["name"], BUN_PRO_KEYWORDS)
+            ]
+            bp = b_pros[0] if b_pros else b_cheap_pros[0]
+            b_vegs = [v for v in cheap_vegs if _matches_any(v["name"], BUN_VEGGIE_KEYWORDS)]
+            bv = b_vegs[0] if b_vegs else chosen_main_veg
+            bf = main_fat
+        elif _matches_any(bc_low, NOODLE_CARB_KEYWORDS):
+            b_pros = [p for p in b_cheap_pros if _matches_any(p["name"], BUN_PRO_KEYWORDS)]
+            bp = b_pros[0] if b_pros else b_cheap_pros[0]
             b_vegs = [v for v in cheap_vegs if _matches_any(v["name"], BUN_VEGGIE_KEYWORDS)]
             bv = b_vegs[0] if b_vegs else chosen_main_veg
             bf = main_fat
         elif "yến mạch" in bc_low:
-            b_pros = [p for p in filtered_proteins if _matches_any(p["name"], OATS_PRO_KEYWORDS)]
+            b_pros = [p for p in b_pro_pool if _matches_any(p["name"], OATS_PRO_KEYWORDS)]
             b_pros.sort(key=lambda x: x["cost_per_100g"] / max(x["protein_g"], 1.0))
-            bp = b_pros[0] if b_pros else pro_candidates[0]
+            bp = b_pros[0] if b_pros else b_cheap_pros[0]
             bv = None
-            oats_f = [f for f in grouped["fat"] if _matches_any(f["name"], OATS_FAT_KEYWORDS)]
+            oats_f = [f for f in auto_fats if _matches_any(f["name"], OATS_FAT_KEYWORDS)]
             bf = oats_f[0] if oats_f else main_fat
         elif "bánh mì" in bc_low:
-            b_pros = [p for p in filtered_proteins if _matches_any(p["name"], BREAD_PRO_KEYWORDS)]
+            b_pros = [p for p in b_pro_pool if _matches_any(p["name"], BREAD_PRO_KEYWORDS)]
             b_pros.sort(key=lambda x: x["cost_per_100g"] / max(x["protein_g"], 1.0))
-            bp = b_pros[0] if b_pros else pro_candidates[0]
+            bp = b_pros[0] if b_pros else b_cheap_pros[0]
             b_vegs = [v for v in grouped["veggie"] if _matches_any(v["name"], BREAD_VEGGIE_KEYWORDS)]
             bv = b_vegs[0] if b_vegs else chosen_main_veg
-            bread_f = [f for f in grouped["fat"] if _matches_any(f["name"], BREAD_FAT_KEYWORDS)]
+            bread_f = [f for f in auto_fats if _matches_any(f["name"], BREAD_FAT_KEYWORDS)]
             bf = bread_f[0] if bread_f else main_fat
         else:
-            b_pros = [p for p in filtered_proteins if _matches_any(p["name"], POTATO_PRO_KEYWORDS)]
+            b_pros = [p for p in b_pro_pool if _matches_any(p["name"], POTATO_PRO_KEYWORDS)]
             b_pros.sort(key=lambda x: x["cost_per_100g"] / max(x["protein_g"], 1.0))
-            bp = b_pros[0] if b_pros else pro_candidates[0]
+            bp = b_pros[0] if b_pros else b_cheap_pros[0]
             b_vegs = [v for v in grouped["veggie"] if _matches_any(v["name"], POTATO_VEGGIE_KEYWORDS)]
             bv = b_vegs[0] if b_vegs else chosen_main_veg
-            pot_f = [f for f in grouped["fat"] if _matches_any(f["name"], POTATO_FAT_KEYWORDS)]
+            pot_f = [f for f in auto_fats if _matches_any(f["name"], POTATO_FAT_KEYWORDS)]
             bf = pot_f[0] if pot_f else main_fat
         return bc, bp, bv, bf
 
@@ -1392,6 +2111,20 @@ def generate_optimal_meal_plan(
     prefer_lean = is_hypertension or fitness_goal == "fat_loss"
 
     filtered_proteins = _filter_proteins_for_profile(grouped["protein"], fitness_goal, medical_conditions)
+    filtered_fats = _filter_fats_for_profile(grouped["fat"], medical_conditions)
+    filtered_sides = _filter_sides_for_profile(grouped.get("side", []), fitness_goal, medical_conditions)
+    auto_carbs = [
+        c for c in grouped["carb"] if not _matches_any(c["name"], SWAP_ONLY_CARB_KEYWORDS)
+    ] or grouped["carb"]
+    auto_fats = [
+        f for f in filtered_fats if not _matches_any(f["name"], SWAP_ONLY_FAT_KEYWORDS)
+    ] or filtered_fats
+    auto_veggies = [
+        v for v in grouped["veggie"] if not _matches_any(v["name"], SWAP_ONLY_VEGGIE_KEYWORDS)
+    ] or grouped["veggie"]
+    auto_sides = [
+        s for s in filtered_sides if not _matches_any(s["name"], SWAP_ONLY_SIDE_KEYWORDS)
+    ]
 
     min_calories_floor = float(request.min_calories_floor or 0.0)
     effective_target_cal = max(request.target_calories, min_calories_floor)
@@ -1404,9 +2137,20 @@ def generate_optimal_meal_plan(
     )
 
     protein_pool = _pick_cost_aware_pool(filtered_proteins, request.max_budget_vnd)
-    carb_pool = _pick_cost_aware_pool(grouped["carb"], request.max_budget_vnd)
-    fat_pool = _pick_cost_aware_pool(grouped["fat"], request.max_budget_vnd)
-    veggie_pool = _pick_cost_aware_pool(grouped["veggie"], request.max_budget_vnd)
+    carb_pool = _pick_cost_aware_pool(auto_carbs, request.max_budget_vnd)
+    raw_fat_pool = _pick_cost_aware_pool(auto_fats, request.max_budget_vnd)
+    veggie_pool = _pick_cost_aware_pool(auto_veggies, request.max_budget_vnd)
+    side_pool = auto_sides
+
+    pantry = _build_weekly_pantry(
+        fat_pool=raw_fat_pool,
+        side_pool=side_pool,
+        daily_budget_vnd=request.max_budget_vnd,
+        fitness_goal=fitness_goal,
+        is_hypertension=is_hypertension,
+        rng=rng,
+    )
+    fat_pool = pantry["weekly_fat_pool"]
 
     desired_carb_cal_density = min(max(effective_target_cal / 14.0, 90.0), 260.0)
     desired_pro_cal_density = min(max(effective_target_cal / 12.0, 120.0), 260.0)
@@ -1422,6 +2166,7 @@ def generate_optimal_meal_plan(
     recent_main_pro_ids: Set[int] = set()
     recent_main_veg_ids: Set[int] = set()
     week_pro_counts: Dict[int, int] = {}
+    week_sweet_days = 0
 
     num_candidates = 10
 
@@ -1458,6 +2203,18 @@ def generate_optimal_meal_plan(
                 prefer_lean=prefer_lean,
                 daily_target_pro=adj_pro_g,
             )
+            side_foods = _sample_optional_sides(
+                pantry=pantry,
+                b_carb=b_combo[0],
+                effective_target_cal=effective_target_cal,
+                daily_budget_vnd=request.max_budget_vnd,
+                fitness_goal=fitness_goal,
+                is_hypertension=is_hypertension,
+                week_sweet_days=week_sweet_days,
+                day_index=day_index,
+                num_days=num_days,
+                rng=rng,
+            )
 
             day_eval = _evaluate_day_plan(
                 breakfast_combo=b_combo,
@@ -1472,6 +2229,7 @@ def generate_optimal_meal_plan(
                 target_f_pct=tgt_f_pct,
                 daily_budget_vnd=request.max_budget_vnd,
                 is_hypertension=is_hypertension,
+                side_foods=side_foods,
             )
 
             cal_err = abs(day_eval["cal"] - effective_target_cal) / max(effective_target_cal, 1.0)
@@ -1483,7 +2241,9 @@ def generate_optimal_meal_plan(
             budget_penalty = (4.0 + budget_over / max(request.max_budget_vnd, 1.0)) if budget_over > 0 else 0.0
             floor_penalty = 20.0 if (min_calories_floor > 0 and day_eval["cal"] < min_calories_floor) else 0.0
             nin_penalty = 0.0 if day_eval["is_compliant"] else 15.0
-            repeat_penalty = 0.25 * week_pro_counts.get(m_combo[1]["id"], 0)
+            repeat_weight = 0.6 if _matches_any(m_combo[1]["name"], SPECIALTY_PRO_KEYWORDS) else 0.25
+            repeat_penalty = repeat_weight * week_pro_counts.get(m_combo[1]["id"], 0)
+            fat_edge_penalty = 0.35 if day_eval["fat_pct"] > 28.5 else 0.0
 
             score = (
                 cal_err * 1.6
@@ -1494,6 +2254,7 @@ def generate_optimal_meal_plan(
                 + floor_penalty
                 + nin_penalty
                 + repeat_penalty
+                + fat_edge_penalty
                 + rng.uniform(0.0, 0.03)
             )
             if score < best_score:
@@ -1519,6 +2280,7 @@ def generate_optimal_meal_plan(
                 recent_main_pro_ids=recent_main_pro_ids,
                 recent_main_veg_ids=recent_main_veg_ids,
                 week_pro_counts=week_pro_counts,
+                preferred_oil=pantry.get("weekly_oil"),
             )
             if cheapest_day is not None:
                 if best_day is None:
@@ -1543,6 +2305,8 @@ def generate_optimal_meal_plan(
             week_pro_counts[m_p["id"]] = week_pro_counts.get(m_p["id"], 0) + 1
         if m_v:
             recent_main_veg_ids = {m_v["id"]}
+        if best_day.get("has_sweet"):
+            week_sweet_days += 1
 
         daily_cal = round(best_day["cal"], 1)
         daily_cost = round(best_day["cost"], 0)
@@ -1611,6 +2375,10 @@ def generate_optimal_meal_plan(
         fat_pct=w_fat_pct,
         saturated_fat_pct=w_sat_pct,
         is_nin_compliant=all_days_compliant,
-        dietary_notes=build_dietary_notes(fitness_goal, medical_conditions),
+        dietary_notes=build_dietary_notes(
+            fitness_goal,
+            medical_conditions,
+            target_calories=effective_target_cal,
+        ),
         weekly_plan=weekly_plans,
     )
