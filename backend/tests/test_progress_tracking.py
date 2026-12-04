@@ -311,6 +311,8 @@ class TestProgressCarryoverAndSummary(unittest.TestCase):
         self.assertEqual(res1["body_weight_kg"], 70.5)
         self.assertEqual(res1["session_summary"]["current_body_weight_kg"], 70.5)
         self.assertIsNone(res1["session_summary"]["body_weight_delta_kg"])
+        self.db.refresh(self.user)
+        self.assertEqual(self.user.weight_kg, 70.5)
 
         # Buổi 2 (chưa lưu): previous_body_weight_kg tự động lấy 70.5 từ Buổi 1
         day2_get = get_day_progress(
@@ -342,6 +344,8 @@ class TestProgressCarryoverAndSummary(unittest.TestCase):
         self.assertEqual(res2["session_summary"]["current_body_weight_kg"], 69.8)
         self.assertEqual(res2["session_summary"]["previous_body_weight_kg"], 70.5)
         self.assertEqual(res2["session_summary"]["body_weight_delta_kg"], -0.7)
+        self.db.refresh(self.user)
+        self.assertEqual(self.user.weight_kg, 69.8)
 
         # Kiểm tra calendar & archive có trường body_weight_kg
         cal = get_progress_calendar(
@@ -369,6 +373,25 @@ class TestProgressCarryoverAndSummary(unittest.TestCase):
         self.assertEqual(stats["min_weight_kg"], 69.8)
         self.assertEqual(stats["max_weight_kg"], 70.5)
         self.assertEqual(len(stats["chart"]), 2)
+
+        # Sửa cân nặng ở ngày cũ hơn không ghi đè cân nặng profile mới nhất
+        save_day_progress(
+            logged_date=day1,
+            payload=SaveDayProgressRequest(
+                session_index=0,
+                body_weight_kg=71.2,
+                exercises=[
+                    ExerciseSetsInput(
+                        exercise_id=self.ex1.id,
+                        sets=[SetInput(weight_kg=40.0, reps=10)],
+                    )
+                ],
+            ),
+            current_user=self.user,
+            db=self.db,
+        )
+        self.db.refresh(self.user)
+        self.assertEqual(self.user.weight_kg, 69.8)
 
 
 if __name__ == "__main__":

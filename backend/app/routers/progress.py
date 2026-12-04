@@ -638,6 +638,22 @@ def save_day_progress(
                 )
             )
 
+    if body_weight_val is not None:
+        has_newer_weight = (
+            db.query(WorkoutSessionLog.id)
+            .filter(
+                WorkoutSessionLog.user_id == current_user.id,
+                WorkoutSessionLog.logged_date > logged_date,
+                WorkoutSessionLog.body_weight_kg.isnot(None),
+            )
+            .first()
+            is not None
+        )
+        if not has_newer_weight:
+            current_user.weight_kg = body_weight_val
+            if current_user.height_cm and current_user.height_cm > 0:
+                current_user.bmi = round(body_weight_val / ((current_user.height_cm / 100.0) ** 2), 1)
+
     db.commit()
     db.refresh(existing_log)
 
