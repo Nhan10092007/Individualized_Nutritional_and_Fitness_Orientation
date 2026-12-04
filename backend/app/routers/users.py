@@ -6,13 +6,22 @@ from app.dependencies import get_current_user
 from app.models.user import User
 from app.schemas.user import OnboardingRequest, OnboardingResponse
 from app.algorithms.input_validator import InputValidator
-from app.algorithms.plan_adjuster import rescale_meal_plan_for_user
+from app.algorithms.plan_adjuster import (
+    get_effective_energy_bounds,
+    rescale_meal_plan_for_user,
+)
 
 router = APIRouter(prefix = "/api/users", tags = ["Users"])
 
 # API khảo sát và validate dữ liệu người dùng
 @router.post("/onboarding", response_model = OnboardingResponse, status_code = status.HTTP_200_OK)
 def submit_onboarding(payload: OnboardingRequest, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    prev_was_onboarded = bool(current_user.is_onboarded)
+    prev_eff_floor, prev_eff_target = get_effective_energy_bounds(current_user)
+    prev_budget = float(current_user.daily_budget_vnd or 0.0)
+    prev_goal = str(current_user.fitness_goal or "").strip().lower()
+    prev_medical = {str(c).strip().lower() for c in (current_user.medical_conditions or [])}
+
     result = InputValidator.validate_and_construct(payload)
     clean_data = result["clean_data"]
 
@@ -20,7 +29,29 @@ def submit_onboarding(payload: OnboardingRequest, current_user: User = Depends(g
         setattr(current_user, field, value)
 
     current_user.onboarded_at = utcnow()
-    rescale_meal_plan_for_user(db, current_user)
+
+    if prev_was_onboarded or prev_eff_target > 0:
+        new_eff_floor, new_eff_target = get_effective_energy_bounds(current_user)
+        new_budget = float(current_user.daily_budget_vnd or 0.0)
+        new_goal = str(current_user.fitness_goal or "").strip().lower()
+        new_medical = {str(c).strip().lower() for c in (current_user.medical_conditions or [])}
+
+        budget_changed = prev_budget > 0 and abs(new_budget - prev_budget) >= 1.0
+        goal_changed = bool(prev_goal) and new_goal != prev_goal
+        medical_changed = prev_medical != new_medical
+        calorie_changed = prev_eff_target > 0 and (
+            abs(new_eff_target - prev_eff_target) >= 1.0
+            or abs(new_eff_floor - prev_eff_floor) >= 1.0
+        )
+
+        if budget_changed or goal_changed or medical_changed:
+            rescale_meal_plan_for_user(db, current_user, force_regenerate=True)
+        elif calorie_changed:
+            rescale_meal_plan_for_user(
+                db,
+                current_user,
+                allow_regenerate_on_budget_overflow=True,
+            )
 
     db.commit()
     db.refresh(current_user)

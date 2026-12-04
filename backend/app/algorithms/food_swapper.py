@@ -21,12 +21,16 @@ from app.algorithms.nutrition_calculator import (
     BREAKFAST_CARB_KEYWORDS,
     MAIN_MEAL_CARB_KEYWORDS,
     _build_selected_item,
+    _filter_fats_for_profile,
     _filter_proteins_for_profile,
+    _filter_sides_for_profile,
     _get_portion_rules,
     _matches_any,
     _round_grams_up,
     categorize_foods_by_macro,
     compute_macro_percentages,
+    get_side_subgroup,
+    is_whole_egg,
 )
 from app.schemas.nutrition import SelectedFoodItem
 
@@ -35,6 +39,7 @@ ROLE_LABELS: Dict[str, str] = {
     "protein": "Đạm",
     "fat": "Chất béo",
     "veggie": "Rau củ",
+    "side": "Tráng miệng & Sữa",
 }
 
 
@@ -43,8 +48,8 @@ def detect_food_role(
     categorized: Dict[str, List[Dict[str, Any]]],
     fallback_food: Optional[Dict[str, Any]] = None,
 ) -> str:
-    """Xác định vai trò (carb | protein | fat | veggie) của một thực phẩm theo phân nhóm A5."""
-    for role in ("protein", "carb", "fat", "veggie"):
+    """Xác định vai trò (carb | protein | fat | veggie | side) của một thực phẩm theo phân nhóm A5."""
+    for role in ("side", "protein", "carb", "fat", "veggie"):
         if any(f["id"] == food_id for f in categorized.get(role, [])):
             return role
 
@@ -142,35 +147,21 @@ def _primary_macro_value(item: SelectedFoodItem, role: str) -> float:
     return float(item.calories)
 
 
-def _evaluate_candidate_food(
+def _search_best_portion_in_grid(
     *,
+    grid: List[float],
     candidate_food: Dict[str, Any],
     role: str,
+    step_g: int,
     old_item: SelectedFoodItem,
     other_day_items: List[SelectedFoodItem],
-    meal_type: str,
-    meal_total_calories: float,
+    other_cal: float,
+    other_cost: float,
+    old_primary: float,
     min_calories_floor: float,
     daily_budget_vnd: float,
-    is_hypertension: bool,
-) -> Optional[Dict[str, Any]]:
-    """
-    Tìm định lượng g* tối ưu cho 1 thực phẩm ứng viên sao cho bảo toàn 100%
-    ràng buộc cứng BMR/Hard Floor & chuẩn Viện Dinh Dưỡng (NIN/WHO).
-    """
-    min_g, max_g, step_g = _get_portion_rules(
-        candidate_food["name"],
-        role,
-        meal_total_calories,
-        is_hypertension=is_hypertension,
-    )
-    target_g = _compute_iso_macro_target_grams(old_item, candidate_food, role)
-    grid = _generate_portion_grid(target_g, min_g, max_g, step_g)
-
-    other_cal = sum(i.calories for i in other_day_items)
-    other_cost = sum(i.cost_vnd for i in other_day_items)
-    old_primary = _primary_macro_value(old_item, role)
-
+) -> Optional[Tuple[float, SelectedFoodItem, Dict[str, Any]]]:
+    """Quét lưới định lượng g* sao cho đạt chuẩn BMR/Hard Floor & chuẩn Viện Dinh Dưỡng (NIN/WHO)."""
     best_valid: Optional[Tuple[float, SelectedFoodItem, Dict[str, Any]]] = None
 
     for g in grid:
@@ -207,14 +198,89 @@ def _evaluate_candidate_food(
         if best_valid is None or loss < best_valid[0]:
             best_valid = (loss, new_item, meta)
 
+    return best_valid
+
+
+def _evaluate_candidate_food(
+    *,
+    candidate_food: Dict[str, Any],
+    role: str,
+    old_item: SelectedFoodItem,
+    other_day_items: List[SelectedFoodItem],
+    meal_type: str,
+    meal_total_calories: float,
+    min_calories_floor: float,
+    daily_budget_vnd: float,
+    is_hypertension: bool,
+    old_side_subgroup: Optional[str] = None,
+) -> Optional[Dict[str, Any]]:
+    """
+    Tìm định lượng g* tối ưu cho 1 thực phẩm ứng viên sao cho bảo toàn 100%
+    ràng buộc cứng BMR/Hard Floor & chuẩn Viện Dinh Dưỡng (NIN/WHO).
+    """
+    min_g, max_g, step_g = _get_portion_rules(
+        candidate_food["name"],
+        role,
+        meal_total_calories,
+        is_hypertension=is_hypertension,
+    )
+    target_g = _compute_iso_macro_target_grams(old_item, candidate_food, role)
+
+    other_cal = sum(i.calories for i in other_day_items)
+    other_cost = sum(i.cost_vnd for i in other_day_items)
+    old_primary = _primary_macro_value(old_item, role)
+
+    grid = _generate_portion_grid(target_g, min_g, max_g, step_g)
+    best_valid = _search_best_portion_in_grid(
+        grid=grid,
+        candidate_food=candidate_food,
+        role=role,
+        step_g=step_g,
+        old_item=old_item,
+        other_day_items=other_day_items,
+        other_cal=other_cal,
+        other_cost=other_cost,
+        old_primary=old_primary,
+        min_calories_floor=min_calories_floor,
+        daily_budget_vnd=daily_budget_vnd,
+    )
+
+    if (
+        best_valid is None
+        and role in ("carb", "protein")
+        and not is_whole_egg(candidate_food["name"])
+        and meal_total_calories >= 800.0
+    ):
+        relaxed_max = round(max_g * 1.35, 1)
+        relaxed_grid = _generate_portion_grid(target_g, min_g, relaxed_max, step_g)
+        best_valid = _search_best_portion_in_grid(
+            grid=relaxed_grid,
+            candidate_food=candidate_food,
+            role=role,
+            step_g=step_g,
+            old_item=old_item,
+            other_day_items=other_day_items,
+            other_cal=other_cal,
+            other_cost=other_cost,
+            old_primary=old_primary,
+            min_calories_floor=min_calories_floor,
+            daily_budget_vnd=daily_budget_vnd,
+        )
+
     if best_valid is None:
         return None
 
     loss, new_item, meta = best_valid
     fit_bonus = _meal_fit_bonus(candidate_food["name"], role, meal_type)
-    # Điểm xếp hạng ưu tiên: trong ngân sách trước, sau đó sát calo/macro + hợp bữa
+    same_subgroup_rank = (
+        0
+        if (role != "side" or get_side_subgroup(candidate_food["name"]) == old_side_subgroup)
+        else 1
+    )
+    # Điểm xếp hạng ưu tiên: trong ngân sách -> cùng phân nhóm (sữa/trái cây) -> sát calo/macro + hợp bữa
     rank_tuple = (
         0 if meta["within_budget"] else 1,
+        same_subgroup_rank,
         round(loss - fit_bonus, 4),
         new_item.cost_vnd,
         new_item.name,
@@ -276,6 +342,12 @@ def find_swap_candidates(
     pool = list(categorized.get(role, []))
     if role == "protein":
         pool = _filter_proteins_for_profile(pool, fitness_goal, list(conds))
+    elif role == "fat":
+        pool = _filter_fats_for_profile(pool, list(conds))
+    elif role == "side":
+        pool = _filter_sides_for_profile(pool, fitness_goal, list(conds))
+
+    old_side_subgroup = get_side_subgroup(old_item.name) if role == "side" else None
 
     # Loại thực phẩm hiện tại và các thực phẩm đã có trong cùng bữa ăn
     existing_meal_ids = {i.food_id for i in meal_items}
@@ -310,6 +382,7 @@ def find_swap_candidates(
             min_calories_floor=min_calories_floor,
             daily_budget_vnd=daily_budget_vnd,
             is_hypertension=is_hypertension,
+            old_side_subgroup=old_side_subgroup,
         )
         if evaluated is None:
             rejected_count += 1
