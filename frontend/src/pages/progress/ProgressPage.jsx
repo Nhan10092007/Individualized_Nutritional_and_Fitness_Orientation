@@ -187,6 +187,16 @@ export default function ProgressPage() {
   const [error, setError] = useState("");
   const [toastMsg, setToastMsg] = useState("");
 
+  const profileWeightKg = Number(user?.biometrics?.weight_kg || 0);
+  const latestLoggedWeightKg = weightStats?.has_data
+    ? Number(weightStats.latest_weight_kg || 0)
+    : 0;
+  const weightDriftKg =
+    profileWeightKg > 0 && latestLoggedWeightKg > 0
+      ? Number((latestLoggedWeightKg - profileWeightKg).toFixed(1))
+      : 0;
+  const hasWeightDrift = Math.abs(weightDriftKg) >= 3.0;
+
   // 4-Tab Exercise Detail Modal
   const [modalOpen, setModalOpen] = useState(false);
   const [modalExercise, setModalExercise] = useState(null);
@@ -955,6 +965,27 @@ export default function ProgressPage() {
                   </span>
                 </div>
               </div>
+
+              {hasWeightDrift && (
+                <div
+                  className="alert alert-warning"
+                  role="status"
+                  style={{ marginBottom: "12px", fontSize: "0.86rem" }}
+                >
+                  Cân nặng gần nhất đã thay đổi{" "}
+                  <strong>
+                    {weightDriftKg > 0 ? `+${weightDriftKg}` : weightDriftKg} kg
+                  </strong>{" "}
+                  so với Hồ sơ ({profileWeightKg} kg).{" "}
+                  <Link
+                    to="/profile"
+                    style={{ fontWeight: 700, textDecoration: "underline" }}
+                  >
+                    Cập nhật Hồ sơ
+                  </Link>{" "}
+                  để tính lại TDEE và mức calo/macro mục tiêu.
+                </div>
+              )}
 
               <div className="progress-weight-chart-wrap">
                 <ResponsiveContainer width="100%" height={190}>

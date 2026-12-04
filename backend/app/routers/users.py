@@ -61,5 +61,12 @@ def get_user_profile(current_user: User = Depends(get_current_user)):
             "budget_tier": current_user.budget_tier,
             "banned_exercise_tags": current_user.banned_exercise_tags,
             "medical_conditions": current_user.medical_conditions
-        }
+        },
+        "clinical_warnings": InputValidator.compute_clinical_warnings(
+            age=current_user.age,
+            bmi=current_user.bmi,
+            ibw_kg=current_user.ibw_kg,
+            fitness_goal=current_user.fitness_goal,
+            protein_g=current_user.protein_g,
+        ),
     }

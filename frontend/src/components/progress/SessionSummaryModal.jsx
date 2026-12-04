@@ -206,7 +206,18 @@ export default function SessionSummaryModal({
                     {pr.name_vi && <span>{pr.name_vi}</span>}
                   </div>
                   <div className="progress-summary-pr-weight">
-                    {pr.is_first_record ? (
+                    {pr.pr_type === "reps" ? (
+                      pr.is_first_record ? (
+                        <span className="progress-pr-pill">
+                          Mốc đầu: {formatNumber(pr.new_max_reps)} reps
+                        </span>
+                      ) : (
+                        <span className="progress-pr-pill">
+                          {formatNumber(pr.previous_max_reps)} →{" "}
+                          <strong>{formatNumber(pr.new_max_reps)} reps</strong>
+                        </span>
+                      )
+                    ) : pr.is_first_record ? (
                       <span className="progress-pr-pill">
                         Mốc đầu: {formatNumber(pr.new_max_weight_kg)} kg
                       </span>
@@ -222,7 +233,7 @@ export default function SessionSummaryModal({
             </ul>
           ) : (
             <p className="progress-summary-pr-empty">
-              Chưa có kỷ lục mức tạ mới trong buổi này — tiếp tục duy trì để
+              Chưa có kỷ lục mới trong buổi này — tiếp tục duy trì để
               chinh phục mốc mới nhé!
             </p>
           )}

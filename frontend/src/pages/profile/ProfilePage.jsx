@@ -239,9 +239,25 @@ export default function ProfilePage() {
     }
   }
 
+  const clinicalWarnings = Array.isArray(user?.clinical_warnings)
+    ? user.clinical_warnings
+    : [];
+
   if (isMap3D) {
     return (
       <div className="profile-page-wrap">
+        {clinicalWarnings.length > 0 && (
+          <div
+            className="alert alert-warning"
+            role="status"
+            style={{ marginBottom: "8px", padding: "8px 12px", fontSize: "0.84rem" }}
+          >
+            {clinicalWarnings.map((w, idx) => (
+              <div key={idx}>{w}</div>
+            ))}
+          </div>
+        )}
+
         <AvatarStudioProfile
           user={user}
           isEditing={isEditing}
@@ -350,6 +366,17 @@ export default function ProfilePage() {
           </section>
 
           {/* Bento Grid for the 4 Profile Boxes */}
+          {clinicalWarnings.length > 0 && (
+            <div className="alert alert-warning" role="status">
+              <strong>Lưu ý y sinh tham khảo:</strong>
+              <ul style={{ margin: "6px 0 0", paddingLeft: "18px" }}>
+                {clinicalWarnings.map((w, idx) => (
+                  <li key={idx}>{w}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+
           <div className="profile-bento-grid">
             {/* Box 1: Chỉ số sinh trắc cơ thể */}
             <section className="bento-card profile-bento-card profile-bento-bio">
