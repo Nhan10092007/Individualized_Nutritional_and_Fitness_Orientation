@@ -247,7 +247,7 @@ def generate_meal_plan(
         target_protein_g=float(current_user.protein_g or 100),
         target_carbs_g=float(current_user.carb_g or 200),
         target_fat_g=float(current_user.fat_g or 50),
-        max_budget_vnd=float(current_user.daily_budget_vnd or 100000),
+        max_budget_vnd=max(float(current_user.daily_budget_vnd or 100000), 1000.0),
         min_calories_floor=min_calories_floor,
         fitness_goal=current_user.fitness_goal or "maintain",
         medical_conditions=list(current_user.medical_conditions or []),
@@ -408,6 +408,12 @@ def swap_meal_plan_food(
     db: Session = Depends(get_db),
 ):
     """Đổi riêng 1 thực phẩm trong bữa ăn đã chọn sang thực phẩm tương đương và lưu DB."""
+    if payload.new_food_id == payload.old_food_id:
+        raise HTTPException(
+            status_code=400,
+            detail="Thực phẩm mới phải khác thực phẩm hiện tại.",
+        )
+
     latest_plan = (
         db.query(MealPlan)
         .filter(MealPlan.user_id == current_user.id)

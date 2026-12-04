@@ -895,10 +895,12 @@ def _rebalance_day_slots(
                 trim_order.append("carb")
             moved = False
             for role in trim_order:
+                prev_roles = [dict(slot["roles"]) for slot in meal_slots]
                 if _adjust_role_distributed(meal_slots, role, -1, is_hypertension):
                     after = _day_totals_from_slots(meal_slots)
                     if min_calories_floor > 0 and after["cal"] < min_calories_floor:
-                        _adjust_role_distributed(meal_slots, role, +1, is_hypertension)
+                        for slot, snap in zip(meal_slots, prev_roles):
+                            slot["roles"] = snap
                         continue
                     moved = True
                     break
@@ -1220,7 +1222,7 @@ def _find_cheapest_valid_day(
     recent_main_pro_ids: Set[int],
     recent_main_veg_ids: Set[int],
     week_pro_counts: Dict[int, int],
-) -> Dict[str, Any]:
+) -> Optional[Dict[str, Any]]:
     """
     Fallback ngân sách eo hẹp (Edge Case 4):
     - Xoay vòng trong top các món giá rẻ hợp lý (không lặp 7 ngày giống hệt nhau).
@@ -1261,6 +1263,9 @@ def _find_cheapest_valid_day(
 
     olive_fats = [f for f in grouped["fat"] if _matches_any(f["name"], OLIVE_OIL_KEYWORDS)]
     main_fat = olive_fats[0] if olive_fats else (grouped["fat"][0] if grouped["fat"] else None)
+
+    if not (pro_candidates and main_carb_candidates and b_carb_candidates):
+        return None
 
     def _make_b_combo(bc: Dict[str, Any]) -> Tuple[Dict[str, Any], Dict[str, Any], Optional[Dict[str, Any]], Optional[Dict[str, Any]]]:
         bc_low = bc["name"].lower()
@@ -1344,6 +1349,8 @@ def _find_cheapest_valid_day(
     # Trường hợp tất cả đều vượt ngân sách: ưu tiên đạt chuẩn Viện Dinh Dưỡng & chi phí THẤP NHẤT
     compliant_over = [d for d in over_budget_days if d["is_compliant"]]
     pool_over = compliant_over if compliant_over else over_budget_days
+    if not pool_over:
+        return None
     min_cost = min(d["cost"] for d in pool_over)
 
     # Nếu có món khác không lặp hôm qua mà giá chỉ chênh <= 1.500 VNĐ so với đáy thì cho phép xoay vòng
@@ -1520,6 +1527,9 @@ def generate_optimal_meal_plan(
                     best_day = cheapest_day
                 elif best_day["cost"] > request.max_budget_vnd and cheapest_day["cost"] < best_day["cost"]:
                     best_day = cheapest_day
+
+        if best_day is None:
+            raise ValueError("Không tìm được tổ hợp thực đơn phù hợp từ kho thực phẩm hiện có.")
 
         # Cập nhật lịch sử món để ngày hôm sau xoay vòng đa dạng
         b_c, b_p, _, _ = best_day["breakfast_combo"]
