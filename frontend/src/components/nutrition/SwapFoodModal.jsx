@@ -84,6 +84,7 @@ export default function SwapFoodModal({
   dailyBudget = 0,
   currentDayCost = 0,
   swapping = false,
+  swapError = "",
   onSelectCandidate,
   onClose,
 }) {
@@ -92,6 +93,8 @@ export default function SwapFoodModal({
   const [optionsData, setOptionsData] = useState(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [hoveredId, setHoveredId] = useState(null);
+  const [pendingFoodId, setPendingFoodId] = useState(null);
+  const activePendingId = swapping ? pendingFoodId : null;
 
   useEffect(() => {
     function onKeyDown(e) {
@@ -144,8 +147,8 @@ export default function SwapFoodModal({
   }, [candidates, searchTerm]);
 
   const hoveredCandidate = useMemo(
-    () => candidates.find((c) => c.food_id === hoveredId) || null,
-    [candidates, hoveredId]
+    () => filteredCandidates.find((c) => c.food_id === hoveredId) || null,
+    [filteredCandidates, hoveredId]
   );
 
   const baseRemaining = Math.round(Number(dailyBudget || 0) - Number(currentDayCost || 0));
@@ -235,6 +238,12 @@ export default function SwapFoodModal({
           />
         </div>
 
+        {swapError && (
+          <div className="alert alert-error" style={{ margin: 0 }}>
+            {swapError}
+          </div>
+        )}
+
         {loading ? (
           <p className="page-description" style={{ margin: 0 }}>
             Đang tải danh sách thực phẩm thay thế...
@@ -289,16 +298,23 @@ export default function SwapFoodModal({
                       type="button"
                       className="btn btn-primary swap-modal-choose-btn"
                       disabled={swapping}
-                      onClick={() => onSelectCandidate(cand)}
+                      onClick={() => {
+                        setPendingFoodId(cand.food_id);
+                        onSelectCandidate(cand);
+                      }}
                     >
-                      {swapping && (
+                      {activePendingId === cand.food_id && (
                         <Loader2
                           size={14}
                           className="workout-spin"
                           aria-hidden="true"
                         />
                       )}
-                      <span>{swapping ? "Đang đổi..." : "Chọn món này"}</span>
+                      <span>
+                        {activePendingId === cand.food_id
+                          ? "Đang đổi..."
+                          : "Chọn món này"}
+                      </span>
                     </button>
                   </div>
 

@@ -18,7 +18,6 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { MUSCLE_LABELS } from "../../constants/exerciseLabels";
 import { useAuth } from "../../context/useAuth";
-import { useTheme } from "../../context/useTheme";
 import { nutritionService } from "../../services/nutritionService";
 import { progressService } from "../../services/progressService";
 import { workoutService } from "../../services/workoutService";
@@ -29,7 +28,7 @@ const FEATURE_CARDS = [
     title: "Lịch tập luyện",
     description:
       "Tự động chia lịch Full Body, Upper/Lower hoặc Push/Pull/Legs theo lịch rảnh và lọc bỏ bài tập rủi ro theo bệnh nền.",
-    image: null,
+    image: "/workout_plan.png",
     to: "/workout",
     cta: "Mở Lịch tập",
   },
@@ -38,7 +37,7 @@ const FEATURE_CARDS = [
     title: "Kho bài tập",
     description:
       "Tra cứu nhanh theo tên, nhóm cơ chính, cường độ vận động kèm hướng dẫn kỹ thuật và lưu ý y khoa chi tiết.",
-    image: null,
+    image: "/exercise_library.png",
     to: "/exercises",
     cta: "Khám phá Kho bài tập",
   },
@@ -47,7 +46,7 @@ const FEATURE_CARDS = [
     title: "Thực đơn dinh dưỡng",
     description:
       "Phân bổ 3 bữa Sáng · Trưa · Tối cho cả tuần theo đúng mức Calo/Macro mục tiêu và ngân sách ăn uống hằng ngày.",
-    image: null,
+    image: "/meal_plan.png",
     to: "/nutrition",
     cta: "Xem Thực đơn",
   },
@@ -56,7 +55,7 @@ const FEATURE_CARDS = [
     title: "Theo dõi tiến độ",
     description:
       "Ghi nhận mức tạ, số hiệp, số lần lặp theo từng ngày và trực quan hóa biểu đồ tăng tiến sức mạnh theo thời gian.",
-    image: null,
+    image: "/progress.png",
     to: "/progress",
     cta: "Mở Tiến độ",
   },
@@ -65,7 +64,7 @@ const FEATURE_CARDS = [
     title: "Hồ sơ cá nhân",
     description:
       "Quản lý chỉ số sinh trắc, IBW, BMI, BMR, TDEE, mục tiêu năng lượng và cập nhật lịch rảnh hay ngân sách tức thì.",
-    image: null,
+    image: "/profile.png",
     to: "/profile",
     cta: "Quản lý Hồ sơ",
   },
@@ -191,7 +190,6 @@ function ConcentricRings({ sessionsPct = 0, setsPct = 0 }) {
 
 export default function DashboardPage() {
   const { user } = useAuth();
-  const { isMap3D } = useTheme();
 
   const [now] = useState(() => new Date());
   const todayIso = useMemo(() => getIsoWeekday(now), [now]);
@@ -755,6 +753,7 @@ export default function DashboardPage() {
                       src={feature.image}
                       alt={feature.title}
                       className="bento-feature-img"
+                      loading="lazy"
                     />
                   ) : (
                     <div
@@ -789,45 +788,5 @@ export default function DashboardPage() {
     </div>
   );
 
-  if (!isMap3D) {
-    return dashboardContent;
-  }
-
-  return (
-    <div className="crt-monitor-shell">
-      <div className="crt-bezel">
-        <div className="crt-screen">
-          <div className="crt-terminal-bar" aria-hidden="true">
-            <span>&gt; FILAN-80 SYSTEM MONITOR · READY</span>
-            <span className="crt-terminal-right">
-              <span>MEM 512KB OK</span>
-              <span className="crt-cursor" />
-            </span>
-          </div>
-          {dashboardContent}
-        </div>
-
-        <div className="crt-chin" aria-hidden="true">
-          <div className="crt-brand-plate">
-            <span className="crt-brand-badge">FILAN-80</span>
-            <span className="crt-brand-model">CRT TERMINAL · PHOSPHOR P39</span>
-          </div>
-          <div className="crt-vents">
-            <span />
-            <span />
-            <span />
-            <span />
-            <span />
-            <span />
-          </div>
-          <div className="crt-controls-cluster">
-            <span className="crt-dial" />
-            <span className="crt-dial" />
-            <span className="crt-power-led" />
-            <span className="crt-power-label">PWR</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
+  return dashboardContent;
 }

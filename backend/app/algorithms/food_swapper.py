@@ -260,7 +260,7 @@ def find_swap_candidates(
     daily_budget_vnd: float,
     fitness_goal: Optional[str] = "maintain",
     medical_conditions: Optional[List[str]] = None,
-    limit: int = 5,
+    limit: Optional[int] = 5,
 ) -> Dict[str, Any]:
     """
     Trả về danh sách tối đa `limit` thực phẩm thay thế hợp lệ cùng vai trò,
@@ -317,9 +317,10 @@ def find_swap_candidates(
             valid_candidates.append(evaluated)
 
     valid_candidates.sort(key=lambda c: c["rank_tuple"])
+    selected_candidates = valid_candidates if limit is None else valid_candidates[:limit]
     top_candidates = [
         {k: v for k, v in c.items() if k != "rank_tuple"}
-        for c in valid_candidates[:limit]
+        for c in selected_candidates
     ]
 
     return {
@@ -355,7 +356,7 @@ def validate_and_compute_swap(
         daily_budget_vnd=daily_budget_vnd,
         fitness_goal=fitness_goal,
         medical_conditions=medical_conditions,
-        limit=100,
+        limit=None,
     )
     chosen = next((c for c in all_valid["candidates"] if c["food_id"] == new_food_id), None)
     if chosen is None:

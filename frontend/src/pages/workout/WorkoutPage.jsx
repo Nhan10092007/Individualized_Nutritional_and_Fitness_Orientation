@@ -69,7 +69,8 @@ function extractVietnameseSubname(name) {
 
 function isPlankExercise(ex) {
   if (!ex) return false;
-  if (Number(ex.exercise_id) === 58) return true;
+  const explicitMins = Number(ex.duration_minutes);
+  if (Number.isFinite(explicitMins) && explicitMins > 0) return true;
   return /\bplank\b/i.test(String(ex.name || ""));
 }
 
@@ -95,8 +96,14 @@ function getExerciseVolumeDisplay(ex) {
 
 function getExerciseWarning(ex, fitnessLevel) {
   if (!ex) return null;
-  if (ex.intensity_warning && ex.intensity_warning.type) {
-    return ex.intensity_warning;
+  if (ex.medical_warning) {
+    return {
+      type: "danger",
+      label: ex.medical_warning.label || "Không phù hợp bệnh nền",
+      message:
+        ex.medical_warning.message ||
+        "Bài tập này không an toàn với bệnh lý nền trong hồ sơ hiện tại. Hãy đổi bài hoặc sinh lại lịch tập.",
+    };
   }
   if (!ex.is_swapped) return null;
 
@@ -105,7 +112,7 @@ function getExerciseWarning(ex, fitnessLevel) {
   if (level === "beginner" && intensity === "vigorous") {
     return {
       type: "danger",
-      label: "Cường độ cao cho người mới",
+      label: "Cảnh báo: Cường độ cao cho người mới",
       message:
         "Ưu tiên mức tạ nhẹ và giữ chuẩn kỹ thuật để tránh quá tải.",
     };
@@ -271,6 +278,7 @@ export default function WorkoutPage() {
 
   function handleCloseSwap() {
     if (swapping) return;
+    setError("");
     setSwapModalOpen(false);
     setSwapTarget(null);
   }
@@ -421,6 +429,12 @@ export default function WorkoutPage() {
 
   const totalExercisesWeek = weeklySchedule.reduce(
     (sum, s) => sum + Number(s.exercise_count || s.exercises?.length || 0),
+    0
+  );
+
+  const medicalWarningCount = weeklySchedule.reduce(
+    (sum, s) =>
+      sum + (s.exercises || []).filter((ex) => Boolean(ex?.medical_warning)).length,
     0
   );
 
@@ -726,6 +740,15 @@ export default function WorkoutPage() {
         </div>
       ) : (
         <div key={`workout-gen-${generationKey}`} className="dash-stack">
+          {medicalWarningCount > 0 && (
+            <div className="alert alert-error" role="alert">
+              Có <strong>{medicalWarningCount}</strong> bài tập trong lịch hiện
+              tại không phù hợp với bệnh nền trong hồ sơ mới của bạn. Hãy bấm{" "}
+              <strong>Đổi bài</strong> ở các dòng được đánh dấu đỏ hoặc bấm{" "}
+              <strong>Sinh lại lịch tập mới</strong>.
+            </div>
+          )}
+
           {/* Summary KPI Grid */}
           <section
             className={
@@ -1012,6 +1035,7 @@ export default function WorkoutPage() {
         }
         fitnessLevel={targets.fitness_level || "beginner"}
         swapping={swapping}
+        swapError={error}
         onSelectExercise={handleConfirmSwap}
         onClose={handleCloseSwap}
       />

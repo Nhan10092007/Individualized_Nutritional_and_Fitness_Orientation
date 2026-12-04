@@ -162,7 +162,7 @@ function buildDraftExercisesFromDay(exercises) {
 }
 
 export default function ProgressPage() {
-  const { user } = useAuth();
+  const { user, refreshProfile } = useAuth();
   const todayStr = useMemo(() => toYMD(new Date()), []);
 
   const [selectedDate, setSelectedDate] = useState(todayStr);
@@ -186,6 +186,16 @@ export default function ProgressPage() {
 
   const [error, setError] = useState("");
   const [toastMsg, setToastMsg] = useState("");
+
+  const profileWeightKg = Number(user?.biometrics?.weight_kg || 0);
+  const latestLoggedWeightKg = weightStats?.has_data
+    ? Number(weightStats.latest_weight_kg || 0)
+    : 0;
+  const weightDriftKg =
+    profileWeightKg > 0 && latestLoggedWeightKg > 0
+      ? Number((latestLoggedWeightKg - profileWeightKg).toFixed(1))
+      : 0;
+  const hasWeightDrift = Math.abs(weightDriftKg) >= 3.0;
 
   // 4-Tab Exercise Detail Modal
   const [modalOpen, setModalOpen] = useState(false);
@@ -635,6 +645,7 @@ export default function ProgressPage() {
         fetchLoggedExercises(),
         fetchWeeklySummary(anchorDateStr),
         fetchWeightStats(),
+        ...(parsedBodyWeight !== null ? [refreshProfile()] : []),
       ]);
       setModalRefreshKey((k) => k + 1);
       if (updated?.is_saved && updated?.session_summary) {
@@ -804,7 +815,6 @@ export default function ProgressPage() {
                 >
                   <div className="progress-cal-day-top">
                     <span className="progress-cal-day-num">{dObj.getDate()}</span>
-                    {isToday && <span className="progress-cal-today-tag">Hôm nay</span>}
                   </div>
                   {dayLog ? (
                     <div className="progress-cal-logged-info">
@@ -956,11 +966,32 @@ export default function ProgressPage() {
                 </div>
               </div>
 
+              {hasWeightDrift && (
+                <div
+                  className="alert alert-warning"
+                  role="status"
+                  style={{ marginBottom: "12px", fontSize: "0.86rem" }}
+                >
+                  Cân nặng gần nhất đã thay đổi{" "}
+                  <strong>
+                    {weightDriftKg > 0 ? `+${weightDriftKg}` : weightDriftKg} kg
+                  </strong>{" "}
+                  so với Hồ sơ ({profileWeightKg} kg).{" "}
+                  <Link
+                    to="/profile"
+                    style={{ fontWeight: 700, textDecoration: "underline" }}
+                  >
+                    Cập nhật Hồ sơ
+                  </Link>{" "}
+                  để tính lại TDEE và mức calo/macro mục tiêu.
+                </div>
+              )}
+
               <div className="progress-weight-chart-wrap">
                 <ResponsiveContainer width="100%" height={190}>
                   <AreaChart
                     data={weightStats.chart}
-                    margin={{ top: 10, right: 12, left: -12, bottom: 2 }}
+                    margin={{ top: 10, right: 12, left: 0, bottom: 2 }}
                   >
                     <defs>
                       <linearGradient id="weightAreaFill" x1="0" y1="0" x2="0" y2="1">
@@ -978,7 +1009,8 @@ export default function ProgressPage() {
                       domain={["dataMin - 1", "dataMax + 1"]}
                       tick={{ fontSize: 11.5, fill: "#64748b" }}
                       axisLine={{ stroke: "#cbd5e1" }}
-                      tickFormatter={(v) => `${v}`}
+                      width={56}
+                      tickFormatter={(v) => `${Number(Number(v).toFixed(1))} kg`}
                     />
                     <Tooltip
                       formatter={(val) => [`${val} kg`, "Cân nặng"]}

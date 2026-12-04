@@ -653,7 +653,7 @@
 
 [data-ui-mode="map3d"] .btn-secondary,
 [data-ui-mode="map3d"] .bento-cta-pill.bento-cta-secondary,
-[data-ui-mode="map3d"] .workout-action-btn,
+[data-ui-mode="map3d"] .workout-action-btn:not(.btn-primary),
 [data-ui-mode="map3d"] .workout-swap-btn {
   background: #ffffff !important;
   color: #111111 !important;
@@ -661,7 +661,7 @@
 
 [data-ui-mode="map3d"] .btn-secondary:hover:not(:disabled),
 [data-ui-mode="map3d"] .bento-cta-pill.bento-cta-secondary:hover,
-[data-ui-mode="map3d"] .workout-action-btn:hover,
+[data-ui-mode="map3d"] .workout-action-btn:not(.btn-primary):hover,
 [data-ui-mode="map3d"] .workout-swap-btn:hover {
   background: #f5c400 !important;
   color: #111111 !important;
@@ -691,6 +691,26 @@
   border-radius: 0 !important;
   border: 1.5px solid #111111 !important;
   box-shadow: 2px 2px 0 #111111;
+}
+
+[data-ui-mode="map3d"] .badge {
+  background: #f6f4ee;
+  color: #111111;
+}
+
+[data-ui-mode="map3d"] .badge-success {
+  background: #dcfce7 !important;
+  color: #14532d !important;
+}
+
+[data-ui-mode="map3d"] .badge-danger {
+  background: #fee2e2 !important;
+  color: #991b1b !important;
+}
+
+[data-ui-mode="map3d"] .badge-accent {
+  background: #dbeafe !important;
+  color: #1e3a8a !important;
 }
 
 [data-ui-mode="map3d"] .bento-momentum-pill {
@@ -730,9 +750,9 @@
 
 /* Tables, Alerts, Toast & Chatbot */
 
-[data-ui-mode="map3d"] .workout-table th,
-[data-ui-mode="map3d"] .progress-sets-table th,
-[data-ui-mode="map3d"] .ex-modal-history-table th {
+[data-ui-mode="map3d"] .workout-table thead th,
+[data-ui-mode="map3d"] .progress-sets-table thead th,
+[data-ui-mode="map3d"] .ex-modal-history-table thead th {
   background: #111111 !important;
   color: #ffffff !important;
   text-transform: uppercase;
@@ -740,16 +760,40 @@
   letter-spacing: 0.05em;
 }
 
-[data-ui-mode="map3d"] .workout-table td,
-[data-ui-mode="map3d"] .progress-sets-table td,
-[data-ui-mode="map3d"] .ex-modal-history-table td {
+[data-ui-mode="map3d"] .workout-table tbody td,
+[data-ui-mode="map3d"] .workout-table tbody th,
+[data-ui-mode="map3d"] .progress-sets-table tbody td,
+[data-ui-mode="map3d"] .ex-modal-history-table tbody td {
+  background: #ffffff;
+  color: #111111 !important;
   border-bottom: 1.5px solid #111111 !important;
+}
+
+[data-ui-mode="map3d"] .workout-table .workout-ex-link {
+  color: #111111 !important;
+}
+
+[data-ui-mode="map3d"] .workout-table .workout-ex-subname {
+  color: #525252 !important;
+}
+
+[data-ui-mode="map3d"] .workout-table tbody tr.workout-row-warning-danger td,
+[data-ui-mode="map3d"] .workout-table tbody tr.workout-row-warning-danger th {
+  background: #fef2f2 !important;
+  color: #111111 !important;
+}
+
+[data-ui-mode="map3d"] .workout-table tbody tr.workout-row-warning-easy td,
+[data-ui-mode="map3d"] .workout-table tbody tr.workout-row-warning-easy th {
+  background: #f0fdf4 !important;
+  color: #111111 !important;
 }
 
 [data-ui-mode="map3d"] .alert {
   border-radius: 0 !important;
   border: 2px solid #111111 !important;
   box-shadow: 4px 4px 0 #111111 !important;
+  color: #111111;
 }
 
 [data-ui-mode="map3d"] .toast-notice {
@@ -1329,312 +1373,65 @@
   font-weight: 800;
 }
 
-/* ==========================================================================
-   3D Mode Dashboard: 1980s White CRT Monitor + Green Phosphor Terminal
-   ========================================================================== */
+/* Mobile & Tablet Single Horizontal Bookshelf (hidden on desktop) */
 
-.crt-monitor-shell {
-  width: 100%;
-  max-width: 1320px;
-  margin: 0 auto;
+.lib-mobile-shelf {
+  display: none;
+  flex-direction: column;
+  padding: 0.65rem 0.65rem 0.55rem;
+  background: #d7b88b;
+  border: 2.5px solid #111111;
+  box-shadow: 5px 5px 0 #111111;
 }
 
-.crt-bezel {
-  background: linear-gradient(180deg, #f5f3ec 0%, #e7e3d6 100%);
-  border: 3px solid #111111;
-  box-shadow:
-    8px 8px 0 #111111,
-    inset 0 2px 0 #ffffff,
-    inset 0 -4px 0 #c9c3b2;
-  padding: 1.15rem 1.15rem 0.9rem;
-}
-
-.crt-screen {
-  position: relative;
-  background: radial-gradient(ellipse at 50% 42%, #0c2b14 0%, #051609 74%, #030e06 100%);
-  border: 4px solid #1e2920;
-  box-shadow:
-    inset 0 0 26px rgba(16, 185, 129, 0.16),
-    inset 0 0 0 2px #22c55e,
-    0 2px 0 rgba(255, 255, 255, 0.7);
-  padding: 1.15rem 1.25rem 1.35rem;
-  color: #a7f3b8;
-  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  overflow: hidden;
-  --primary: #4ade80;
-  --primary-hover: #86efac;
-  --primary-soft: rgba(34, 197, 94, 0.14);
-  --warm-accent: #86efac;
-  --surface: #071e0d;
-  --surface-muted: #0b2612;
-  --surface-subtle: #123b1c;
-  --text: #b9f6ca;
-  --text-secondary: #86efac;
-  --text-muted: #5ee384;
-  --border: #22c55e;
-  --success: #4ade80;
-  --success-bg: rgba(34, 197, 94, 0.16);
-}
-
-/* Subtle CRT scanline texture (balanced for crisp readability) */
-.crt-screen::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: repeating-linear-gradient(
-    to bottom,
-    rgba(0, 0, 0, 0) 0px,
-    rgba(0, 0, 0, 0) 2px,
-    rgba(0, 0, 0, 0.14) 3px,
-    rgba(0, 0, 0, 0.14) 4px
-  );
-  opacity: 0.55;
-  z-index: 2;
-}
-
-.crt-screen > * {
-  position: relative;
-  z-index: 3;
-}
-
-.crt-terminal-bar {
+.lib-mobile-shelf-books {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding-bottom: 0.65rem;
-  margin-bottom: 0.9rem;
-  border-bottom: 1.5px solid #22c55e;
-  color: #4ade80;
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-shadow: 0 0 6px rgba(74, 222, 128, 0.35);
+  align-items: stretch;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding-bottom: 0.45rem;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
 }
 
-.crt-terminal-right {
+.lib-mobile-shelf-books::-webkit-scrollbar {
+  display: none;
+}
+
+.lib-mobile-book {
+  flex: 0 0 auto;
+  scroll-snap-align: start;
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-}
-
-.crt-cursor {
-  display: inline-block;
-  width: 9px;
-  height: 15px;
-  background: #4ade80;
-  box-shadow: 0 0 8px rgba(74, 222, 128, 0.7);
-  animation: crtBlink 1s steps(1) infinite;
-}
-
-@keyframes crtBlink {
-  0%, 49% {
-    opacity: 1;
-  }
-  50%, 100% {
-    opacity: 0;
-  }
-}
-
-.crt-chin {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.8rem 0.4rem 0.1rem;
-}
-
-.crt-brand-plate {
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
-}
-
-.crt-brand-badge {
-  padding: 0.2rem 0.6rem;
-  background: #111111;
-  color: #f5f3ec;
-  font-family: "JetBrains Mono", monospace;
+  min-height: 44px;
+  padding: 0.42rem 0.75rem;
+  background: var(--book-bg, #1d4ed8);
+  color: var(--book-text, #ffffff);
+  border: 2px solid #111111;
+  border-left: 6px solid var(--book-band, #f5c400);
+  box-shadow: 3px 3px 0 #111111;
+  font-family: var(--font-display);
   font-size: 0.76rem;
   font-weight: 800;
-  letter-spacing: 0.08em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
 }
 
-.crt-brand-model {
-  font-family: "JetBrains Mono", monospace;
-  font-size: 0.7rem;
-  font-weight: 700;
-  color: #52524b;
-  letter-spacing: 0.05em;
+.lib-mobile-book.active {
+  background: #f5c400;
+  color: #111111;
+  border-left-color: #111111;
+  transform: translateY(-3px);
+  box-shadow: 4px 6px 0 #111111;
 }
 
-.crt-vents {
-  display: flex;
+.lib-mobile-book-icon {
+  display: inline-flex;
   align-items: center;
-  gap: 6px;
-}
-
-.crt-vents span {
-  width: 4px;
-  height: 16px;
-  background: #b8b2a0;
-  border: 1px solid #8c8676;
-}
-
-.crt-controls-cluster {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.crt-dial {
-  width: 16px;
-  height: 16px;
-  border-radius: 999px;
-  background: #d6d1c2;
-  border: 2px solid #44403c;
-  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.18);
-}
-
-.crt-power-led {
-  width: 10px;
-  height: 10px;
-  border-radius: 999px;
-  background: #22c55e;
-  border: 1.5px solid #14532d;
-  box-shadow: 0 0 8px #4ade80;
-}
-
-.crt-power-label {
-  font-family: "JetBrains Mono", monospace;
-  font-size: 0.68rem;
-  font-weight: 800;
-  color: #44403c;
-}
-
-/* Override Dashboard elements inside CRT Green Phosphor Screen */
-
-[data-ui-mode="map3d"] .crt-screen,
-[data-ui-mode="map3d"] .crt-screen * {
-  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-}
-
-[data-ui-mode="map3d"] .crt-screen .bento-card,
-[data-ui-mode="map3d"] .crt-screen .bento-feature-card {
-  background: #071e0d !important;
-  border: 2px solid #22c55e !important;
-  box-shadow: 4px 4px 0 rgba(34, 197, 94, 0.35) !important;
-  color: #b9f6ca !important;
-}
-
-[data-ui-mode="map3d"] .crt-screen .bento-card:hover,
-[data-ui-mode="map3d"] .crt-screen .bento-feature-card:hover {
-  border-color: #86efac !important;
-  box-shadow: 5px 5px 0 rgba(74, 222, 128, 0.5) !important;
-}
-
-[data-ui-mode="map3d"] .crt-screen .bento-mini-stat,
-[data-ui-mode="map3d"] .crt-screen .bento-mini-stat-lg,
-[data-ui-mode="map3d"] .crt-screen .bento-meal-summary-stat,
-[data-ui-mode="map3d"] .crt-screen .bento-session-banner,
-[data-ui-mode="map3d"] .crt-screen .bento-done-box,
-[data-ui-mode="map3d"] .crt-screen .bento-empty-box,
-[data-ui-mode="map3d"] .crt-screen .bento-exercise-row,
-[data-ui-mode="map3d"] .crt-screen .bento-meal-row {
-  background: #0b2612 !important;
-  border: 1.5px solid #22c55e !important;
-  box-shadow: none !important;
-  color: #b9f6ca !important;
-}
-
-[data-ui-mode="map3d"] .crt-screen .dash-welcome-title,
-[data-ui-mode="map3d"] .crt-screen .bento-card-title,
-[data-ui-mode="map3d"] .crt-screen .bento-feature-title,
-[data-ui-mode="map3d"] .crt-screen .dash-features-band-title,
-[data-ui-mode="map3d"] .crt-screen .bento-mini-value,
-[data-ui-mode="map3d"] .crt-screen strong {
-  color: #bbf7d0 !important;
-  text-shadow: 0 0 6px rgba(74, 222, 128, 0.25);
-}
-
-[data-ui-mode="map3d"] .crt-screen .bento-mini-label,
-[data-ui-mode="map3d"] .crt-screen .bento-mini-hint,
-[data-ui-mode="map3d"] .crt-screen .bento-feature-desc,
-[data-ui-mode="map3d"] .crt-screen .bento-exercise-sub,
-[data-ui-mode="map3d"] .crt-screen .bento-meal-sub,
-[data-ui-mode="map3d"] .crt-screen p,
-[data-ui-mode="map3d"] .crt-screen span {
-  color: #86efac;
-}
-
-[data-ui-mode="map3d"] .crt-screen .dash-date-pill,
-[data-ui-mode="map3d"] .crt-screen .bento-chip,
-[data-ui-mode="map3d"] .crt-screen .bento-session-pill,
-[data-ui-mode="map3d"] .crt-screen .bento-meal-macro-pill,
-[data-ui-mode="map3d"] .crt-screen .bento-momentum-pill,
-[data-ui-mode="map3d"] .crt-screen .badge {
-  background: #0d2f16 !important;
-  border: 1.5px solid #22c55e !important;
-  color: #86efac !important;
-  box-shadow: none !important;
-}
-
-[data-ui-mode="map3d"] .crt-screen .bento-session-pill.is-current,
-[data-ui-mode="map3d"] .crt-screen .bento-session-pill.is-done {
-  background: #166534 !important;
-  border-color: #86efac !important;
-  color: #ecfdf5 !important;
-}
-
-[data-ui-mode="map3d"] .crt-screen .bento-title-icon,
-[data-ui-mode="map3d"] .crt-screen .bento-feature-badge-icon {
-  background: #0d2f16 !important;
-  border: 1.5px solid #22c55e !important;
-  color: #4ade80 !important;
-  border-radius: 0 !important;
-}
-
-[data-ui-mode="map3d"] .crt-screen .bento-feature-media,
-[data-ui-mode="map3d"] .crt-screen .bento-feature-placeholder {
-  background: #05180a !important;
-  border-bottom: 1.5px solid #22c55e !important;
-  color: #4ade80 !important;
-}
-
-[data-ui-mode="map3d"] .crt-screen .bento-cta-pill.bento-cta-primary {
-  background: #16a34a !important;
-  color: #031206 !important;
-  border: 2px solid #86efac !important;
-  box-shadow: 3px 3px 0 rgba(74, 222, 128, 0.45) !important;
-}
-
-[data-ui-mode="map3d"] .crt-screen .bento-cta-pill.bento-cta-primary span,
-[data-ui-mode="map3d"] .crt-screen .bento-cta-pill.bento-cta-primary svg {
-  color: #031206 !important;
-}
-
-[data-ui-mode="map3d"] .crt-screen .bento-cta-pill.bento-cta-primary:hover {
-  background: #4ade80 !important;
-}
-
-[data-ui-mode="map3d"] .crt-screen .bento-cta-pill.bento-cta-secondary,
-[data-ui-mode="map3d"] .crt-screen .bento-link-subtle,
-[data-ui-mode="map3d"] .crt-screen .bento-feature-cta {
-  background: #0b2612 !important;
-  color: #86efac !important;
-  border: 1.5px solid #22c55e !important;
-  box-shadow: none !important;
-}
-
-[data-ui-mode="map3d"] .crt-screen .bento-link-subtle:hover,
-[data-ui-mode="map3d"] .crt-screen .bento-feature-cta:hover {
-  background: #14532d !important;
-  color: #dcfce7 !important;
-}
-
-[data-ui-mode="map3d"] .crt-screen .bento-list-scroll-wrap.has-more::after {
-  background: linear-gradient(to bottom, transparent, #071e0d) !important;
+  justify-content: center;
 }
 
 /* Center Reading Desk & Interactive Book Shell */
@@ -2111,17 +1908,17 @@
 /* Responsive Breakpoints */
 
 @media (max-width: 1080px) {
-  .lib-stage-grid {
-    grid-template-columns: 1fr;
+  .lib-mobile-shelf {
+    display: flex;
   }
 
   .lib-bookshelf.is-left,
   .lib-bookshelf.is-right {
-    transform: none;
+    display: none;
   }
 
-  .lib-shelf-books {
-    min-height: 94px;
+  .lib-stage-grid {
+    grid-template-columns: 1fr;
   }
 
   .avatar-studio-grid {
@@ -2146,11 +1943,20 @@
     grid-template-columns: 1fr;
   }
   .map3d-topbar {
-    top: 0.65rem;
+    top: 0.6rem;
     left: 0.65rem;
     right: 0.65rem;
-    grid-template-columns: auto 1fr auto;
+    grid-template-columns: 1fr auto;
     gap: 0.45rem;
+  }
+
+  .map3d-topbar-center {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+  }
+
+  .map3d-room-strip {
+    width: 100%;
   }
 
   .map3d-brand-text {
@@ -2158,16 +1964,41 @@
   }
 
   .map3d-back-btn {
-    padding: 0 0.65rem;
-    font-size: 0.74rem;
+    padding: 0 0.7rem;
+    font-size: 0.76rem;
   }
 
   .map3d-wall-stage {
-    padding-top: 4.5rem;
+    padding-top: 7.15rem;
+    overflow-x: clip;
   }
 
   .map3d-wall-inner {
     padding: 0 0.75rem;
+  }
+
+  .map3d-room-ribbon,
+  .workout-hero,
+  .workout-session-header,
+  .nutrition-meal-header,
+  .profile-account-banner,
+  .lib-filter-bar,
+  .lib-spread-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.65rem;
+  }
+
+  .profile-account-banner .btn,
+  .lib-filter-bar .exercises-safe-toggle,
+  .lib-filter-bar .exercises-reset-icon-btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .workout-table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
   }
 
   .map3d-fallback-inner {
@@ -2175,7 +2006,7 @@
   }
 
   .avatar-stage-wrap {
-    height: 340px;
+    height: 320px;
   }
 
   .avatar-thought-bubble {
@@ -2191,5 +2022,22 @@
   .lib-page-crease {
     height: 6px;
     width: 100%;
+  }
+
+  .exercises-modal-card,
+  .swap-modal-card,
+  .progress-summary-card,
+  .progress-day-modal-card,
+  .metric-explain-modal {
+    width: 100%;
+    max-width: calc(100vw - 24px);
+    max-height: 90vh;
+  }
+}
+
+@media (max-width: 480px) {
+  .dash-kpi-grid,
+  .workout-kpi-grid {
+    grid-template-columns: 1fr !important;
   }
 }

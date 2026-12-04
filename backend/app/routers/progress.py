@@ -15,6 +15,10 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import and_, func, tuple_
 from sqlalchemy.orm import Session
 
+from app.algorithms.plan_adjuster import (
+    recalculate_user_energy_targets,
+    rescale_meal_plan_for_user,
+)
 from app.algorithms.progression_advisor import (
     build_session_summary,
     evaluate_exercise_rep_notice,
@@ -255,6 +259,7 @@ def _build_day_response(
     prev_date_by_ex: Dict[int, date] = {}
     prev_sets_by_ex: Dict[int, List[Dict[str, Any]]] = {}
     historical_max_weight_by_ex: Dict[int, Optional[float]] = {}
+    historical_max_reps_by_ex: Dict[int, Optional[int]] = {}
 
     unique_ex_ids = list(set(ex_ids))
     if unique_ex_ids:
@@ -263,6 +268,7 @@ def _build_day_response(
                 ExerciseSetLog.exercise_id,
                 func.max(ExerciseSetLog.logged_date).label("last_date"),
                 func.max(ExerciseSetLog.weight_kg).label("hist_max_weight"),
+                func.max(ExerciseSetLog.reps).label("hist_max_reps"),
             )
             .filter(
                 ExerciseSetLog.user_id == current_user.id,
@@ -273,12 +279,14 @@ def _build_day_response(
             .all()
         )
         pair_keys = []
-        for ex_id_row, last_date, hist_max_weight in latest_prev_rows:
+        for ex_id_row, last_date, hist_max_weight, hist_max_reps in latest_prev_rows:
             if last_date is not None:
                 prev_date_by_ex[ex_id_row] = last_date
                 pair_keys.append((ex_id_row, last_date))
             if hist_max_weight is not None:
                 historical_max_weight_by_ex[ex_id_row] = round(float(hist_max_weight), 2)
+            if hist_max_reps is not None:
+                historical_max_reps_by_ex[ex_id_row] = int(hist_max_reps)
 
         if pair_keys:
             prev_set_rows = (
@@ -354,7 +362,11 @@ def _build_day_response(
 
     planned_count = len(exercises_payload)
     completion_pct = round((completed_count / planned_count) * 100.0, 1) if planned_count > 0 else 0.0
-    session_summary = build_session_summary(exercises_payload, historical_max_weight_by_ex)
+    session_summary = build_session_summary(
+        exercises_payload,
+        historical_max_weight_by_ex,
+        historical_max_reps_by_ex,
+    )
     session_summary["current_body_weight_kg"] = current_body_weight
     session_summary["previous_body_weight_kg"] = prev_logged_body_weight
     session_summary["body_weight_delta_kg"] = (
@@ -637,6 +649,20 @@ def save_day_progress(
                     volume_kg=s["volume_kg"],
                 )
             )
+
+    if body_weight_val is not None and current_user.is_onboarded:
+        newer_weight_log = (
+            db.query(WorkoutSessionLog.id)
+            .filter(
+                WorkoutSessionLog.user_id == current_user.id,
+                WorkoutSessionLog.logged_date > logged_date,
+                WorkoutSessionLog.body_weight_kg.isnot(None),
+            )
+            .first()
+        )
+        if newer_weight_log is None:
+            if recalculate_user_energy_targets(current_user, body_weight_val):
+                rescale_meal_plan_for_user(db, current_user)
 
     db.commit()
     db.refresh(existing_log)

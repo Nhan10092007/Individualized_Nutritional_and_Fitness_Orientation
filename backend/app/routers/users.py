@@ -6,6 +6,7 @@ from app.dependencies import get_current_user
 from app.models.user import User
 from app.schemas.user import OnboardingRequest, OnboardingResponse
 from app.algorithms.input_validator import InputValidator
+from app.algorithms.plan_adjuster import rescale_meal_plan_for_user
 
 router = APIRouter(prefix = "/api/users", tags = ["Users"])
 
@@ -19,6 +20,7 @@ def submit_onboarding(payload: OnboardingRequest, current_user: User = Depends(g
         setattr(current_user, field, value)
 
     current_user.onboarded_at = utcnow()
+    rescale_meal_plan_for_user(db, current_user)
 
     db.commit()
     db.refresh(current_user)
@@ -61,5 +63,12 @@ def get_user_profile(current_user: User = Depends(get_current_user)):
             "budget_tier": current_user.budget_tier,
             "banned_exercise_tags": current_user.banned_exercise_tags,
             "medical_conditions": current_user.medical_conditions
-        }
+        },
+        "clinical_warnings": InputValidator.compute_clinical_warnings(
+            age=current_user.age,
+            bmi=current_user.bmi,
+            ibw_kg=current_user.ibw_kg,
+            fitness_goal=current_user.fitness_goal,
+            protein_g=current_user.protein_g,
+        ),
     }
