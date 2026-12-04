@@ -24,6 +24,8 @@ Tổng cộng: ĐÚNG 65 BÀI TẬP THỰC THỤ.
 """
 
 import json
+import re
+import unicodedata
 from pathlib import Path
 from typing import Any
 
@@ -32,6 +34,26 @@ from app.config import BACKEND_DIR
 RAW_EXERCISES_PATH = BACKEND_DIR / "data" / "raw" / "exercises.json"
 PROCESSED_65_PATH = BACKEND_DIR / "data" / "processed" / "exercises_65.json"
 CDN_BASE = "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises"
+VIDEO_URL_PREFIX = "/videos/exercises"
+
+SHARED_VIDEO_FALLBACK_BY_NAME_EN: dict[str, str] = {
+    "Good Morning": "Romanian Deadlift",
+    "Clean Deadlift": "Barbell Deadlift",
+    "Barbell Glute Bridge": "Barbell Hip Thrust",
+    "Glute Kickback": "Rear Leg Raises",
+}
+
+
+def _video_url_for_exercise(name_en: str) -> str:
+    canonical_name = SHARED_VIDEO_FALLBACK_BY_NAME_EN.get(name_en, name_en)
+    ascii_text = (
+        unicodedata.normalize("NFKD", canonical_name)
+        .encode("ascii", "ignore")
+        .decode("ascii")
+        .lower()
+    )
+    slug = re.sub(r"[^a-z0-9]+", "-", ascii_text).strip("-")
+    return f"{VIDEO_URL_PREFIX}/{slug}.mp4"
 
 EXERCISE_DEFINITIONS: list[dict[str, Any]] = [
     # ================= 1. CHEST - NGỰC (7 bài thực thụ) =================
@@ -1009,18 +1031,19 @@ def build_65_exercises() -> list[dict[str, Any]]:
             f"sử dụng thiết bị {equipment} (cường độ {defn['intensity_level']})."
         )
 
+        name_en = raw.get("name", "").strip()
         record = {
             "id": idx,
             "category": category,
             "name_vi": defn["name_vi"],
-            "name_en": raw.get("name", "").strip(),
+            "name_en": name_en,
             "intensity_level": defn["intensity_level"],
             "description": desc,
             "equipment": equipment,
             "instructions": instructions,
             "common_mistakes": defn["common_mistakes"],
             "image": image_url,
-            "video_url": None,
+            "video_url": _video_url_for_exercise(name_en),
             "target_muscle": defn["target_muscle"],
             "secondary_muscle": defn["secondary_muscle"],
             "banned_for": defn["banned_for"],

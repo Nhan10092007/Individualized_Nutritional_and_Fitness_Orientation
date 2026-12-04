@@ -20,7 +20,7 @@
       "Bè cùi chỏ vuông góc 90 độ gây đau khớp vai"
     ],
     "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Bench_Press_-_Medium_Grip/0.jpg",
-    "video_url": null,
+    "video_url": "/videos/exercises/barbell-bench-press-medium-grip.mp4",
     "target_muscle": "Chest",
     "secondary_muscle": [
       "Triceps",
@@ -52,7 +52,7 @@
       "Không gồng chặt cơ bụng trong suốt quá trình chuyển động"
     ],
     "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Pushups/0.jpg",
-    "video_url": null,
+    "video_url": "/videos/exercises/pushups.mp4",
     "target_muscle": "Chest",
     "secondary_muscle": [
       "Triceps",
@@ -84,7 +84,7 @@
       "Chạm tạ mạnh vào nhau ở đỉnh gây mất áp lực liên tục lên cơ ngực"
     ],
     "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Incline_Dumbbell_Press/0.jpg",
-    "video_url": null,
+    "video_url": "/videos/exercises/incline-dumbbell-press.mp4",
     "target_muscle": "Chest",
     "secondary_muscle": [
       "Shoulders",
@@ -114,7 +114,7 @@
       "Hạ tạ quá sâu vượt qua biên độ an toàn của khớp vai"
     ],
     "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dumbbell_Flyes/0.jpg",
-    "video_url": null,
+    "video_url": "/videos/exercises/dumbbell-flyes.mp4",
     "target_muscle": "Chest",
     "secondary_muscle": [
       "Shoulders"
@@ -143,7 +143,7 @@
       "Xuống quá sâu gây chèn ép bao khớp vai"
     ],
     "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dips_-_Chest_Version/0.jpg",
-    "video_url": null,
+    "video_url": "/videos/exercises/dips-chest-version.mp4",
     "target_muscle": "Chest",
     "secondary_muscle": [
       "Triceps",
@@ -173,7 +173,7 @@
       "Nhấc mông khỏi ghế đẩy tạo đà gian lận"
     ],
     "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Incline_Bench_Press_-_Medium_Grip/0.jpg",
-    "video_url": null,
+    "video_url": "/videos/exercises/barbell-incline-bench-press-medium-grip.mp4",
     "target_muscle": "Chest",
     "secondary_muscle": [
       "Shoulders",
@@ -205,7 +205,7 @@
       "Nhún nhảy đung đưa thân người lấy đà"
     ],
     "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Cable_Crossover/0.jpg",
-    "video_url": null,
+    "video_url": "/videos/exercises/cable-crossover.mp4",
     "target_muscle": "Chest",
     "secondary_muscle": [
       "Shoulders"
@@ -235,7 +235,7 @@
       "Thả rơi người tự do ở cuối động tác gây sốc khớp vai"
     ],
     "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Pullups/0.jpg",
-    "video_url": null,
+    "video_url": "/videos/exercises/pullups.mp4",
     "target_muscle": "Back",
     "secondary_muscle": [
       "Biceps",
@@ -266,7 +266,7 @@
       "Ngả người ra sau quá mức ở đỉnh chuyển động"
     ],
     "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Deadlift/0.jpg",
-    "video_url": null,
+    "video_url": "/videos/exercises/barbell-deadlift.mp4",
     "target_muscle": "Back",
     "secondary_muscle": [
       "Hamstrings",
@@ -302,7 +302,7 @@
       "Dùng quán tính cơ thể giật tạ lên"
     ],
     "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Bent_Over_Barbell_Row/0.jpg",
-    "video_url": null,
+    "video_url": "/videos/exercises/bent-over-barbell-row.mp4",
     "target_muscle": "Back",
     "secondary_muscle": [
       "Biceps",
@@ -337,7 +337,7 @@
       "Dùng cẳng tay giật tạ thay vì dùng cơ xô ép xuống"
     ],
     "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Wide-Grip_Lat_Pulldown/0.jpg",
-    "video_url": null,
+    "video_url": "/videos/exercises/wide-grip-lat-pulldown.mp4",
     "target_muscle": "Back",
     "secondary_muscle": [
       "Biceps",
@@ -367,7 +367,7 @@
       "Rụt vai lên tai thay vì hạ vai ép chặt bả vai"
     ],
     "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Seated_Cable_Rows/0.jpg",
-    "video_url": null,
+    "video_url": "/videos/exercises/seated-cable-rows.mp4",
     "target_muscle": "Back",
     "secondary_muscle": [
       "Biceps",
@@ -397,7 +397,7 @@
       "Gù cột sống lưng dưới khi chống tay lên ghế"
     ],
     "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/One-Arm_Dumbbell_Row/0.jpg",
-    "video_url": null,
+    "video_url": "/videos/exercises/one-arm-dumbbell-row.mp4",
     "target_muscle": "Back",
     "secondary_muscle": [
       "Biceps",
@@ -427,7 +427,7 @@
       "Dùng đà gối giật người lên để nâng tạ"
     ],
     "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/T-Bar_Row_with_Handle/0.jpg",
-    "video_url": null,
+    "video_url": "/videos/exercises/t-bar-row-with-handle.mp4",
     "target_muscle": "Back",
     "secondary_muscle": [
       "Biceps",
@@ -461,7 +461,7 @@
       "Đẩy thanh đòn đi theo đường vòng cung xa cơ thể"
     ],
     "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Standing_Military_Press/0.jpg",
-    "video_url": null,
+    "video_url": "/videos/exercises/standing-military-press.mp4",
     "target_muscle": "Shoulders",
     "secondary_muscle": [
       "Triceps"
@@ -494,7 +494,7 @@
       "Khóa thẳng khuỷu tay thay vì gập nhẹ"
     ],
     "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Side_Lateral_Raise/0.jpg",
-    "video_url": null,
+    "video_url": "/videos/exercises/side-lateral-raise.mp4",
     "target_muscle": "Shoulders",
     "secondary_muscle": [],
     "banned_for": [],
@@ -521,7 +521,7 @@
       "Để tạ rơi tự do khi hạ xuống"
     ],
     "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Front_Dumbbell_Raise/0.jpg",
-    "video_url": null,
+    "video_url": "/videos/exercises/front-dumbbell-raise.mp4",
     "target_muscle": "Shoulders",
     "secondary_muscle": [
       "Chest"
@@ -550,7 +550,7 @@
       "Hạ tạ không đủ sâu (chưa tới ngang tầm tai)"
     ],
     "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Seated_Dumbbell_Press/0.jpg",
-    "video_url": null,
+    "video_url": "/videos/exercises/seated-dumbbell-press.mp4",
     "target_muscle": "Shoulders",
     "secondary_muscle": [
       "Triceps"
@@ -579,7 +579,7 @@
       "Ưỡn cong lưng dưới khi đẩy tạ lên đỉnh"
     ],
     "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Arnold_Dumbbell_Press/0.jpg",
-    "video_url": null,
+    "video_url": "/videos/exercises/arnold-dumbbell-press.mp4",
     "target_muscle": "Shoulders",
     "secondary_muscle": [
       "Triceps"
@@ -608,7 +608,7 @@
       "Kéo tạ quá cao vượt qua tầm xương đòn"
     ],
     "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Upright_Barbell_Row/0.jpg",
-    "video_url": null,
+    "video_url": "/videos/exercises/upright-barbell-row.mp4",
     "target_muscle": "Shoulders",
     "secondary_muscle": [
       "Biceps",
@@ -640,7 +640,7 @@
       "Gập khuỷu tay quá nhiều biến thành bài chèo lưng"
     ],
     "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Reverse_Flyes/0.jpg",
-    "video_url": null,
+    "video_url": "/videos/exercises/reverse-flyes.mp4",
     "target_muscle": "Rear Delts",
     "secondary_muscle": [
       "Back"
@@ -670,7 +670,7 @@
       "Dùng mức tạ quá nặng làm mất tư thế chuẩn"
     ],
     "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Face_Pull/0.jpg",
-    "video_url": null,
+    "video_url": "/videos/exercises/face-pull.mp4",
     "target_muscle": "Rear Delts",
     "secondary_muscle": [
       "Shoulders",
@@ -700,7 +700,7 @@
       "Nâng tạ bằng cách giật thân người khỏi đùi"
     ],
     "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Seated_Bent-Over_Rear_Delt_Raise/0.jpg",
-    "video_url": null,
+    "video_url": "/videos/exercises/seated-bent-over-rear-delt-raise.mp4",
     "target_muscle": "Rear Delts",
     "secondary_muscle": [
       "Back"
@@ -729,7 +729,7 @@
       "Ưỡn người ra sau khi nâng tạ nặng gây áp lực lên lưng dưới"
     ],
     "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Curl/0.jpg",
-    "video_url": null,
+    "video_url": "/videos/exercises/barbell-curl.mp4",
     "target_muscle": "Biceps",
     "secondary_muscle": [],
     "banned_for": [],
@@ -756,7 +756,7 @@
       "Cùi chỏ không giữ cố định bên hông"
     ],
     "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Hammer_Curls/0.jpg",
-    "video_url": null,
+    "video_url": "/videos/exercises/hammer-curls.mp4",
     "target_muscle": "Biceps",
     "secondary_muscle": [],
     "banned_for": [],
@@ -783,7 +783,7 @@
       "Nhấc lưng khỏi đệm ghế tựa"
     ],
     "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Incline_Dumbbell_Curl/0.jpg",
-    "video_url": null,
+    "video_url": "/videos/exercises/incline-dumbbell-curl.mp4",
     "target_muscle": "Biceps",
     "secondary_muscle": [],
     "banned_for": [],
@@ -810,7 +810,7 @@
       "Dùng vai nhấc tạ"
     ],
     "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Concentration_Curls/0.jpg",
-    "video_url": null,
+    "video_url": "/videos/exercises/concentration-curls.mp4",
     "target_muscle": "Biceps",
     "secondary_muscle": [],
     "banned_for": [],
@@ -837,7 +837,7 @@
       "Nhấc nách khỏi đệm dốc để tạo lực kéo"
     ],
     "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Preacher_Curl/0.jpg",
-    "video_url": null,
+    "video_url": "/videos/exercises/preacher-curl.mp4",
     "target_muscle": "Biceps",
     "secondary_muscle": [],
     "banned_for": [],
@@ -864,7 +864,7 @@
       "Dùng trọng lượng cơ thể đè lên thanh đòn"
     ],
     "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Triceps_Pushdown/0.jpg",
-    "video_url": null,
+    "video_url": "/videos/exercises/triceps-pushdown.mp4",
     "target_muscle": "Triceps",
     "secondary_muscle": [],
     "banned_for": [],
@@ -891,7 +891,7 @@
       "Xuống quá sâu gây đau khớp vai"
     ],
     "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dips_-_Triceps_Version/0.jpg",
-    "video_url": null,
+    "video_url": "/videos/exercises/dips-triceps-version.mp4",
     "target_muscle": "Triceps",
     "secondary_muscle": [
       "Chest",
@@ -921,7 +921,7 @@
       "Bè khuỷu tay vuông góc với thân người"
     ],
     "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Close-Grip_Barbell_Bench_Press/0.jpg",
-    "video_url": null,
+    "video_url": "/videos/exercises/close-grip-barbell-bench-press.mp4",
     "target_muscle": "Triceps",
     "secondary_muscle": [
       "Chest",
@@ -953,7 +953,7 @@
       "Bè cùi chỏ ra ngoài khi hạ tạ"
     ],
     "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Lying_Triceps_Press/0.jpg",
-    "video_url": null,
+    "video_url": "/videos/exercises/lying-triceps-press.mp4",
     "target_muscle": "Triceps",
     "secondary_muscle": [],
     "banned_for": [],
@@ -979,7 +979,7 @@
       "Hạ người quá sâu vượt quá góc 90 độ của khuỷu tay"
     ],
     "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Bench_Dips/0.jpg",
-    "video_url": null,
+    "video_url": "/videos/exercises/bench-dips.mp4",
     "target_muscle": "Triceps",
     "secondary_muscle": [
       "Shoulders",
@@ -1012,7 +1012,7 @@
       "Cong tròn lưng dưới ở đáy chuyển động (Butt Wink)"
     ],
     "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Full_Squat/0.jpg",
-    "video_url": null,
+    "video_url": "/videos/exercises/barbell-full-squat.mp4",
     "target_muscle": "Quadriceps",
     "secondary_muscle": [
       "Glutes",
@@ -1048,7 +1048,7 @@
       "Nghiêng người về phía trước thay vì giữ lưng thẳng"
     ],
     "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Front_Barbell_Squat/0.jpg",
-    "video_url": null,
+    "video_url": "/videos/exercises/front-barbell-squat.mp4",
     "target_muscle": "Quadriceps",
     "secondary_muscle": [
       "Glutes",
@@ -1082,7 +1082,7 @@
       "Nhấc mông và xương cụt khỏi đệm lưng khi hạ bàn đạp xuống sâu"
     ],
     "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Leg_Press/0.jpg",
-    "video_url": null,
+    "video_url": "/videos/exercises/leg-press.mp4",
     "target_muscle": "Quadriceps",
     "secondary_muscle": [
       "Glutes",
@@ -1115,7 +1115,7 @@
       "Thân người đổ quá nhiều về trước làm mất thăng bằng"
     ],
     "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dumbbell_Lunges/0.jpg",
-    "video_url": null,
+    "video_url": "/videos/exercises/dumbbell-lunges.mp4",
     "target_muscle": "Quadriceps",
     "secondary_muscle": [
       "Glutes",
@@ -1147,7 +1147,7 @@
       "Dùng đà lăng chân thay vì gồng siết kiểm soát chuyển động"
     ],
     "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Rear_Leg_Raises/0.jpg",
-    "video_url": null,
+    "video_url": "/videos/exercises/rear-leg-raises.mp4",
     "target_muscle": "Quadriceps",
     "secondary_muscle": [
       "Glutes",
@@ -1177,7 +1177,7 @@
       "Chỉnh con lăn đệm sai vị trí (quá cao trên cẳng chân hoặc quá thấp dưới bàn chân)"
     ],
     "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Leg_Extensions/0.jpg",
-    "video_url": null,
+    "video_url": "/videos/exercises/leg-extensions.mp4",
     "target_muscle": "Quadriceps",
     "secondary_muscle": [],
     "banned_for": [
@@ -1207,7 +1207,7 @@
       "Để tạ rơi ra xa cẳng chân"
     ],
     "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Romanian_Deadlift/0.jpg",
-    "video_url": null,
+    "video_url": "/videos/exercises/romanian-deadlift.mp4",
     "target_muscle": "Hamstrings",
     "secondary_muscle": [
       "Glutes",
@@ -1241,7 +1241,7 @@
       "Hạ tạ quá nhanh làm mất thời gian chịu áp lực của cơ bắp"
     ],
     "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Lying_Leg_Curls/0.jpg",
-    "video_url": null,
+    "video_url": "/videos/exercises/lying-leg-curls.mp4",
     "target_muscle": "Hamstrings",
     "secondary_muscle": [],
     "banned_for": [],
@@ -1269,7 +1269,7 @@
       "Gồng cứng cổ và vai thay vì tập trung vào đùi sau"
     ],
     "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Seated_Leg_Curl/0.jpg",
-    "video_url": null,
+    "video_url": "/videos/exercises/seated-leg-curl.mp4",
     "target_muscle": "Hamstrings",
     "secondary_muscle": [],
     "banned_for": [],
@@ -1296,7 +1296,7 @@
       "Xuống quá sâu vượt quá biên độ căng của cơ đùi sau"
     ],
     "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Good_Morning/0.jpg",
-    "video_url": null,
+    "video_url": "/videos/exercises/romanian-deadlift.mp4",
     "target_muscle": "Hamstrings",
     "secondary_muscle": [
       "Glutes",
@@ -1330,7 +1330,7 @@
       "Kéo tạ bằng tay thay vì dùng lực đạp sàn của chân"
     ],
     "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Clean_Deadlift/0.jpg",
-    "video_url": null,
+    "video_url": "/videos/exercises/barbell-deadlift.mp4",
     "target_muscle": "Hamstrings",
     "secondary_muscle": [
       "Glutes",
@@ -1366,7 +1366,7 @@
       "Không mở rộng khớp háng dẫn đến cong lưng dưới"
     ],
     "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Sumo_Deadlift/0.jpg",
-    "video_url": null,
+    "video_url": "/videos/exercises/sumo-deadlift.mp4",
     "target_muscle": "Hamstrings",
     "secondary_muscle": [
       "Glutes",
@@ -1403,7 +1403,7 @@
       "Đặt chân quá xa làm ăn vào đùi sau, hoặc quá gần làm mỏi đùi trước"
     ],
     "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Hip_Thrust/0.jpg",
-    "video_url": null,
+    "video_url": "/videos/exercises/barbell-hip-thrust.mp4",
     "target_muscle": "Glutes",
     "secondary_muscle": [
       "Hamstrings"
@@ -1432,7 +1432,7 @@
       "Không giữ siết cơ mông 1 giây ở đỉnh động tác"
     ],
     "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Glute_Bridge/0.jpg",
-    "video_url": null,
+    "video_url": "/videos/exercises/barbell-hip-thrust.mp4",
     "target_muscle": "Glutes",
     "secondary_muscle": [
       "Hamstrings"
@@ -1461,7 +1461,7 @@
       "Dùng quán tính đung đưa người thay vì dùng cơ mông"
     ],
     "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Glute_Kickback/0.jpg",
-    "video_url": null,
+    "video_url": "/videos/exercises/rear-leg-raises.mp4",
     "target_muscle": "Glutes",
     "secondary_muscle": [
       "Hamstrings"
@@ -1490,7 +1490,7 @@
       "Gót chân đặt quá xa mông"
     ],
     "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Butt_Lift_Bridge/0.jpg",
-    "video_url": null,
+    "video_url": "/videos/exercises/butt-lift-bridge.mp4",
     "target_muscle": "Glutes",
     "secondary_muscle": [
       "Hamstrings"
@@ -1519,7 +1519,7 @@
       "Không siết chặt mông chân trụ"
     ],
     "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Single_Leg_Glute_Bridge/0.jpg",
-    "video_url": null,
+    "video_url": "/videos/exercises/single-leg-glute-bridge.mp4",
     "target_muscle": "Glutes",
     "secondary_muscle": [
       "Hamstrings"
@@ -1547,7 +1547,7 @@
       "Để đầu gối chân trước xoay vẹo vào trong"
     ],
     "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dumbbell_Step_Ups/0.jpg",
-    "video_url": null,
+    "video_url": "/videos/exercises/dumbbell-step-ups.mp4",
     "target_muscle": "Glutes",
     "secondary_muscle": [
       "Quadriceps",
@@ -1580,7 +1580,7 @@
       "Gập gối khi nhón chân làm giảm kích hoạt cơ bụng chân"
     ],
     "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Standing_Calf_Raises/0.jpg",
-    "video_url": null,
+    "video_url": "/videos/exercises/standing-calf-raises.mp4",
     "target_muscle": "Calves",
     "secondary_muscle": [],
     "banned_for": [],
@@ -1607,7 +1607,7 @@
       "Không hạ gót chân xuống sâu hết biên độ"
     ],
     "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Seated_Calf_Raise/0.jpg",
-    "video_url": null,
+    "video_url": "/videos/exercises/seated-calf-raise.mp4",
     "target_muscle": "Calves",
     "secondary_muscle": [],
     "banned_for": [],
@@ -1634,7 +1634,7 @@
       "Khóa thẳng khớp gối hoàn toàn khi nhón chân"
     ],
     "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Calf_Press_On_The_Leg_Press_Machine/0.jpg",
-    "video_url": null,
+    "video_url": "/videos/exercises/calf-press-on-the-leg-press-machine.mp4",
     "target_muscle": "Calves",
     "secondary_muscle": [],
     "banned_for": [
@@ -1663,7 +1663,7 @@
       "Cong lưng khi gánh thanh đòn"
     ],
     "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Smith_Machine_Calf_Raise/0.jpg",
-    "video_url": null,
+    "video_url": "/videos/exercises/smith-machine-calf-raise.mp4",
     "target_muscle": "Calves",
     "secondary_muscle": [],
     "banned_for": [],
@@ -1689,7 +1689,7 @@
       "Thực hiện với nhịp độ quá nhanh"
     ],
     "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Rocking_Standing_Calf_Raise/0.jpg",
-    "video_url": null,
+    "video_url": "/videos/exercises/rocking-standing-calf-raise.mp4",
     "target_muscle": "Calves",
     "secondary_muscle": [],
     "banned_for": [],
@@ -1715,7 +1715,7 @@
       "Hơi gập gối làm giảm áp lực dồn vào cơ bắp chân"
     ],
     "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Standing_Dumbbell_Calf_Raise/0.jpg",
-    "video_url": null,
+    "video_url": "/videos/exercises/standing-dumbbell-calf-raise.mp4",
     "target_muscle": "Calves",
     "secondary_muscle": [],
     "banned_for": [],
@@ -1741,7 +1741,7 @@
       "Ngửa cổ nhìn về phía trước thay vì nhìn xuống thảm"
     ],
     "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Plank/0.jpg",
-    "video_url": null,
+    "video_url": "/videos/exercises/plank.mp4",
     "target_muscle": "Abs",
     "secondary_muscle": [
       "Shoulders",
@@ -1773,7 +1773,7 @@
       "Nâng toàn bộ lưng dưới khỏi sàn biến thành động tác Sit-up"
     ],
     "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Crunches/0.jpg",
-    "video_url": null,
+    "video_url": "/videos/exercises/crunches.mp4",
     "target_muscle": "Abs",
     "secondary_muscle": [],
     "banned_for": [],
@@ -1800,7 +1800,7 @@
       "Gù lưng tròn khi ngả người ra sau"
     ],
     "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Russian_Twist/0.jpg",
-    "video_url": null,
+    "video_url": "/videos/exercises/russian-twist.mp4",
     "target_muscle": "Abs",
     "secondary_muscle": [],
     "banned_for": [
@@ -1829,7 +1829,7 @@
       "Thả rơi chân quá nhanh khi hạ xuống"
     ],
     "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Hanging_Leg_Raise/0.jpg",
-    "video_url": null,
+    "video_url": "/videos/exercises/hanging-leg-raise.mp4",
     "target_muscle": "Abs",
     "secondary_muscle": [
       "Forearms"
@@ -1859,7 +1859,7 @@
       "Dùng khớp hông kéo về thay vì gồng cuộn cơ bụng"
     ],
     "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Ab_Roller/0.jpg",
-    "video_url": null,
+    "video_url": "/videos/exercises/ab-roller.mp4",
     "target_muscle": "Abs",
     "secondary_muscle": [
       "Shoulders",
@@ -1892,7 +1892,7 @@
       "Không hóp chặt rốn gồng bụng khi nâng thân người"
     ],
     "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/3_4_Sit-Up/0.jpg",
-    "video_url": null,
+    "video_url": "/videos/exercises/3-4-sit-up.mp4",
     "target_muscle": "Abs",
     "secondary_muscle": [],
     "banned_for": [],
@@ -1918,7 +1918,7 @@
       "Chỉ vặn cùi chỏ thay vì xoay chuyển toàn bộ vùng vai và ngực"
     ],
     "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Air_Bike/0.jpg",
-    "video_url": null,
+    "video_url": "/videos/exercises/air-bike.mp4",
     "target_muscle": "Abs",
     "secondary_muscle": [],
     "banned_for": [],
@@ -1945,7 +1945,7 @@
       "Dùng cánh tay kéo dây thừng xuống thay vì dùng lực co thắt cơ bụng"
     ],
     "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Cable_Crunch/0.jpg",
-    "video_url": null,
+    "video_url": "/videos/exercises/cable-crunch.mp4",
     "target_muscle": "Abs",
     "secondary_muscle": [],
     "banned_for": [

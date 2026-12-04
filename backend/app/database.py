@@ -95,6 +95,20 @@ def seed_catalog_if_empty() -> None:
                 fields.pop("met_value", None)
                 db.add(Exercise(**fields))
             inserted = True
+        elif exercises_json.exists():
+            # Đồng bộ video_url từ catalog chuẩn vào các bản ghi bài tập đã tồn tại
+            exercises_data = json.loads(exercises_json.read_text(encoding="utf-8"))
+            video_by_en = {
+                item["name_en"]: item["video_url"]
+                for item in exercises_data
+                if item.get("name_en") and item.get("video_url")
+            }
+            if video_by_en:
+                for ex in db.query(Exercise).all():
+                    target_url = video_by_en.get(ex.name_en)
+                    if target_url and ex.video_url != target_url:
+                        ex.video_url = target_url
+                        inserted = True
 
         if inserted:
             db.commit()
