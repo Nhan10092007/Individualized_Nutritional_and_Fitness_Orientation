@@ -37,7 +37,7 @@ CDN_BASE = "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exer
 VIDEO_URL_PREFIX = "/videos/exercises"
 
 SHARED_VIDEO_FALLBACK_BY_NAME_EN: dict[str, str] = {
-    "Good Morning": "Romanian Deadlift",
+    "Good Morning": "Barbell Full Squat",
     "Clean Deadlift": "Barbell Deadlift",
     "Barbell Glute Bridge": "Barbell Hip Thrust",
     "Glute Kickback": "Rear Leg Raises",

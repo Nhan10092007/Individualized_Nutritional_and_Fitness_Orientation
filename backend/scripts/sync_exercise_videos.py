@@ -8,7 +8,7 @@
 3. Database đang cấu hình (`DATABASE_URL`, mặc định `backend/fitness_app.db`).
 
 4 bài chưa có video riêng được map sang bài cùng chuyển động đã chốt:
-- Good Morning (ID 43)         -> Romanian Deadlift
+- Good Morning (ID 43)         -> Barbell Full Squat
 - Clean Deadlift (ID 44)       -> Barbell Deadlift
 - Barbell Glute Bridge (ID 47) -> Barbell Hip Thrust
 - Glute Kickback (ID 48)       -> Rear Leg Raises
@@ -34,7 +34,7 @@ VIDEO_URL_PREFIX = "/videos/exercises"
 
 # Map bài tập (theo name_en) -> name_en của bài có video dùng chung
 SHARED_VIDEO_FALLBACK_BY_NAME_EN: dict[str, str] = {
-    "Good Morning": "Romanian Deadlift",
+    "Good Morning": "Barbell Full Squat",
     "Clean Deadlift": "Barbell Deadlift",
     "Barbell Glute Bridge": "Barbell Hip Thrust",
     "Glute Kickback": "Rear Leg Raises",
