@@ -752,8 +752,10 @@ export default function DashboardPage() {
                     <img
                       src={feature.image}
                       alt={feature.title}
+                      width={1900}
+                      height={871}
+                      decoding="async"
                       className="bento-feature-img"
-                      loading="lazy"
                     />
                   ) : (
                     <div
