@@ -3325,18 +3325,61 @@ select {
   display: flex;
   align-items: center;
   gap: 10px;
+  min-height: 42px;
   padding: 0 12px;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   background: var(--surface-muted);
   color: var(--text-muted);
+  cursor: text;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.swap-modal-search:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-soft);
+}
+
+.swap-modal-search svg {
+  flex-shrink: 0;
 }
 
 .swap-modal-search .input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  height: 40px;
   border: none;
   background: transparent;
-  padding-left: 0;
+  padding: 8px 0;
+  color: var(--text);
+  font-size: 14px;
+  outline: none;
   box-shadow: none;
+}
+
+.swap-modal-search-clear {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  margin: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.swap-modal-search-clear:hover {
+  background: var(--border);
+  color: var(--text);
 }
 
 .swap-modal-list {
@@ -5726,6 +5769,51 @@ select {
       background: #ecfdf5;
       color: #047857;
       border: 1px solid #a7f3d0;
+    }
+
+    .progress-weight-count {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-weight-warning {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--warning-bg);
+      border: 1px solid var(--warning-border);
+      color: var(--warning);
+    }
+
+    .progress-weight-warning-icon {
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .progress-weight-warning-body {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .progress-weight-warning-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    .progress-weight-warning-msg {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.5;
+      opacity: 0.94;
     }
 
     .progress-weight-stats-row {

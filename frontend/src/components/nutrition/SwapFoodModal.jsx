@@ -113,15 +113,32 @@ export default function SwapFoodModal({
       setLoading(true);
       setError("");
       try {
-        const data = await nutritionService.getSwapFoodOptions(
-          {
-            dayOfWeek,
-            mealType,
-            foodId: currentItem.food_id,
-            limit: 12,
-          },
-          { signal: controller.signal }
-        );
+        let data;
+        try {
+          data = await nutritionService.getSwapFoodOptions(
+            {
+              dayOfWeek,
+              mealType,
+              foodId: currentItem.food_id,
+              limit: 200,
+            },
+            { signal: controller.signal }
+          );
+        } catch (firstErr) {
+          if (firstErr?.response?.status === 422) {
+            data = await nutritionService.getSwapFoodOptions(
+              {
+                dayOfWeek,
+                mealType,
+                foodId: currentItem.food_id,
+                limit: 12,
+              },
+              { signal: controller.signal }
+            );
+          } else {
+            throw firstErr;
+          }
+        }
         setOptionsData(data);
       } catch (err) {
         if (err?.name === "CanceledError" || err?.code === "ERR_CANCELED") return;
@@ -141,9 +158,15 @@ export default function SwapFoodModal({
   const roleLabel = optionsData?.role_label || "Cùng nhóm";
 
   const filteredCandidates = useMemo(() => {
-    const q = stripAccents(searchTerm.trim());
+    const q = stripAccents(searchTerm).replace(/\s+/g, " ").trim();
     if (!q) return candidates;
-    return candidates.filter((cand) => stripAccents(cand.name).includes(q));
+    const tokens = q.split(" ");
+    return candidates.filter((cand) => {
+      const haystack = stripAccents(
+        `${cand.name || ""} ${cand.unit_hint || ""}`
+      );
+      return tokens.every((tok) => haystack.includes(tok));
+    });
   }, [candidates, searchTerm]);
 
   const hoveredCandidate = useMemo(
@@ -226,7 +249,7 @@ export default function SwapFoodModal({
           </div>
         )}
 
-        <div className="swap-modal-search">
+        <label className="swap-modal-search">
           <Search size={16} aria-hidden="true" />
           <input
             type="text"
@@ -234,9 +257,21 @@ export default function SwapFoodModal({
             placeholder="Tìm theo tên thực phẩm..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            disabled={loading || swapping}
+            disabled={swapping}
+            aria-label="Tìm theo tên thực phẩm"
           />
-        </div>
+          {searchTerm && (
+            <button
+              type="button"
+              className="swap-modal-search-clear"
+              onClick={() => setSearchTerm("")}
+              aria-label="Xóa từ khóa tìm kiếm"
+              title="Xóa tìm kiếm"
+            >
+              <X size={14} aria-hidden="true" />
+            </button>
+          )}
+        </label>
 
         {swapError && (
           <div className="alert alert-error" style={{ margin: 0 }}>
@@ -254,8 +289,18 @@ export default function SwapFoodModal({
           </div>
         ) : filteredCandidates.length === 0 ? (
           <div className="swap-modal-empty">
-            Không còn thực phẩm thay thế phù hợp nào khác cho nhóm{" "}
-            <strong>{roleLabel}</strong>.
+            {searchTerm.trim() ? (
+              <>
+                Không tìm thấy thực phẩm nào khớp với{" "}
+                <strong>&ldquo;{searchTerm.trim()}&rdquo;</strong> trong nhóm{" "}
+                <strong>{roleLabel}</strong>.
+              </>
+            ) : (
+              <>
+                Không còn thực phẩm thay thế phù hợp nào khác cho nhóm{" "}
+                <strong>{roleLabel}</strong>.
+              </>
+            )}
           </div>
         ) : (
           <div className="swap-modal-list">

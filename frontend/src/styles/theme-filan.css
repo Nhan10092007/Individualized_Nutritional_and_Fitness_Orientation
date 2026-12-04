@@ -2244,6 +2244,12 @@ h2,
   color: var(--text);
 }
 
+[data-theme="dark"] .swap-modal-search .input {
+  background: transparent;
+  border: none;
+  color: var(--text);
+}
+
 [data-theme="dark"] .form-input::placeholder,
 [data-theme="dark"] input::placeholder,
 [data-theme="dark"] textarea::placeholder {
@@ -2372,6 +2378,7 @@ h2,
 
 [data-theme="dark"] .alert-warning,
 [data-theme="dark"] .progress-rep-notice.warning,
+[data-theme="dark"] .progress-weight-warning,
 [data-theme="dark"] .ex-modal-trend-banner.tone-warning {
   background: var(--warning-bg);
   border-color: var(--warning-border);

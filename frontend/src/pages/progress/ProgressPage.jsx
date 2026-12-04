@@ -1,5 +1,6 @@
 import {
   AlertCircle,
+  AlertTriangle,
   BarChart3,
   CheckCircle2,
   ChevronDown,
@@ -187,25 +188,41 @@ export default function ProgressPage() {
   const [error, setError] = useState("");
   const [toastMsg, setToastMsg] = useState("");
 
-  const syncedMetrics = useMemo(() => {
-    if (weightStats?.current_metrics) return weightStats.current_metrics;
-    const bio = user?.biometrics;
-    const targets = user?.plan_targets;
-    const macros = targets?.macro_split;
-    if (!bio?.bmi && !targets?.tdee_kcal && !targets?.target_calorie_kcal) {
-      return null;
+  const fatLossWeightWarning = useMemo(() => {
+    if (!weightStats?.has_data) return null;
+    if (weightStats.fat_loss_weight_warning !== undefined) {
+      return weightStats.fat_loss_weight_warning;
     }
+    const goal = String(user?.plan_targets?.fitness_goal || "").toLowerCase();
+    if (goal !== "fat_loss") return null;
+
+    const weights = (weightStats.chart || [])
+      .map((pt) => Number(pt?.body_weight_kg))
+      .filter((n) => Number.isFinite(n));
+
+    let consecutive = 0;
+    for (let i = weights.length - 1; i > 0; i -= 1) {
+      if (weights[i] > weights[i - 1]) {
+        consecutive += 1;
+      } else {
+        break;
+      }
+    }
+    if (consecutive < 3) return null;
+
+    const fromWeight = Number(weights[weights.length - 1 - consecutive].toFixed(1));
+    const toWeight = Number(weights[weights.length - 1].toFixed(1));
+    const totalGain = Number((toWeight - fromWeight).toFixed(1));
     return {
-      weight_kg: bio?.weight_kg,
-      bmi: bio?.bmi,
-      bmr_kcal: targets?.bmr_kcal,
-      tdee_kcal: targets?.tdee_kcal,
-      target_calorie_kcal: targets?.target_calorie_kcal,
-      protein_g: macros?.protein_g,
-      carb_g: macros?.carb_g,
-      fat_g: macros?.fat_g,
+      active: true,
+      consecutive_increases: consecutive,
+      from_weight_kg: fromWeight,
+      to_weight_kg: toWeight,
+      total_gain_kg: totalGain,
+      title: `Cảnh báo tăng cân ${consecutive} lần liên tiếp`,
+      message: `Mục tiêu của bạn là Giảm mỡ (Fat Loss), nhưng cân nặng đã tăng ${consecutive} lần liên tiếp (+${totalGain} kg, từ ${fromWeight} kg lên ${toWeight} kg). Hãy kiểm tra lại lượng calo nạp vào, đồ ăn phụ/nước ngọt và độ đều đặn của các buổi tập.`,
     };
-  }, [weightStats, user]);
+  }, [weightStats, user?.plan_targets?.fitness_goal]);
 
   // 4-Tab Exercise Detail Modal
   const [modalOpen, setModalOpen] = useState(false);
@@ -935,7 +952,7 @@ export default function ProgressPage() {
               </p>
             </div>
             {weightStats?.has_data && (
-              <span className="badge progress-weight-badge">
+              <span className="progress-weight-count">
                 {weightStats.total_entries} lần ghi nhận
               </span>
             )}
@@ -979,45 +996,21 @@ export default function ProgressPage() {
                 </div>
               </div>
 
-              {syncedMetrics && (
-                <div className="progress-synced-metrics-bar">
-                  <span className="progress-synced-item">
-                    <span>BMI</span>
-                    <strong>{syncedMetrics.bmi ?? "-"}</strong>
-                  </span>
-                  <span className="progress-synced-item">
-                    <span>BMR</span>
-                    <strong>
-                      {syncedMetrics.bmr_kcal != null
-                        ? `${Math.round(syncedMetrics.bmr_kcal).toLocaleString("vi-VN")} kcal`
-                        : "-"}
+              {fatLossWeightWarning && (
+                <div className="progress-weight-warning" role="alert">
+                  <AlertTriangle
+                    size={18}
+                    className="progress-weight-warning-icon"
+                    aria-hidden="true"
+                  />
+                  <div className="progress-weight-warning-body">
+                    <strong className="progress-weight-warning-title">
+                      {fatLossWeightWarning.title}
                     </strong>
-                  </span>
-                  <span className="progress-synced-item">
-                    <span>TDEE</span>
-                    <strong>
-                      {syncedMetrics.tdee_kcal != null
-                        ? `${Math.round(syncedMetrics.tdee_kcal).toLocaleString("vi-VN")} kcal`
-                        : "-"}
-                    </strong>
-                  </span>
-                  <span className="progress-synced-item">
-                    <span>Mục tiêu</span>
-                    <strong>
-                      {syncedMetrics.target_calorie_kcal != null
-                        ? `${Math.round(syncedMetrics.target_calorie_kcal).toLocaleString("vi-VN")} kcal`
-                        : "-"}
-                    </strong>
-                  </span>
-                  {syncedMetrics.protein_g != null && (
-                    <span className="progress-synced-item">
-                      <span>Macro</span>
-                      <strong>
-                        P {syncedMetrics.protein_g}g · C {syncedMetrics.carb_g}g · F{" "}
-                        {syncedMetrics.fat_g}g
-                      </strong>
-                    </span>
-                  )}
+                    <p className="progress-weight-warning-msg">
+                      {fatLossWeightWarning.message}
+                    </p>
+                  </div>
                 </div>
               )}
 
