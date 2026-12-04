@@ -187,15 +187,25 @@ export default function ProgressPage() {
   const [error, setError] = useState("");
   const [toastMsg, setToastMsg] = useState("");
 
-  const profileWeightKg = Number(user?.biometrics?.weight_kg || 0);
-  const latestLoggedWeightKg = weightStats?.has_data
-    ? Number(weightStats.latest_weight_kg || 0)
-    : 0;
-  const weightDriftKg =
-    profileWeightKg > 0 && latestLoggedWeightKg > 0
-      ? Number((latestLoggedWeightKg - profileWeightKg).toFixed(1))
-      : 0;
-  const hasWeightDrift = Math.abs(weightDriftKg) >= 3.0;
+  const syncedMetrics = useMemo(() => {
+    if (weightStats?.current_metrics) return weightStats.current_metrics;
+    const bio = user?.biometrics;
+    const targets = user?.plan_targets;
+    const macros = targets?.macro_split;
+    if (!bio?.bmi && !targets?.tdee_kcal && !targets?.target_calorie_kcal) {
+      return null;
+    }
+    return {
+      weight_kg: bio?.weight_kg,
+      bmi: bio?.bmi,
+      bmr_kcal: targets?.bmr_kcal,
+      tdee_kcal: targets?.tdee_kcal,
+      target_calorie_kcal: targets?.target_calorie_kcal,
+      protein_g: macros?.protein_g,
+      carb_g: macros?.carb_g,
+      fat_g: macros?.fat_g,
+    };
+  }, [weightStats, user]);
 
   // 4-Tab Exercise Detail Modal
   const [modalOpen, setModalOpen] = useState(false);
@@ -640,12 +650,15 @@ export default function ProgressPage() {
           : ""
       );
       setDraftExercises(buildDraftExercisesFromDay(updated?.exercises));
+      const shouldRefreshProfile =
+        parsedBodyWeight !== null ||
+        (dayData?.body_weight_kg !== null && dayData?.body_weight_kg !== undefined);
       await Promise.all([
         fetchCalendarRange(calendarRangeStart, calendarRangeEnd),
         fetchLoggedExercises(),
         fetchWeeklySummary(anchorDateStr),
         fetchWeightStats(),
-        parsedBodyWeight !== null ? refreshProfile() : Promise.resolve(),
+        shouldRefreshProfile ? refreshProfile() : Promise.resolve(),
       ]);
       setModalRefreshKey((k) => k + 1);
       if (updated?.is_saved && updated?.session_summary) {
@@ -966,24 +979,45 @@ export default function ProgressPage() {
                 </div>
               </div>
 
-              {hasWeightDrift && (
-                <div
-                  className="alert alert-warning"
-                  role="status"
-                  style={{ marginBottom: "12px", fontSize: "0.86rem" }}
-                >
-                  Cân nặng gần nhất đã thay đổi{" "}
-                  <strong>
-                    {weightDriftKg > 0 ? `+${weightDriftKg}` : weightDriftKg} kg
-                  </strong>{" "}
-                  so với Hồ sơ ({profileWeightKg} kg).{" "}
-                  <Link
-                    to="/profile"
-                    style={{ fontWeight: 700, textDecoration: "underline" }}
-                  >
-                    Cập nhật Hồ sơ
-                  </Link>{" "}
-                  để tính lại TDEE và mức calo/macro mục tiêu.
+              {syncedMetrics && (
+                <div className="progress-synced-metrics-bar">
+                  <span className="progress-synced-item">
+                    <span>BMI</span>
+                    <strong>{syncedMetrics.bmi ?? "-"}</strong>
+                  </span>
+                  <span className="progress-synced-item">
+                    <span>BMR</span>
+                    <strong>
+                      {syncedMetrics.bmr_kcal != null
+                        ? `${Math.round(syncedMetrics.bmr_kcal).toLocaleString("vi-VN")} kcal`
+                        : "-"}
+                    </strong>
+                  </span>
+                  <span className="progress-synced-item">
+                    <span>TDEE</span>
+                    <strong>
+                      {syncedMetrics.tdee_kcal != null
+                        ? `${Math.round(syncedMetrics.tdee_kcal).toLocaleString("vi-VN")} kcal`
+                        : "-"}
+                    </strong>
+                  </span>
+                  <span className="progress-synced-item">
+                    <span>Mục tiêu</span>
+                    <strong>
+                      {syncedMetrics.target_calorie_kcal != null
+                        ? `${Math.round(syncedMetrics.target_calorie_kcal).toLocaleString("vi-VN")} kcal`
+                        : "-"}
+                    </strong>
+                  </span>
+                  {syncedMetrics.protein_g != null && (
+                    <span className="progress-synced-item">
+                      <span>Macro</span>
+                      <strong>
+                        P {syncedMetrics.protein_g}g · C {syncedMetrics.carb_g}g · F{" "}
+                        {syncedMetrics.fat_g}g
+                      </strong>
+                    </span>
+                  )}
                 </div>
               )}
 
@@ -1418,7 +1452,7 @@ export default function ProgressPage() {
                                             isPlank
                                               ? "1"
                                               : s.placeholder_reps ??
-                                                String(ex.planned_reps || 10)
+                                              String(ex.planned_reps || 10)
                                           }
                                           value={s.reps}
                                           onChange={(e) =>
