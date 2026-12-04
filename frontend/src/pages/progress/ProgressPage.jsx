@@ -1233,6 +1233,11 @@ export default function ProgressPage() {
                 {/* Danh sách bài tập trong buổi + Bảng Set kiểu Hevy */}
                 <div className="progress-ex-list">
                   {draftExercises.map((ex, idx) => {
+                    const isPlank =
+                      Number(ex.exercise_id) === 58 ||
+                      /\bplank\b/i.test(
+                        String(ex.name_en || ex.name_vi || ex.name || "")
+                      );
                     const validSets = ex.draftSets.filter(
                       (s) => Number(s.reps) > 0
                     );
@@ -1281,7 +1286,8 @@ export default function ProgressPage() {
                                 </span>
                                 <span>·</span>
                                 <span>
-                                  Gợi ý: {ex.planned_sets} × {ex.planned_reps}
+                                  Gợi ý: {ex.planned_sets} ×{" "}
+                                  {isPlank ? "1 phút" : ex.planned_reps}
                                 </span>
                               </div>
                             </div>
@@ -1305,7 +1311,9 @@ export default function ProgressPage() {
                           <div className="progress-prefill-hint">
                             {hasPrevCarryover
                               ? `Số mờ là kết quả gần nhất ngày ${formatViDateShort(ex.previous_logged_date)} của cùng buổi tập này — nhập số liệu mới bên dưới.`
-                              : `Số reps mờ theo lịch tập đã tạo (${ex.planned_reps} reps) — nhập số liệu thực tế của bạn bên dưới.`}
+                              : isPlank
+                                ? "Số phút mờ theo lịch tập đã tạo (1 phút) — nhập số liệu thực tế của bạn bên dưới."
+                                : `Số reps mờ theo lịch tập đã tạo (${ex.planned_reps} reps) — nhập số liệu thực tế của bạn bên dưới.`}
                           </div>
                         )}
 
@@ -1316,7 +1324,7 @@ export default function ProgressPage() {
                                 <tr>
                                   <th style={{ width: 52 }}>Set</th>
                                   <th>Tạ (kg)</th>
-                                  <th>Reps</th>
+                                  <th>{isPlank ? "Phút" : "Reps"}</th>
                                   {!isFutureSelected && (
                                     <th style={{ width: 42 }} aria-label="Xóa"></th>
                                   )}
@@ -1369,10 +1377,16 @@ export default function ProgressPage() {
                                           inputMode="numeric"
                                           className="progress-set-input"
                                           disabled={isFutureSelected}
-                                          aria-label={`Số reps hiệp ${setIdx + 1}`}
+                                          aria-label={
+                                            isPlank
+                                              ? `Số phút hiệp ${setIdx + 1}`
+                                              : `Số reps hiệp ${setIdx + 1}`
+                                          }
                                           placeholder={
-                                            s.placeholder_reps ??
-                                            String(ex.planned_reps || 10)
+                                            isPlank
+                                              ? "1"
+                                              : s.placeholder_reps ??
+                                                String(ex.planned_reps || 10)
                                           }
                                           value={s.reps}
                                           onChange={(e) =>
