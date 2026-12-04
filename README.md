@@ -1,7 +1,7 @@
 # FiLan — Personalized Fitness & Nutrition Platform
 
 > **Live Deployment (Online Demo):**
-> - **Web App:** [`https://fitness-nutrition-web.onrender.com`](https://fitness-nutrition-web.onrender.com>)
+> - **Web App:** [`https://fitness-nutrition-web.onrender.com`](https://fitness-nutrition-web.onrender.com)
 >
 > *(Note: If the backend is hosted on Render's Free Plan, the very first request after idle sleep may take 30–50 seconds for the server to spin up.)*
 
