@@ -357,6 +357,35 @@ export default function LibraryBookshelfView({
 
       {error && <div className="alert alert-error">{error}</div>}
 
+      {/* Mobile & Tablet Single Horizontal Bookshelf (all muscle books on 1 shelf) */}
+      <div className="lib-mobile-shelf" role="region" aria-label="Kệ sách nhóm cơ">
+        <div className="lib-mobile-shelf-books">
+          {allBooks.map((book) => {
+            const isActive = displayedMuscle === book.muscle;
+            return (
+              <button
+                key={book.muscle}
+                type="button"
+                className={`lib-mobile-book${isActive ? " active" : ""}`}
+                style={{
+                  "--book-bg": book.palette.bg,
+                  "--book-text": book.palette.text,
+                  "--book-band": book.palette.band,
+                }}
+                onClick={() => handlePickBook(book.muscle, "left")}
+                aria-pressed={isActive}
+              >
+                <span className="lib-mobile-book-icon" aria-hidden="true">
+                  <MuscleIcon muscle={book.muscle} size={16} />
+                </span>
+                <span className="lib-mobile-book-label">{book.label}</span>
+              </button>
+            );
+          })}
+        </div>
+        <div className="lib-shelf-plank" />
+      </div>
+
       {/* 3-Column Library Stage: Left Shelf - Center Book - Right Shelf */}
       <div className="lib-stage-grid">
         <ShelfSide

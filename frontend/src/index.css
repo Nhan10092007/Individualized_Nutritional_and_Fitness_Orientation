@@ -7049,9 +7049,36 @@ select {
 }
 
 @media (max-width: 680px) {
+  .dash-hero,
+  .workout-session-header,
+  .nutrition-meal-header,
+  .profile-account-banner {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .profile-account-banner .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .exercises-modal-card,
+  .progress-summary-card,
+  .progress-day-modal-card {
+    width: 100%;
+    max-width: calc(100vw - 24px);
+    max-height: 90vh;
+  }
+
   .swap-modal-item-top {
     flex-direction: column;
     align-items: stretch;
+  }
+
+  .swap-modal-item-top .swap-modal-choose-btn {
+    width: 100%;
+    justify-content: center;
   }
 
   .swap-hover-stat-grid {
@@ -7060,6 +7087,13 @@ select {
 
   .swap-modal-item-expandable.is-hovered .swap-hover-drawer {
     max-height: 240px;
+  }
+}
+
+@media (max-width: 480px) {
+  .dash-kpi-grid,
+  .workout-kpi-grid {
+    grid-template-columns: 1fr;
   }
 }
 

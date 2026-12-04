@@ -3,7 +3,7 @@ Module: workout_generator.py
 Alias: A3, A4
 """
 
-from typing import List, Dict, Any, Set
+from typing import List, Dict, Any, Set, Tuple
 
 #A3
 
@@ -14,12 +14,20 @@ def is_exercise_safe(exercise: Dict[str, Any], medical_conditions: List[str]) ->
     if not medical_conditions:
         return True
 
-    banned_for = exercise.get("banned_for", [])  
+    cond_set = {
+        str(c).strip().lower()
+        for c in medical_conditions
+        if c is not None and str(c).strip()
+    }
+    if not cond_set:
+        return True
 
-    for cond in medical_conditions:
-        if cond in banned_for:
-            return False
-    return True
+    banned_set = {
+        str(b).strip().lower()
+        for b in (exercise.get("banned_for") or [])
+        if b is not None and str(b).strip()
+    }
+    return cond_set.isdisjoint(banned_set)
 
 def calculate_similarity_score(candidate: Dict[str, Any], banned_ex: Dict[str, Any]) -> float:
     """
@@ -177,6 +185,30 @@ GOAL_TIMING_CONFIG = {
     }
 }
 
+def _is_plank_exercise(exercise: Dict[str, Any]) -> bool:
+    return "plank" in str(exercise.get("name", "")).lower()
+
+
+def _rotate_session_muscles(
+    split_type: str,
+    base_muscles: List[str],
+    session_idx: int,
+) -> List[str]:
+    """Xoay vòng thứ tự nhóm cơ giữa các buổi lặp cùng nhóm để không bỏ sót cơ khi buổi tập ngắn."""
+    if len(base_muscles) <= 1:
+        return list(base_muscles)
+    if split_type == "Full Body":
+        cycle_idx = session_idx
+    elif split_type == "Upper/Lower":
+        cycle_idx = session_idx // 2
+    else:
+        cycle_idx = session_idx // 3
+    if cycle_idx <= 0:
+        return list(base_muscles)
+    offset = (cycle_idx * max(1, len(base_muscles) // 2)) % len(base_muscles)
+    return list(base_muscles[offset:]) + list(base_muscles[:offset])
+
+
 def _build_exercise_entry(
     exercise: Dict[str, Any],
     sets: int,
@@ -184,9 +216,10 @@ def _build_exercise_entry(
     rest_between_sets_sec: float,
     transition_time_sec: float,
     ex_total_time_sec: float,
+    is_plank: bool = False,
 ) -> Dict[str, Any]:
     """Build a scheduled exercise entry with set/rest/transition timing fields."""
-    return {
+    entry = {
         "exercise_id": exercise.get("id"),
         "name": exercise.get("name"),
         "target_muscle": exercise.get("target_muscle"),
@@ -197,6 +230,9 @@ def _build_exercise_entry(
         "rest_between_exercises_seconds": int(transition_time_sec),
         "estimated_time_seconds": int(ex_total_time_sec),
     }
+    if is_plank:
+        entry["duration_minutes"] = 1
+    return entry
 
 
 def generate_weekly_workout_schedule(
@@ -216,16 +252,25 @@ def generate_weekly_workout_schedule(
     OUTPUT:
     - Lịch tập tuần chuẩn hóa với 2 chốt chặn: Tổng Sets <= 20 VÀ Thời gian <= thời gian user chọn.
     """
-    k = len(available_days)
+    cleaned_days = list(
+        dict.fromkeys(
+            str(d).strip()
+            for d in (available_days or [])
+            if d is not None and str(d).strip()
+        )
+    )
+    k = len(cleaned_days)
     if k == 0:
         return {"error": "No available days provided."}
     if k not in [3, 4, 6]:
         return {
             "error": f"Số ngày tập không hợp lệ ({k} ngày). Hệ thống chỉ hỗ trợ 3 ngày (Full Body), 4 ngày (Upper/Lower) hoặc 6 ngày (Push/Pull/Legs)."
         }
+    if session_duration_mins is None or session_duration_mins < 15:
+        return {"error": "Thời lượng mỗi buổi tập phải từ 15 phút trở lên."}
 
     DAY_ORDER = {"Mon": 1, "Tue": 2, "Wed": 3, "Thu": 4, "Fri": 5, "Sat": 6, "Sun": 7}
-    available_days = sorted(available_days, key=lambda d: DAY_ORDER.get(d, 99))
+    available_days = sorted(cleaned_days, key=lambda d: DAY_ORDER.get(d, 99))
     split_type = determine_split_type(k)
     max_time_sec = session_duration_mins * 60
 
@@ -243,10 +288,15 @@ def generate_weekly_workout_schedule(
     transition_time_sec = timing["transition_time_sec"]
     rest_between_sets_sec = timing["rest_sec"]
 
-    ex_total_time_sec = (sets * duration_per_set_sec) + ((sets - 1) * rest_between_sets_sec) + transition_time_sec
+    def _compute_ex_work_time(ex: Dict[str, Any]) -> Tuple[float, bool]:
+        is_plank = _is_plank_exercise(ex)
+        per_set_sec = 60.0 if is_plank else duration_per_set_sec
+        work_sec = (sets * per_set_sec) + ((sets - 1) * rest_between_sets_sec)
+        return work_sec, is_plank
 
     for session_idx, day_name in enumerate(available_days):
-        session_muscles = get_muscles_for_session(split_type, session_idx)
+        base_muscles = get_muscles_for_session(split_type, session_idx)
+        session_muscles = _rotate_session_muscles(split_type, base_muscles, session_idx)
         current_session_time_sec = 0.0
         current_session_sets = 0
         used_in_session: Set[str] = set()
@@ -273,8 +323,11 @@ def generate_weekly_workout_schedule(
                 weekly_usage.get(x.get("id"), 0)
             ))
             best_ex = candidates[0]
+            work_time_sec, is_plank = _compute_ex_work_time(best_ex)
+            # Không tính thời gian chuyển bài sau bài cuối buổi (chỉ giữa N-1 cặp bài)
+            added_time_sec = work_time_sec + (transition_time_sec if chosen_exercise else 0.0)
 
-            if current_session_sets + sets <= max_sets_limit and current_session_time_sec + ex_total_time_sec <= max_time_sec:
+            if current_session_sets + sets <= max_sets_limit and current_session_time_sec + added_time_sec <= max_time_sec:
                 chosen_exercise.append(
                     _build_exercise_entry(
                         best_ex,
@@ -282,11 +335,12 @@ def generate_weekly_workout_schedule(
                         reps,
                         rest_between_sets_sec,
                         transition_time_sec,
-                        ex_total_time_sec,
+                        work_time_sec,
+                        is_plank=is_plank,
                     )
                 )
                 current_session_sets += sets
-                current_session_time_sec += ex_total_time_sec
+                current_session_time_sec += added_time_sec
                 used_in_session.add(best_ex.get("id"))
                 weekly_usage[best_ex.get("id")] += 1
 
@@ -312,8 +366,10 @@ def generate_weekly_workout_schedule(
                     weekly_usage.get(x.get("id"), 0)
                 ))
                 extra_ex = candidates[0]
+                work_time_sec, is_plank = _compute_ex_work_time(extra_ex)
+                added_time_sec = work_time_sec + (transition_time_sec if chosen_exercise else 0.0)
 
-                if current_session_sets + sets <= max_sets_limit and current_session_time_sec + ex_total_time_sec <= max_time_sec:
+                if current_session_sets + sets <= max_sets_limit and current_session_time_sec + added_time_sec <= max_time_sec:
                     chosen_exercise.append(
                         _build_exercise_entry(
                             extra_ex,
@@ -321,11 +377,12 @@ def generate_weekly_workout_schedule(
                             reps,
                             rest_between_sets_sec,
                             transition_time_sec,
-                            ex_total_time_sec,
+                            work_time_sec,
+                            is_plank=is_plank,
                         )
                     )
                     current_session_sets += sets
-                    current_session_time_sec += ex_total_time_sec
+                    current_session_time_sec += added_time_sec
                     used_in_session.add(extra_ex.get("id"))
                     weekly_usage[extra_ex.get("id")] += 1
                     added_any = True

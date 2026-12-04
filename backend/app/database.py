@@ -1,7 +1,7 @@
 import json
 from datetime import datetime, timezone
 
-from sqlalchemy import create_engine, inspect, text
+from sqlalchemy import create_engine, event, inspect, text
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
 from app.config import BACKEND_DIR, settings
@@ -31,6 +31,13 @@ engine = create_engine(
     pool_pre_ping=True,
     echo=False,  # Set to True if you want to print all raw SQL queries to the terminal
 )
+
+if DATABASE_URL.startswith("sqlite"):
+    @event.listens_for(engine, "connect")
+    def _set_sqlite_pragma(dbapi_connection, connection_record):
+        cursor = dbapi_connection.cursor()
+        cursor.execute("PRAGMA foreign_keys=ON")
+        cursor.close()
 
 # 2. Session factory
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
