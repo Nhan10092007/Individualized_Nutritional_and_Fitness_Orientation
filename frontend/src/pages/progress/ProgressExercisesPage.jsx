@@ -292,6 +292,11 @@ export default function ProgressExercisesPage() {
 
                     <div className="progress-ex-vertical-list">
                       {dayGroup.exercises.map((item) => {
+                        const isPlank =
+                          Number(item.id || item.exercise_id) === 58 ||
+                          /\bplank\b/i.test(
+                            String(item.name_en || item.name_vi || "")
+                          );
                         const repsSummary = (item.sets || [])
                           .map((s) => s.reps)
                           .join(", ");
@@ -325,7 +330,9 @@ export default function ProgressExercisesPage() {
                               </span>
                               <span className="progress-ex-list-metric muted">
                                 {item.sets_count} sets
-                                {repsSummary ? ` (${repsSummary} reps)` : ""}
+                                {repsSummary
+                                  ? ` (${repsSummary} ${isPlank ? "phút" : "reps"})`
+                                  : ""}
                               </span>
                               <ChevronRight
                                 size={18}

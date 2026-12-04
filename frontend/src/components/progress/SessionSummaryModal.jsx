@@ -346,6 +346,9 @@ export default function SessionSummaryModal({
             <div className="progress-summary-notice-list">
               {notices.map((item) => {
                 const tone = item.rep_notice?.tone || "info";
+                const isPlank =
+                  Number(item.exercise_id) === 58 ||
+                  /\bplank\b/i.test(String(item.name_en || item.name_vi || ""));
                 return (
                   <div
                     key={item.exercise_id}
@@ -365,7 +368,7 @@ export default function SessionSummaryModal({
                         <strong>{item.name_en}</strong>
                         <span className="progress-summary-notice-reps">
                           {item.sets_count} sets ({item.reps_list.join(", ")}{" "}
-                          reps)
+                          {isPlank ? "phút" : "reps"})
                         </span>
                       </div>
                       <p className="progress-rep-notice-msg">
