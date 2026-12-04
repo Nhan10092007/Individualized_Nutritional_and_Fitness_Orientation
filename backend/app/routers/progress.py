@@ -135,6 +135,41 @@ def _resolve_day_session_index(
     return len(other_logs) % total_sessions
 
 
+def _build_user_metrics_snapshot(user: User) -> Optional[Dict[str, Any]]:
+    if user.bmi is None and user.tdee_kcal is None and user.target_calorie_kcal is None:
+        return None
+    return {
+        "weight_kg": user.weight_kg,
+        "bmi": user.bmi,
+        "bmr_kcal": user.bmr_kcal,
+        "tdee_kcal": user.tdee_kcal,
+        "target_calorie_kcal": user.target_calorie_kcal,
+        "protein_g": user.protein_g,
+        "carb_g": user.carb_g,
+        "fat_g": user.fat_g,
+    }
+
+
+def _sync_user_metrics_from_latest_weight(db: Session, current_user: User) -> bool:
+    if not current_user.is_onboarded:
+        return False
+    latest_row = (
+        db.query(WorkoutSessionLog.body_weight_kg)
+        .filter(
+            WorkoutSessionLog.user_id == current_user.id,
+            WorkoutSessionLog.body_weight_kg.isnot(None),
+        )
+        .order_by(WorkoutSessionLog.logged_date.desc())
+        .first()
+    )
+    if not latest_row or latest_row[0] is None:
+        return False
+    if recalculate_user_energy_targets(current_user, float(latest_row[0])):
+        rescale_meal_plan_for_user(db, current_user)
+        return True
+    return False
+
+
 def _get_previous_body_weight(
     db: Session,
     user_id: int,
@@ -212,6 +247,7 @@ def _build_day_response(
                 "current_body_weight_kg": current_body_weight,
                 "previous_body_weight_kg": prev_logged_body_weight,
                 "body_weight_delta_kg": None,
+                "updated_metrics": _build_user_metrics_snapshot(current_user),
             },
         }
 
@@ -374,6 +410,7 @@ def _build_day_response(
         if (current_body_weight is not None and prev_logged_body_weight is not None)
         else None
     )
+    session_summary["updated_metrics"] = _build_user_metrics_snapshot(current_user)
 
     return {
         "has_workout_plan": True,
@@ -592,7 +629,11 @@ def save_day_progress(
 
     if total_valid_sets == 0 and body_weight_val is None:
         if existing_log is not None:
+            had_weight = existing_log.body_weight_kg is not None
             db.delete(existing_log)
+            db.flush()
+            if had_weight:
+                _sync_user_metrics_from_latest_weight(db, current_user)
             db.commit()
         return _build_day_response(
             db=db,
@@ -650,19 +691,8 @@ def save_day_progress(
                 )
             )
 
-    if body_weight_val is not None and current_user.is_onboarded:
-        newer_weight_log = (
-            db.query(WorkoutSessionLog.id)
-            .filter(
-                WorkoutSessionLog.user_id == current_user.id,
-                WorkoutSessionLog.logged_date > logged_date,
-                WorkoutSessionLog.body_weight_kg.isnot(None),
-            )
-            .first()
-        )
-        if newer_weight_log is None:
-            if recalculate_user_energy_targets(current_user, body_weight_val):
-                rescale_meal_plan_for_user(db, current_user)
+    db.flush()
+    _sync_user_metrics_from_latest_weight(db, current_user)
 
     db.commit()
     db.refresh(existing_log)
@@ -1125,6 +1155,7 @@ def get_weight_stats(
             "max_weight_kg": None,
             "total_entries": 0,
             "chart": [],
+            "current_metrics": _build_user_metrics_snapshot(current_user),
         }
 
     chart: List[Dict[str, Any]] = []
@@ -1158,6 +1189,7 @@ def get_weight_stats(
         "max_weight_kg": max(weights),
         "total_entries": len(weights),
         "chart": chart,
+        "current_metrics": _build_user_metrics_snapshot(current_user),
     }
 
 
@@ -1186,9 +1218,12 @@ def delete_progress_sessions(
     for sess in deleted_sessions:
         db.delete(sess)
 
+    db.flush()
+    _sync_user_metrics_from_latest_weight(db, current_user)
     db.commit()
 
     return {
         "deleted_count": len(deleted_sessions),
         "deleted_dates": deleted_dates,
+        "updated_metrics": _build_user_metrics_snapshot(current_user),
     }

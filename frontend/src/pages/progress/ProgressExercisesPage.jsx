@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import ToastNotice from "../../components/common/ToastNotice";
 import ExerciseDetailModal from "../../components/exercises/ExerciseDetailModal";
 import { MUSCLE_LABELS } from "../../constants/exerciseLabels";
+import { useAuth } from "../../context/useAuth";
 import { getApiErrorMessage } from "../../services/api";
 import { progressService } from "../../services/progressService";
 
@@ -33,6 +34,7 @@ function formatNumber(val) {
 }
 
 export default function ProgressExercisesPage() {
+  const { refreshProfile } = useAuth();
   const [sessionsByDate, setSessionsByDate] = useState([]);
   const [totalExercisesCount, setTotalExercisesCount] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -114,7 +116,7 @@ export default function ProgressExercisesPage() {
       setToastMsg(`Đã xóa ${count} buổi tập đã chọn.`);
       setSelectionMode(false);
       setSelectedDates([]);
-      await loadLoggedExercises();
+      await Promise.all([loadLoggedExercises(), refreshProfile()]);
     } catch (err) {
       setError(
         getApiErrorMessage(err, "Không thể xóa các buổi tập đã chọn.")

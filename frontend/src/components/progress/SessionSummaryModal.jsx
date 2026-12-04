@@ -61,6 +61,8 @@ export default function SessionSummaryModal({
       : weightDelta === 0
         ? "Giữ nguyên so với buổi trước"
         : `${weightDelta > 0 ? "+" : ""}${formatNumber(weightDelta)} kg so với buổi trước`;
+  const updatedMetrics =
+    hasBodyWeight && summary.updated_metrics ? summary.updated_metrics : null;
   const notices = Array.isArray(summary.exercise_notices)
     ? summary.exercise_notices
     : [];
@@ -182,6 +184,45 @@ export default function SessionSummaryModal({
             </div>
           )}
         </div>
+
+        {updatedMetrics && (
+          <div className="progress-synced-metrics-box">
+            <div className="progress-synced-metrics-head">
+              <Scale size={15} className="progress-summary-kpi-icon" />
+              <span>
+                Chỉ số tự cập nhật theo cân nặng{" "}
+                <strong>{formatNumber(updatedMetrics.weight_kg)} kg</strong>
+              </span>
+            </div>
+            <div className="progress-synced-metrics-grid">
+              <div>
+                <span>BMI</span>
+                <strong>{formatNumber(updatedMetrics.bmi)}</strong>
+              </div>
+              <div>
+                <span>BMR</span>
+                <strong>{formatNumber(updatedMetrics.bmr_kcal)} kcal</strong>
+              </div>
+              <div>
+                <span>TDEE</span>
+                <strong>{formatNumber(updatedMetrics.tdee_kcal)} kcal</strong>
+              </div>
+              <div>
+                <span>Calo mục tiêu</span>
+                <strong>
+                  {formatNumber(updatedMetrics.target_calorie_kcal)} kcal
+                </strong>
+              </div>
+              <div>
+                <span>Macro (P · C · F)</span>
+                <strong>
+                  {updatedMetrics.protein_g}g · {updatedMetrics.carb_g}g ·{" "}
+                  {updatedMetrics.fat_g}g
+                </strong>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Khối Kỷ lục mới (PR) */}
         <div className="progress-summary-pr-box">
