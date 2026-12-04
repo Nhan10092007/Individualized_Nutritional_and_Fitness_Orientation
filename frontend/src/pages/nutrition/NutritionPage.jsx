@@ -205,6 +205,15 @@ export default function NutritionPage() {
   const budgetRemaining = Number(plan?.budget_remaining_vnd || 0);
   const extraBudgetNeeded = Number(plan?.extra_budget_needed_vnd || 0);
   const daysOverBudget = Number(plan?.days_over_budget || 0);
+  const isFloorBudgetShortfall = String(plan?.budget_warning || "").includes(
+    "đủ lượng calories"
+  );
+  const specialDietaryNotes = (
+    Array.isArray(plan?.dietary_notes) ? plan.dietary_notes : []
+  ).filter((note) => {
+    const text = String(note || "");
+    return text.includes("Huyết áp cao") || text.includes("3.500 kcal");
+  });
   const isGenerateDisabled = generating || isBubbleAnimating || loading;
 
   function renderDayMealCards(daysList, shouldBubbleAnimate = false) {
@@ -487,12 +496,22 @@ export default function NutritionPage() {
               {extraBudgetNeeded > 0 && (
                 <div className="dash-kpi-sub">
                   <span>
-                    {`${daysOverBudget}/${weeklyPlan.length} ngày vượt mức ${formatVnd(dailyBudget)} để đủ sàn calo`}
+                    {isFloorBudgetShortfall
+                      ? `${daysOverBudget}/${weeklyPlan.length} ngày vượt mức ${formatVnd(dailyBudget)} để đủ sàn calo`
+                      : `${daysOverBudget}/${weeklyPlan.length} ngày vượt ngân sách ${formatVnd(dailyBudget)} (do món bạn chọn)`}
                   </span>
                 </div>
               )}
             </div>
           </section>
+
+          {specialDietaryNotes.length > 0 && (
+            <div className="alert alert-warning" role="status">
+              {specialDietaryNotes.map((note, idx) => (
+                <div key={idx}>{note}</div>
+              ))}
+            </div>
+          )}
 
           {/* Day Filter Tabs */}
           <div

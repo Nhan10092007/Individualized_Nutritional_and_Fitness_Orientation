@@ -24,6 +24,7 @@ from app.algorithms.nutrition_calculator import (
     build_unit_hint,
     compute_macro_percentages,
     format_budget_warning,
+    format_swap_budget_warning,
     generate_optimal_meal_plan,
     MealPlanRequest,
 )
@@ -95,6 +96,7 @@ def _build_meal_plan_response(
     budget = float(current_user.daily_budget_vnd or 0)
     min_calories_floor = _compute_user_min_calories_floor(current_user)
     max_extra_budget = 0.0
+    has_floor_shortfall = False
     days_over_budget = 0
     all_plan_items: List[SelectedFoodItem] = []
 
@@ -131,7 +133,12 @@ def _build_meal_plan_response(
         day_warning = None
         if budget > 0 and rounded_daily_cost > budget:
             day_extra = float(math.ceil(rounded_daily_cost - budget))
-            day_warning = format_budget_warning(day_extra)
+            is_floor_shortfall = daily_cal <= (min_calories_floor * 1.08)
+            if is_floor_shortfall:
+                day_warning = format_budget_warning(day_extra)
+                has_floor_shortfall = True
+            else:
+                day_warning = format_swap_budget_warning(day_extra)
             days_over_budget += 1
             if day_extra > max_extra_budget:
                 max_extra_budget = day_extra
@@ -153,7 +160,15 @@ def _build_meal_plan_response(
             )
         )
 
-    overall_warning = format_budget_warning(max_extra_budget) if max_extra_budget > 0 else None
+    overall_warning = (
+        (
+            format_budget_warning(max_extra_budget)
+            if has_floor_shortfall
+            else format_swap_budget_warning(max_extra_budget)
+        )
+        if max_extra_budget > 0
+        else None
+    )
     w_pro_pct, w_carb_pct, w_fat_pct, w_sat_pct, w_compliant = compute_macro_percentages(all_plan_items)
     all_days_compliant = all(bool(d.is_nin_compliant) for d in weekly_output) and w_compliant
 
@@ -192,6 +207,7 @@ def _build_meal_plan_response(
         dietary_notes=build_dietary_notes(
             getattr(current_user, "fitness_goal", "maintain"),
             list(getattr(current_user, "medical_conditions", None) or []),
+            target_calories=getattr(current_user, "target_calorie_kcal", None),
         ),
         weekly_plan=weekly_output,
     )

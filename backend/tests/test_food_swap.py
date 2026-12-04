@@ -77,9 +77,14 @@ def test_swap_carb_rice_to_noodles_and_single_meal_independence():
         lunch = next(m for m in day1["meals"] if m["meal_name"] == "Bữa Trưa")
         dinner = next(m for m in day1["meals"] if m["meal_name"] == "Bữa Tối")
 
-        # Lấy món tinh bột ở Bữa Trưa (vd Cơm trắng nấu chín)
+        # Lấy món tinh bột ở Bữa Trưa (vd Cơm trắng, Bánh phở, Bún, Mỳ sợi, Khoai...)
         carb_item = next(
-            i for i in lunch["items"] if any(k in i["name"].lower() for k in ("cơm", "bún", "khoai", "bánh mì"))
+            i
+            for i in lunch["items"]
+            if any(
+                k in i["name"].lower()
+                for k in ("cơm", "bún", "bánh phở", "mỳ sợi", "miến dong", "khoai", "ngô", "bắp", "bánh mì")
+            )
         )
         dinner_food_ids_before = [i["food_id"] for i in dinner["items"]]
 
