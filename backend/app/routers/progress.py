@@ -650,8 +650,8 @@ def save_day_progress(
                 )
             )
 
-    if body_weight_val is not None and current_user.is_onboarded:
-        newer_weight_log = (
+    if body_weight_val is not None:
+        has_newer_weight = (
             db.query(WorkoutSessionLog.id)
             .filter(
                 WorkoutSessionLog.user_id == current_user.id,
@@ -659,10 +659,12 @@ def save_day_progress(
                 WorkoutSessionLog.body_weight_kg.isnot(None),
             )
             .first()
+            is not None
         )
-        if newer_weight_log is None:
-            if recalculate_user_energy_targets(current_user, body_weight_val):
-                rescale_meal_plan_for_user(db, current_user)
+        if not has_newer_weight:
+            current_user.weight_kg = body_weight_val
+            if current_user.height_cm and current_user.height_cm > 0:
+                current_user.bmi = round(body_weight_val / ((current_user.height_cm / 100.0) ** 2), 1)
 
     db.commit()
     db.refresh(existing_log)

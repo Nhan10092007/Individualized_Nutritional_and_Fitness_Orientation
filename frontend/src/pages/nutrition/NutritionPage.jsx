@@ -48,6 +48,7 @@ export default function NutritionPage() {
 
   const [loading, setLoading] = useState(true);
   const [generating, setGenerating] = useState(false);
+  const [confirmGenerateOpen, setConfirmGenerateOpen] = useState(false);
   const [swapTarget, setSwapTarget] = useState(null);
   const [swapping, setSwapping] = useState(false);
   const [recentlySwappedKey, setRecentlySwappedKey] = useState(null);
@@ -142,8 +143,18 @@ export default function NutritionPage() {
     }
   }
 
+  function handleRequestGenerate() {
+    if (generating || isBubbleAnimating) return;
+    if (hasPlan) {
+      setConfirmGenerateOpen(true);
+      return;
+    }
+    handleGenerate();
+  }
+
   async function handleGenerate() {
     if (generating || isBubbleAnimating) return;
+    setConfirmGenerateOpen(false);
     setError("");
     setSuccessMsg("");
     setGenerating(true);
@@ -361,7 +372,7 @@ export default function NutritionPage() {
           <button
             type="button"
             className="btn btn-primary"
-            onClick={handleGenerate}
+            onClick={handleRequestGenerate}
             disabled={isGenerateDisabled}
           >
             {generating
@@ -395,7 +406,7 @@ export default function NutritionPage() {
           <button
             type="button"
             className="btn btn-primary"
-            onClick={handleGenerate}
+            onClick={handleRequestGenerate}
             disabled={isGenerateDisabled}
           >
             {generating
@@ -568,6 +579,53 @@ export default function NutritionPage() {
             }
           }}
         />
+      )}
+
+      {confirmGenerateOpen && (
+        <div
+          className="progress-summary-backdrop"
+          onClick={() => setConfirmGenerateOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="nutrition-confirm-generate-title"
+        >
+          <div
+            className="progress-summary-card"
+            style={{ maxWidth: 460 }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3
+              id="nutrition-confirm-generate-title"
+              className="progress-summary-title"
+              style={{ marginBottom: "0.5rem" }}
+            >
+              Xác nhận sinh lại thực đơn mới?
+            </h3>
+            <p className="text-muted" style={{ marginBottom: "1rem" }}>
+              Thực đơn 7 ngày hiện tại (bao gồm các món bạn đã đổi) sẽ được thay thế bằng thực đơn mới.
+            </p>
+            <div
+              className="progress-summary-footer"
+              style={{ display: "flex", gap: "0.75rem", justifyContent: "flex-end" }}
+            >
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => setConfirmGenerateOpen(false)}
+              >
+                Huỷ
+              </button>
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={handleGenerate}
+                disabled={isGenerateDisabled}
+              >
+                Xác nhận sinh lại
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );
