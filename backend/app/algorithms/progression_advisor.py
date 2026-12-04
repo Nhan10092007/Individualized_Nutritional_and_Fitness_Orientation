@@ -103,6 +103,7 @@ def evaluate_exercise_rep_notice(
 def build_session_summary(
     exercises_payload: List[Dict[str, Any]],
     historical_max_weights: Dict[int, Optional[float]],
+    historical_max_reps: Optional[Dict[int, Optional[int]]] = None,
 ) -> Dict[str, Any]:
     """
     Tổng hợp dữ liệu thống kê sau buổi tập:
@@ -161,6 +162,7 @@ def build_session_summary(
                             "exercise_id": ex_id,
                             "name_en": ex.get("name_en"),
                             "name_vi": ex.get("name_vi"),
+                            "pr_type": "weight",
                             "previous_max_weight_kg": None,
                             "new_max_weight_kg": today_max_w,
                             "is_first_record": True,
@@ -172,11 +174,44 @@ def build_session_summary(
                             "exercise_id": ex_id,
                             "name_en": ex.get("name_en"),
                             "name_vi": ex.get("name_vi"),
+                            "pr_type": "weight",
                             "previous_max_weight_kg": round(float(prev_max_w), 2),
                             "new_max_weight_kg": today_max_w,
                             "is_first_record": False,
                         }
                     )
+            else:
+                today_max_reps = max(int(s.get("reps") or 0) for s in logged_sets)
+                if today_max_reps > 0:
+                    prev_max_r = (historical_max_reps or {}).get(ex_id)
+                    if prev_max_r is None:
+                        new_prs.append(
+                            {
+                                "exercise_id": ex_id,
+                                "name_en": ex.get("name_en"),
+                                "name_vi": ex.get("name_vi"),
+                                "pr_type": "reps",
+                                "previous_max_reps": None,
+                                "new_max_reps": today_max_reps,
+                                "previous_max_weight_kg": None,
+                                "new_max_weight_kg": 0.0,
+                                "is_first_record": True,
+                            }
+                        )
+                    elif today_max_reps > int(prev_max_r):
+                        new_prs.append(
+                            {
+                                "exercise_id": ex_id,
+                                "name_en": ex.get("name_en"),
+                                "name_vi": ex.get("name_vi"),
+                                "pr_type": "reps",
+                                "previous_max_reps": int(prev_max_r),
+                                "new_max_reps": today_max_reps,
+                                "previous_max_weight_kg": None,
+                                "new_max_weight_kg": 0.0,
+                                "is_first_record": False,
+                            }
+                        )
 
             notice = ex.get("rep_notice")
             if notice:

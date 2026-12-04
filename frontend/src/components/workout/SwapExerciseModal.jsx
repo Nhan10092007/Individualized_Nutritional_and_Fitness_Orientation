@@ -7,6 +7,15 @@ import {
 import { getApiErrorMessage } from "../../services/api";
 import { exerciseService } from "../../services/exerciseService";
 
+function stripAccents(text) {
+  return String(text || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .replace(/Đ/g, "D")
+    .toLowerCase();
+}
+
 function getIntensityPreviewWarning(fitnessLevel, intensityLevel) {
   const level = String(fitnessLevel || "beginner").toLowerCase();
   const intensity = String(intensityLevel || "Moderate").toLowerCase();
@@ -32,6 +41,7 @@ export default function SwapExerciseModal({
   sessionExerciseIds = [],
   fitnessLevel = "beginner",
   swapping = false,
+  swapError = "",
   onSelectExercise,
   onClose,
 }) {
@@ -40,6 +50,8 @@ export default function SwapExerciseModal({
   const [error, setError] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
   const [hoveredId, setHoveredId] = useState(null);
+  const [pendingExerciseId, setPendingExerciseId] = useState(null);
+  const activePendingId = swapping ? pendingExerciseId : null;
 
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -92,14 +104,14 @@ export default function SwapExerciseModal({
   );
 
   const filteredCandidates = useMemo(() => {
-    const q = searchTerm.trim().toLowerCase();
+    const q = stripAccents(searchTerm.trim());
     return candidates.filter((ex) => {
       if (excludedIdSet.has(String(ex.id))) return false;
       if (!q) return true;
       return (
-        String(ex.name_vi || "").toLowerCase().includes(q) ||
-        String(ex.name_en || "").toLowerCase().includes(q) ||
-        String(ex.equipment || "").toLowerCase().includes(q)
+        stripAccents(ex.name_vi || "").includes(q) ||
+        stripAccents(ex.name_en || "").includes(q) ||
+        stripAccents(ex.equipment || "").includes(q)
       );
     });
   }, [candidates, excludedIdSet, searchTerm]);
@@ -153,6 +165,12 @@ export default function SwapExerciseModal({
             disabled={loading || swapping}
           />
         </div>
+
+        {swapError && (
+          <div className="alert alert-error" style={{ margin: 0 }}>
+            {swapError}
+          </div>
+        )}
 
         {loading ? (
           <p className="page-description" style={{ margin: 0 }}>
@@ -243,16 +261,21 @@ export default function SwapExerciseModal({
                       type="button"
                       className="btn btn-primary swap-modal-choose-btn"
                       disabled={swapping}
-                      onClick={() => onSelectExercise(ex.id)}
+                      onClick={() => {
+                        setPendingExerciseId(ex.id);
+                        onSelectExercise(ex.id);
+                      }}
                     >
-                      {swapping && (
+                      {activePendingId === ex.id && (
                         <Loader2
                           size={14}
                           className="workout-spin"
                           aria-hidden="true"
                         />
                       )}
-                      <span>{swapping ? "Đang đổi..." : "Chọn bài này"}</span>
+                      <span>
+                        {activePendingId === ex.id ? "Đang đổi..." : "Chọn bài này"}
+                      </span>
                     </button>
                   </div>
 

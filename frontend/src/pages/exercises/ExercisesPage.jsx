@@ -2,11 +2,13 @@ import { ChevronDown, Flame, RotateCcw, Search, ShieldCheck, X } from "lucide-re
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import ExerciseDetailModal from "../../components/exercises/ExerciseDetailModal";
+import LibraryBookshelfView from "../../components/exercises/LibraryBookshelfView";
 import {
   INTENSITY_LABELS,
   MUSCLE_LABELS,
 } from "../../constants/exerciseLabels";
 import { useAuth } from "../../context/useAuth";
+import { useTheme } from "../../context/useTheme";
 import { getApiErrorMessage } from "../../services/api";
 import { exerciseService } from "../../services/exerciseService";
 
@@ -50,6 +52,7 @@ function ExerciseThumbnail({ src, alt }) {
 
 export default function ExercisesPage() {
   const { user } = useAuth();
+  const { isMap3D } = useTheme();
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedId = searchParams.get("id");
 
@@ -124,6 +127,40 @@ export default function ExercisesPage() {
   const userConditions = Array.isArray(user?.constraints?.medical_conditions)
     ? user.constraints.medical_conditions
     : [];
+
+  if (isMap3D) {
+    return (
+      <>
+        <LibraryBookshelfView
+          exercises={exercises}
+          muscles={muscles}
+          searchText={searchText}
+          onSearchChange={setSearchText}
+          selectedIntensity={selectedIntensity}
+          onIntensityChange={setSelectedIntensity}
+          safeOnly={safeOnly}
+          onToggleSafeOnly={() => setSafeOnly((prev) => !prev)}
+          userConditions={userConditions}
+          onResetFilters={handleResetFilters}
+          selectedMuscle={selectedMuscle}
+          onSelectMuscle={setSelectedMuscle}
+          selectedExercise={selectedExercise}
+          onSelectExercise={handleSelectExercise}
+          loading={loading}
+          error={error}
+          renderThumbnail={(ex) => (
+            <ExerciseThumbnail src={ex.image} alt={ex.name_en} />
+          )}
+        />
+
+        <ExerciseDetailModal
+          isOpen={Boolean(selectedExercise)}
+          exercise={selectedExercise}
+          onClose={handleCloseDetail}
+        />
+      </>
+    );
+  }
 
   return (
     <div className="dash-stack">

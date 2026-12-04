@@ -1,20 +1,15 @@
 import {
   BookOpen,
-  ChevronRight,
   Dumbbell,
   LayoutDashboard,
-  LogOut,
-  Moon,
-  Sun,
   TrendingUp,
   User,
   Utensils,
 } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
+import { Link, NavLink, useLocation } from "react-router-dom";
 import filanLogo from "../../assets/filan-logo.png";
-import { useAuth } from "../../context/useAuth";
-import { useTheme } from "../../context/useTheme";
+import AccountMenu from "./AccountMenu";
 
 const NAV_ITEMS = [
   { to: "/dashboard", label: "Tổng quan", icon: LayoutDashboard },
@@ -25,32 +20,14 @@ const NAV_ITEMS = [
   { to: "/profile", label: "Hồ sơ", icon: User, hideOnMobile: true },
 ];
 
-const DARKNESS_PRESETS = [
-  { value: 0, label: "0% Sáng" },
-  { value: 50, label: "50% Dịu" },
-  { value: 100, label: "100% Đen" },
-];
-
-function getInitials(fullName) {
-  if (!fullName) return "FL";
-  const parts = fullName.trim().split(/\s+/);
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
-}
-
 export default function Navbar() {
-  const { user, logout } = useAuth();
-  const { darkness, setDarkness } = useTheme();
-  const navigate = useNavigate();
   const location = useLocation();
 
-  const [menuOpen, setMenuOpen] = useState(false);
   const [pillStyle, setPillStyle] = useState({ left: 0, width: 0, ready: false });
   const [isMorphing, setIsMorphing] = useState(false);
 
   const trackRef = useRef(null);
   const itemRefs = useRef({});
-  const popoverWrapRef = useRef(null);
   const prevActivePathRef = useRef(null);
   const morphTimerRef = useRef(null);
 
@@ -132,38 +109,6 @@ export default function Navbar() {
     };
   }, [measureActivePill]);
 
-  useEffect(() => {
-    if (!menuOpen) return undefined;
-
-    function handleClickOutside(event) {
-      if (
-        popoverWrapRef.current &&
-        !popoverWrapRef.current.contains(event.target)
-      ) {
-        setMenuOpen(false);
-      }
-    }
-
-    function handleKeyDown(event) {
-      if (event.key === "Escape") {
-        setMenuOpen(false);
-      }
-    }
-
-    document.addEventListener("mousedown", handleClickOutside);
-    document.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [menuOpen]);
-
-  function handleLogout() {
-    setMenuOpen(false);
-    logout();
-    navigate("/login", { replace: true });
-  }
-
   return (
     <header className="navbar glass-navbar">
       <div className="navbar-inner">
@@ -197,7 +142,6 @@ export default function Navbar() {
                   ref={(el) => {
                     if (el) itemRefs.current[item.to] = el;
                   }}
-                  onClick={() => setMenuOpen(false)}
                   className={`glass-nav-item${isItemActive ? " active" : ""}${
                     item.hideOnMobile ? " glass-nav-item-desktop-only" : ""
                   }`}
@@ -216,101 +160,7 @@ export default function Navbar() {
         </nav>
 
         {/* Account Trigger & Popover */}
-        <div className="navbar-account-wrap" ref={popoverWrapRef}>
-          <button
-            type="button"
-            className={`navbar-account-trigger${menuOpen ? " is-open" : ""}`}
-            onClick={() => setMenuOpen((prev) => !prev)}
-            aria-label="Mở menu tài khoản và giao diện"
-            aria-expanded={menuOpen}
-            aria-haspopup="dialog"
-          >
-            <span className="navbar-account-avatar" aria-hidden="true">
-              {getInitials(user?.full_name)}
-            </span>
-          </button>
-
-          {menuOpen && (
-            <div
-              className="account-popover"
-              role="dialog"
-              aria-label="Thông tin tài khoản và giao diện"
-            >
-              {/* Line 1: Username | Line 2: Gmail */}
-              <div className="account-popover-identity">
-                <div className="account-popover-avatar" aria-hidden="true">
-                  {getInitials(user?.full_name)}
-                </div>
-                <div className="account-popover-lines">
-                  <div className="account-popover-name">
-                    {user?.full_name || "Thành viên FiLan"}
-                  </div>
-                  <div className="account-popover-email">
-                    {user?.email || "Chưa cập nhật email"}
-                  </div>
-                </div>
-              </div>
-
-              <Link
-                to="/profile"
-                className="account-profile-link"
-                onClick={() => setMenuOpen(false)}
-              >
-                <span className="account-profile-link-left">
-                  <User size={16} aria-hidden="true" />
-                  <span>Hồ sơ cá nhân</span>
-                </span>
-                <ChevronRight size={15} aria-hidden="true" />
-              </Link>
-
-              {/* Smooth Light -> Dark Slider (0% - 100%) */}
-              <div className="account-theme-section">
-                <div className="account-slider-row">
-                  <Sun size={15} className="account-slider-icon" aria-hidden="true" />
-                  <input
-                    type="range"
-                    min={0}
-                    max={100}
-                    step={1}
-                    value={darkness}
-                    onChange={(e) => setDarkness(Number(e.target.value))}
-                    className="account-darkness-slider"
-                    style={{ "--slider-pct": `${darkness}%` }}
-                    aria-label="Mức độ tối giao diện từ 0% đến 100%"
-                  />
-                  <Moon size={15} className="account-slider-icon" aria-hidden="true" />
-                </div>
-
-                <div className="account-preset-row">
-                  {DARKNESS_PRESETS.map((preset) => (
-                    <button
-                      key={preset.value}
-                      type="button"
-                      className={`account-preset-btn${
-                        darkness === preset.value ? " active" : ""
-                      }`}
-                      onClick={() => setDarkness(preset.value)}
-                    >
-                      {preset.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="account-popover-divider" />
-
-              {/* Logout button below */}
-              <button
-                type="button"
-                className="account-logout-btn"
-                onClick={handleLogout}
-              >
-                <LogOut size={16} aria-hidden="true" />
-                <span>Đăng xuất</span>
-              </button>
-            </div>
-          )}
-        </div>
+        <AccountMenu />
       </div>
     </header>
   );

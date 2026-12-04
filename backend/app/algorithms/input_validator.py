@@ -4,6 +4,46 @@ from app.schemas.user import (OnboardingRequest, OnboardingResponse, MacroSplit,
 # Kiểm tra + ràng buộc dữ liệu
 class InputValidator:
     @classmethod
+    def compute_clinical_warnings(
+        cls,
+        age: Any,
+        bmi: Any,
+        ibw_kg: Any,
+        fitness_goal: Any,
+        protein_g: Any,
+    ) -> List[str]:
+        """Sinh cảnh báo y sinh mềm (không chặn hoặc thay đổi công thức tính)."""
+        notes: List[str] = []
+        goal_val = (
+            fitness_goal.value
+            if hasattr(fitness_goal, "value")
+            else str(fitness_goal or "")
+        ).strip().lower()
+
+        if bmi is not None and float(bmi) < 18.5 and goal_val == "fat_loss":
+            notes.append(
+                f"Chỉ số BMI của bạn đang ở mức thiếu cân ({bmi}). Giảm mỡ thâm hụt calo không được khuyến khích; hãy cân nhắc chuyển sang Duy trì vóc dáng hoặc Tăng cơ."
+            )
+
+        if age is not None and int(age) < 18:
+            notes.append(
+                f"Bạn đang dưới 18 tuổi ({age} tuổi) — cơ thể vẫn đang phát triển nên cần ưu tiên dinh dưỡng cân bằng và tập đúng kỹ thuật, tránh ép cân quá mức."
+            )
+
+        if (
+            bmi is not None
+            and float(bmi) >= 30.0
+            and ibw_kg
+            and protein_g
+            and float(protein_g) > round(float(ibw_kg) * 2.2)
+        ):
+            notes.append(
+                f"Mức đạm mục tiêu ({round(float(protein_g))}g/ngày) khá cao so với cân nặng lý tưởng ({ibw_kg} kg). Hãy đảm bảo uống đủ nước và chia đều lượng đạm trong ngày."
+            )
+
+        return notes
+
+    @classmethod
     def validate_and_construct(cls, raw: OnboardingRequest) -> Dict[str, Any]:
         warnings: List[str] = []
 
@@ -76,6 +116,16 @@ class InputValidator:
         protein_g = round((target_calorie_kcal * p_pct) / 4.0)
         carb_g = round((target_calorie_kcal * c_pct) / 4.0)
         fat_g = round((target_calorie_kcal * f_pct) / 9.0)
+
+        warnings.extend(
+            cls.compute_clinical_warnings(
+                age=age,
+                bmi=bmi,
+                ibw_kg=ibw_kg,
+                fitness_goal=raw.fitness_goal,
+                protein_g=protein_g,
+            )
+        )
 
         banned_tags: List[str] = []
         for cond in raw.medical_conditions:

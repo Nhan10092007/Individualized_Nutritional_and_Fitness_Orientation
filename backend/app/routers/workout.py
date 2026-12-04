@@ -59,39 +59,71 @@ def _compute_intensity_warning(
     return None
 
 
-def _enrich_schedule_intensity(
+def _enrich_schedule_for_user(
     schedule: Any,
+    current_user: User,
     db: Session,
 ) -> Any:
-    """Backfill intensity_level from Exercise table for legacy saved plans."""
+    """
+    Backfill intensity_level and dynamically recompute intensity_warning & medical_warning
+    against current user profile (fitness_level & medical_conditions).
+    """
     if not isinstance(schedule, list) or not schedule:
         return schedule
 
-    missing_ids = set()
+    ex_ids = set()
     for session in schedule:
         for ex in session.get("exercises", []):
-            if not ex.get("intensity_level") and ex.get("exercise_id") is not None:
+            if ex.get("exercise_id") is not None:
                 try:
-                    missing_ids.add(int(ex["exercise_id"]))
+                    ex_ids.add(int(ex["exercise_id"]))
                 except (TypeError, ValueError):
                     pass
 
-    if not missing_ids:
-        return schedule
+    ex_meta_map: Dict[str, Dict[str, Any]] = {}
+    if ex_ids:
+        rows = (
+            db.query(
+                Exercise.id,
+                Exercise.intensity_level,
+                Exercise.banned_for,
+                Exercise.clinical_reasons,
+            )
+            .filter(Exercise.id.in_(ex_ids))
+            .all()
+        )
+        for row in rows:
+            ex_meta_map[str(row.id)] = {
+                "intensity_level": row.intensity_level or "Moderate",
+                "banned_for": row.banned_for or [],
+                "clinical_reasons": row.clinical_reasons or "",
+            }
 
-    intensity_map = {
-        str(row.id): (row.intensity_level or "Moderate")
-        for row in db.query(Exercise.id, Exercise.intensity_level)
-        .filter(Exercise.id.in_(missing_ids))
-        .all()
-    }
+    conditions = list(current_user.medical_conditions or [])
+    fitness_level = current_user.fitness_level or "beginner"
 
     enriched = deepcopy(schedule)
     for session in enriched:
         for ex in session.get("exercises", []):
+            ex_id = str(ex.get("exercise_id", ""))
+            meta = ex_meta_map.get(ex_id)
             if not ex.get("intensity_level"):
-                ex_id = str(ex.get("exercise_id", ""))
-                ex["intensity_level"] = intensity_map.get(ex_id, "Moderate")
+                ex["intensity_level"] = meta["intensity_level"] if meta else "Moderate"
+
+            if ex.get("is_swapped"):
+                ex["intensity_warning"] = _compute_intensity_warning(
+                    fitness_level, ex.get("intensity_level")
+                )
+
+            if meta and not is_exercise_safe({"banned_for": meta["banned_for"]}, conditions):
+                ex["medical_warning"] = {
+                    "type": "medical",
+                    "label": "Không phù hợp bệnh nền",
+                    "message": meta["clinical_reasons"]
+                    or "Bài tập này không an toàn với bệnh lý nền trong hồ sơ hiện tại. Hãy đổi bài hoặc sinh lại lịch tập.",
+                }
+            else:
+                ex["medical_warning"] = None
     return enriched
 
 
@@ -103,7 +135,10 @@ def generate_workout_plan(
 ) -> Dict[str, Any]:
 
     # 1. Onboarding check thong tin nguoi dung
-    available_days = current_user.available_days or ["Mon", "Wed", "Fri"]
+    raw_days = current_user.available_days or ["Mon", "Wed", "Fri"]
+    available_days = list(
+        dict.fromkeys(str(d).strip() for d in raw_days if d is not None and str(d).strip())
+    )
     duration_mins = current_user.session_duration_mins or 45
     goal = current_user.fitness_goal or "general_fitness"
     level = current_user.fitness_level or "beginner"
@@ -114,6 +149,11 @@ def generate_workout_plan(
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Số ngày tập không hợp lệ ({len(available_days)} ngày). Hệ thống chỉ hỗ trợ 3 ngày (Full Body), 4 ngày (Upper/Lower) hoặc 6 ngày (Push/Pull/Legs).",
+        )
+    if duration_mins < 15:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Thời lượng mỗi buổi tập phải từ 15 phút trở lên.",
         )
 
     # 2. Truy van ex tu db
@@ -209,7 +249,7 @@ def get_user_workout_plan(
             "workout_plan": None,
         }
 
-    weekly_schedule = _enrich_schedule_intensity(plan.schedule_json or [], db)
+    weekly_schedule = _enrich_schedule_for_user(plan.schedule_json or [], current_user, db)
 
     return {
         "has_plan": True,
@@ -282,6 +322,12 @@ def swap_workout_exercise(
         )
 
     new_id_str = str(new_ex.id)
+    if str(old_entry.get("exercise_id")) == new_id_str:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Bài tập mới phải khác bài tập hiện tại.",
+        )
+
     for idx, item in enumerate(exercises_in_session):
         if idx != payload.exercise_index and str(item.get("exercise_id")) == new_id_str:
             raise HTTPException(
@@ -300,6 +346,7 @@ def swap_workout_exercise(
         "intensity_level": new_intensity,
         "is_swapped": True,
         "intensity_warning": warning,
+        "medical_warning": None,
     }
     exercises_in_session[payload.exercise_index] = updated_entry
     target_session["exercises"] = exercises_in_session
@@ -309,13 +356,15 @@ def swap_workout_exercise(
     db.commit()
     db.refresh(plan)
 
+    enriched_schedule = _enrich_schedule_for_user(schedule, current_user, db)
+
     return {
         "status": "success",
         "message": "Đã thay đổi bài tập thành công!",
         "swapped_exercise": updated_entry,
         "workout_plan": {
             "split_type": plan.split_type,
-            "total_sessions": len(schedule),
-            "weekly_schedule": schedule,
+            "total_sessions": len(enriched_schedule),
+            "weekly_schedule": enriched_schedule,
         },
     }

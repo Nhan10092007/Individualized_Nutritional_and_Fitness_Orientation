@@ -28,7 +28,7 @@ const FEATURE_CARDS = [
     title: "Lịch tập luyện",
     description:
       "Tự động chia lịch Full Body, Upper/Lower hoặc Push/Pull/Legs theo lịch rảnh và lọc bỏ bài tập rủi ro theo bệnh nền.",
-    image: null,
+    image: "/workout_plan.png",
     to: "/workout",
     cta: "Mở Lịch tập",
   },
@@ -37,7 +37,7 @@ const FEATURE_CARDS = [
     title: "Kho bài tập",
     description:
       "Tra cứu nhanh theo tên, nhóm cơ chính, cường độ vận động kèm hướng dẫn kỹ thuật và lưu ý y khoa chi tiết.",
-    image: null,
+    image: "/exercise_library.png",
     to: "/exercises",
     cta: "Khám phá Kho bài tập",
   },
@@ -46,7 +46,7 @@ const FEATURE_CARDS = [
     title: "Thực đơn dinh dưỡng",
     description:
       "Phân bổ 3 bữa Sáng · Trưa · Tối cho cả tuần theo đúng mức Calo/Macro mục tiêu và ngân sách ăn uống hằng ngày.",
-    image: null,
+    image: "/meal_plan.png",
     to: "/nutrition",
     cta: "Xem Thực đơn",
   },
@@ -55,7 +55,7 @@ const FEATURE_CARDS = [
     title: "Theo dõi tiến độ",
     description:
       "Ghi nhận mức tạ, số hiệp, số lần lặp theo từng ngày và trực quan hóa biểu đồ tăng tiến sức mạnh theo thời gian.",
-    image: null,
+    image: "/progress.png",
     to: "/progress",
     cta: "Mở Tiến độ",
   },
@@ -64,7 +64,7 @@ const FEATURE_CARDS = [
     title: "Hồ sơ cá nhân",
     description:
       "Quản lý chỉ số sinh trắc, IBW, BMI, BMR, TDEE, mục tiêu năng lượng và cập nhật lịch rảnh hay ngân sách tức thì.",
-    image: null,
+    image: "/profile.png",
     to: "/profile",
     cta: "Quản lý Hồ sơ",
   },
@@ -358,7 +358,7 @@ export default function DashboardPage() {
       : 0;
   const remainingSessions = Math.max(0, plannedSessions - completedSessions);
 
-  return (
+  const dashboardContent = (
     <div className="dash-bento-page">
       {/* Compact Welcome Strip */}
       <section className="dash-welcome-strip">
@@ -753,6 +753,7 @@ export default function DashboardPage() {
                       src={feature.image}
                       alt={feature.title}
                       className="bento-feature-img"
+                      loading="lazy"
                     />
                   ) : (
                     <div
@@ -786,4 +787,6 @@ export default function DashboardPage() {
       </section>
     </div>
   );
+
+  return dashboardContent;
 }

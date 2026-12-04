@@ -326,7 +326,8 @@ export default function NutritionPage() {
                             type="button"
                             className="workout-swap-btn"
                             aria-label={`Đổi thực phẩm ${item.name}`}
-                            onClick={() =>
+                            onClick={() => {
+                              setError("");
                               setSwapTarget({
                                 dayOfWeek: dayPlan.day_of_week,
                                 dayLabel:
@@ -335,8 +336,8 @@ export default function NutritionPage() {
                                 mealType: meal.meal_name,
                                 currentDayCost: Number(dayPlan.daily_total_cost || 0),
                                 item,
-                              })
-                            }
+                              });
+                            }}
                           >
                             <ArrowLeftRight size={14} aria-hidden="true" />
                             <span>Đổi món</span>
@@ -569,9 +570,13 @@ export default function NutritionPage() {
           dailyBudget={dailyBudget}
           currentDayCost={swapTarget.currentDayCost}
           swapping={swapping}
+          swapError={error}
           onSelectCandidate={handleConfirmSwap}
           onClose={() => {
-            if (!swapping) setSwapTarget(null);
+            if (!swapping) {
+              setError("");
+              setSwapTarget(null);
+            }
           }}
         />
       )}
