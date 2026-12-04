@@ -151,8 +151,6 @@ def _build_user_metrics_snapshot(user: User) -> Optional[Dict[str, Any]]:
 
 
 def _sync_user_metrics_from_latest_weight(db: Session, current_user: User) -> bool:
-    if not current_user.is_onboarded:
-        return False
     latest_row = (
         db.query(WorkoutSessionLog.body_weight_kg)
         .filter(
@@ -164,10 +162,18 @@ def _sync_user_metrics_from_latest_weight(db: Session, current_user: User) -> bo
     )
     if not latest_row or latest_row[0] is None:
         return False
-    if recalculate_user_energy_targets(current_user, float(latest_row[0])):
+
+    latest_weight = round(float(latest_row[0]), 1)
+    if latest_weight > 0:
+        current_user.weight_kg = latest_weight
+        if current_user.height_cm and current_user.height_cm > 0:
+            height_m = float(current_user.height_cm) / 100.0
+            current_user.bmi = round(latest_weight / (height_m * height_m), 1)
+
+    if recalculate_user_energy_targets(current_user, latest_weight):
         rescale_meal_plan_for_user(db, current_user)
         return True
-    return False
+    return latest_weight > 0
 
 
 def _get_previous_body_weight(

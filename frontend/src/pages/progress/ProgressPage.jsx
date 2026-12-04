@@ -658,7 +658,7 @@ export default function ProgressPage() {
         fetchLoggedExercises(),
         fetchWeeklySummary(anchorDateStr),
         fetchWeightStats(),
-        parsedBodyWeight !== null ? refreshProfile() : Promise.resolve(),
+        shouldRefreshProfile ? refreshProfile() : Promise.resolve(),
       ]);
       setModalRefreshKey((k) => k + 1);
       if (updated?.is_saved && updated?.session_summary) {
