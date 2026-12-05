@@ -1,4 +1,5 @@
 import axios from "axios";
+import { clearAllCache } from "./apiCache";
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || "";
 
@@ -28,6 +29,7 @@ api.interceptors.response.use(
     if (error.response?.status === 401) {
       const currentPath = window.location.pathname;
       if (currentPath !== "/login" && currentPath !== "/register") {
+        clearAllCache();
         localStorage.removeItem("access_token");
         window.location.href = "/login";
       }

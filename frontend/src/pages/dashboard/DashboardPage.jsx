@@ -18,6 +18,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { MUSCLE_LABELS } from "../../constants/exerciseLabels";
 import { useAuth } from "../../context/useAuth";
+import { exerciseService } from "../../services/exerciseService";
 import { nutritionService } from "../../services/nutritionService";
 import { progressService } from "../../services/progressService";
 import { workoutService } from "../../services/workoutService";
@@ -192,14 +193,39 @@ export default function DashboardPage() {
   const { user } = useAuth();
 
   const [now] = useState(() => new Date());
+  const todayStr = useMemo(() => toIsoDateStr(now), [now]);
   const todayIso = useMemo(() => getIsoWeekday(now), [now]);
   const weekRange = useMemo(() => getCurrentWeekRange(now), [now]);
 
-  const [workoutData, setWorkoutData] = useState(null);
-  const [mealData, setMealData] = useState(null);
-  const [weeklySummary, setWeeklySummary] = useState(null);
-  const [weeklyCalendarDays, setWeeklyCalendarDays] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const initialWorkoutCache = workoutService.peekWorkoutPlan();
+  const initialMealCache = nutritionService.peekMealPlan();
+  const initialWeeklyCache = progressService.peekWeeklySummary(todayStr);
+  const initialCalendarCache = progressService.peekCalendar(
+    weekRange.startStr,
+    weekRange.endStr
+  );
+  const hasInitialCache = Boolean(
+    initialWorkoutCache !== undefined &&
+      initialWeeklyCache !== undefined &&
+      initialCalendarCache !== undefined
+  );
+
+  const [workoutData, setWorkoutData] = useState(() =>
+    initialWorkoutCache?.has_plan ? initialWorkoutCache.workout_plan || null : null
+  );
+  const [mealData, setMealData] = useState(() =>
+    Array.isArray(initialMealCache?.weekly_plan) &&
+    initialMealCache.weekly_plan.length > 0
+      ? initialMealCache
+      : null
+  );
+  const [weeklySummary, setWeeklySummary] = useState(
+    () => initialWeeklyCache ?? null
+  );
+  const [weeklyCalendarDays, setWeeklyCalendarDays] = useState(() =>
+    Array.isArray(initialCalendarCache?.days) ? initialCalendarCache.days : []
+  );
+  const [loading, setLoading] = useState(!hasInitialCache);
   const [workoutListAtBottom, setWorkoutListAtBottom] = useState(false);
 
   function handleWorkoutListScroll(e) {
@@ -216,7 +242,7 @@ export default function DashboardPage() {
         await Promise.allSettled([
           workoutService.getWorkoutPlan(),
           nutritionService.getMealPlan(),
-          progressService.getWeeklySummary(),
+          progressService.getWeeklySummary(todayStr),
           progressService.getCalendar(weekRange.startStr, weekRange.endStr),
         ]);
 
@@ -254,13 +280,20 @@ export default function DashboardPage() {
       }
 
       setLoading(false);
+
+      // Nạp ngầm dữ liệu các tab phụ (Kho bài tập & Tiến độ) để chuyển trang tức thì
+      Promise.allSettled([
+        exerciseService.getExercises(),
+        progressService.getWeightStats(),
+        progressService.getLoggedExercises(),
+      ]).catch(() => {});
     }
 
     loadDashboard();
     return () => {
       active = false;
     };
-  }, [weekRange.endStr, weekRange.startStr]);
+  }, [todayStr, weekRange.endStr, weekRange.startStr]);
 
   const bio = user?.biometrics || {};
   const targets = user?.plan_targets || {};

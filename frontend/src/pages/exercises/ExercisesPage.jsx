@@ -56,31 +56,46 @@ export default function ExercisesPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedId = searchParams.get("id");
 
-  const [exercises, setExercises] = useState([]);
-  const [muscles, setMuscles] = useState([]);
+  const initialExercisesCache = exerciseService.peekExercises({});
+
+  const [exercises, setExercises] = useState(() =>
+    Array.isArray(initialExercisesCache?.exercises)
+      ? initialExercisesCache.exercises
+      : []
+  );
+  const [muscles, setMuscles] = useState(() =>
+    Array.isArray(initialExercisesCache?.muscles)
+      ? initialExercisesCache.muscles
+      : []
+  );
 
   const [searchText, setSearchText] = useState("");
   const [selectedMuscle, setSelectedMuscle] = useState("ALL");
   const [selectedIntensity, setSelectedIntensity] = useState("ALL");
   const [safeOnly, setSafeOnly] = useState(false);
 
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(
+    () => initialExercisesCache === undefined
+  );
   const [error, setError] = useState("");
 
   useEffect(() => {
     let isMounted = true;
+    const params = {
+      q: searchText.trim() || undefined,
+      target_muscle: selectedMuscle !== "ALL" ? selectedMuscle : undefined,
+      intensity_level:
+        selectedIntensity !== "ALL" ? selectedIntensity : undefined,
+      safe_only: safeOnly,
+    };
 
     async function fetchExercises() {
-      setLoading(true);
+      if (exerciseService.peekExercises(params) === undefined) {
+        setLoading(true);
+      }
       setError("");
       try {
-        const data = await exerciseService.getExercises({
-          q: searchText.trim() || undefined,
-          target_muscle: selectedMuscle !== "ALL" ? selectedMuscle : undefined,
-          intensity_level:
-            selectedIntensity !== "ALL" ? selectedIntensity : undefined,
-          safe_only: safeOnly,
-        });
+        const data = await exerciseService.getExercises(params);
         if (!isMounted) return;
 
         const list = Array.isArray(data?.exercises) ? data.exercises : [];
