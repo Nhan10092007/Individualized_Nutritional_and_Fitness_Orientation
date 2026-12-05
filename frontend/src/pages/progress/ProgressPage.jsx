@@ -169,13 +169,42 @@ export default function ProgressPage() {
   const [selectedDate, setSelectedDate] = useState(todayStr);
   const [calendarExpanded, setCalendarExpanded] = useState(false);
   const [viewAnchorDate, setViewAnchorDate] = useState(() => parseYMD(todayStr));
-  const [minMonthStart, setMinMonthStart] = useState(() =>
-    getInitialMinMonthStart(user?.created_at)
+
+  const initialWeekStart = useMemo(
+    () => toYMD(getMondayOfWeek(parseYMD(todayStr))),
+    [todayStr]
+  );
+  const initialWeekEnd = useMemo(
+    () => toYMD(addDays(getMondayOfWeek(parseYMD(todayStr)), 6)),
+    [todayStr]
+  );
+  const initialCalendarCache = progressService.peekCalendar(
+    initialWeekStart,
+    initialWeekEnd
+  );
+  const initialWeeklyCache = progressService.peekWeeklySummary(todayStr);
+  const initialWeightCache = progressService.peekWeightStats();
+  const initialLoggedCache = progressService.peekLoggedExercises();
+
+  const [minMonthStart, setMinMonthStart] = useState(
+    () =>
+      initialCalendarCache?.min_month_start ||
+      getInitialMinMonthStart(user?.created_at)
   );
 
-  const [calendarDaysMap, setCalendarDaysMap] = useState({});
-  const [weeklySummary, setWeeklySummary] = useState(null);
-  const [weightStats, setWeightStats] = useState(null);
+  const [calendarDaysMap, setCalendarDaysMap] = useState(() => {
+    const map = {};
+    for (const item of initialCalendarCache?.days || []) {
+      map[item.logged_date] = item;
+    }
+    return map;
+  });
+  const [weeklySummary, setWeeklySummary] = useState(
+    () => initialWeeklyCache ?? null
+  );
+  const [weightStats, setWeightStats] = useState(
+    () => initialWeightCache ?? null
+  );
   const [dayModalOpen, setDayModalOpen] = useState(false);
   const [dayData, setDayData] = useState(null);
   const [bodyWeightInput, setBodyWeightInput] = useState("");
@@ -183,7 +212,14 @@ export default function ProgressPage() {
   const [dayLoading, setDayLoading] = useState(false);
   const [saving, setSaving] = useState(false);
 
-  const [loggedSessionsCount, setLoggedSessionsCount] = useState(0);
+  const [loggedSessionsCount, setLoggedSessionsCount] = useState(() =>
+    Number(
+      initialLoggedCache?.total_days ??
+        (Array.isArray(initialLoggedCache?.sessions_by_date)
+          ? initialLoggedCache.sessions_by_date.length
+          : 0)
+    )
+  );
 
   const [error, setError] = useState("");
   const [toastMsg, setToastMsg] = useState("");
@@ -385,7 +421,10 @@ export default function ProgressPage() {
     let isMounted = true;
 
     async function runDayLoad() {
-      setDayLoading(true);
+      const cachedDay = progressService.peekDayProgress(selectedDate, null);
+      if (cachedDay === undefined) {
+        setDayLoading(true);
+      }
       setError("");
       try {
         const data = await progressService.getDayProgress(selectedDate, null);

@@ -1,17 +1,44 @@
 import api from "./api";
+import {
+  fetchWithCache,
+  getCached,
+  invalidateCache,
+  setCached,
+} from "./apiCache";
+
+const MEAL_PLAN_KEY = "nutrition:plan";
 
 export const nutritionService = {
-  async getMealPlan() {
-    const response = await api.get("/api/nutrition/plan");
-    return response.data;
+  peekMealPlan() {
+    return getCached(MEAL_PLAN_KEY);
+  },
+
+  async getMealPlan({ force = false } = {}) {
+    return fetchWithCache(
+      MEAL_PLAN_KEY,
+      async () => {
+        const response = await api.get("/api/nutrition/plan");
+        return response.data;
+      },
+      { force }
+    );
   },
 
   async generateMealPlan(days = 7) {
     const response = await api.post("/api/nutrition/generate", { days });
-    return response.data;
+    const data = response.data;
+    if (data?.weekly_plan?.length) {
+      setCached(MEAL_PLAN_KEY, data);
+    } else {
+      invalidateCache(MEAL_PLAN_KEY);
+    }
+    return data;
   },
 
-  async getSwapFoodOptions({ dayOfWeek, mealType, foodId, limit = 5 }, { signal } = {}) {
+  async getSwapFoodOptions(
+    { dayOfWeek, mealType, foodId, limit = 5 },
+    { signal } = {}
+  ) {
     const response = await api.get("/api/nutrition/plan/swap-options", {
       params: {
         day_of_week: dayOfWeek,
@@ -31,6 +58,12 @@ export const nutritionService = {
       old_food_id,
       new_food_id,
     });
-    return response.data;
+    const data = response.data;
+    if (data?.weekly_plan?.length) {
+      setCached(MEAL_PLAN_KEY, data);
+    } else {
+      invalidateCache(MEAL_PLAN_KEY);
+    }
+    return data;
   },
 };

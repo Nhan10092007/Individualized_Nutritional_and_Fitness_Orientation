@@ -168,14 +168,20 @@ function WorkoutLoadingSkeleton() {
 
 export default function WorkoutPage() {
   const { user } = useAuth();
+  const initialCache = workoutService.peekWorkoutPlan();
+  const initialPlan = initialCache?.workout_plan || null;
 
-  const [plan, setPlan] = useState(null);
-  const [hasPlan, setHasPlan] = useState(false);
-  const [createdAt, setCreatedAt] = useState(null);
+  const [plan, setPlan] = useState(() => initialPlan);
+  const [hasPlan, setHasPlan] = useState(() =>
+    Boolean(initialCache?.has_plan && initialPlan)
+  );
+  const [createdAt, setCreatedAt] = useState(
+    () => initialCache?.created_at || null
+  );
   const [selectedSessionIdx, setSelectedSessionIdx] = useState(0);
   const [exitingSessionIdx, setExitingSessionIdx] = useState(null);
 
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => initialCache === undefined);
   const [generating, setGenerating] = useState(false);
   const [confirmGenerateOpen, setConfirmGenerateOpen] = useState(false);
   const [isBubbleAnimating, setIsBubbleAnimating] = useState(false);
@@ -230,8 +236,11 @@ export default function WorkoutPage() {
     setModalOpen(true);
     setModalError("");
 
-    const cached = exerciseCacheRef.current[exerciseId];
+    const cached =
+      exerciseCacheRef.current[exerciseId] ||
+      exerciseService.peekExerciseById(exerciseId);
     if (cached) {
+      exerciseCacheRef.current[exerciseId] = cached;
       setModalExercise(cached);
       setModalLoading(false);
       return;
@@ -321,7 +330,9 @@ export default function WorkoutPage() {
     let isMounted = true;
 
     async function fetchPlan() {
-      setLoading(true);
+      if (workoutService.peekWorkoutPlan() === undefined) {
+        setLoading(true);
+      }
       setError("");
       try {
         const data = await workoutService.getWorkoutPlan();
@@ -331,7 +342,9 @@ export default function WorkoutPage() {
         setPlan(loadedPlan);
         setCreatedAt(data?.created_at || null);
         if (loadedPlan?.weekly_schedule?.length) {
-          setSelectedSessionIdx(0);
+          setSelectedSessionIdx((prev) =>
+            prev >= 0 && prev < loadedPlan.weekly_schedule.length ? prev : 0
+          );
         }
       } catch (err) {
         if (isMounted) {
