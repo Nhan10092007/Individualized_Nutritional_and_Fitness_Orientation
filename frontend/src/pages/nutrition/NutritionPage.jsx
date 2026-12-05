@@ -40,13 +40,16 @@ function getDailyMacros(dayPlan) {
 
 export default function NutritionPage() {
   const { user } = useAuth();
+  const initialMealCache = nutritionService.peekMealPlan();
 
-  const [plan, setPlan] = useState(null);
-  const [hasPlan, setHasPlan] = useState(false);
+  const [plan, setPlan] = useState(() => initialMealCache || null);
+  const [hasPlan, setHasPlan] = useState(() =>
+    Boolean(initialMealCache?.weekly_plan?.length)
+  );
   const [selectedDay, setSelectedDay] = useState("ALL");
   const [exitingDay, setExitingDay] = useState(null);
 
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => initialMealCache === undefined);
   const [generating, setGenerating] = useState(false);
   const [confirmGenerateOpen, setConfirmGenerateOpen] = useState(false);
   const [swapTarget, setSwapTarget] = useState(null);
@@ -73,7 +76,9 @@ export default function NutritionPage() {
     let isMounted = true;
 
     async function fetchPlan() {
-      setLoading(true);
+      if (nutritionService.peekMealPlan() === undefined) {
+        setLoading(true);
+      }
       setError("");
       try {
         const data = await nutritionService.getMealPlan();

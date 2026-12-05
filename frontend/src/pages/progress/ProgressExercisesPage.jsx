@@ -35,9 +35,16 @@ function formatNumber(val) {
 
 export default function ProgressExercisesPage() {
   const { refreshProfile } = useAuth();
-  const [sessionsByDate, setSessionsByDate] = useState([]);
-  const [totalExercisesCount, setTotalExercisesCount] = useState(0);
-  const [loading, setLoading] = useState(true);
+  const initialLoggedCache = progressService.peekLoggedExercises();
+  const [sessionsByDate, setSessionsByDate] = useState(() =>
+    Array.isArray(initialLoggedCache?.sessions_by_date)
+      ? initialLoggedCache.sessions_by_date
+      : []
+  );
+  const [totalExercisesCount, setTotalExercisesCount] = useState(() =>
+    Number(initialLoggedCache?.total || 0)
+  );
+  const [loading, setLoading] = useState(() => initialLoggedCache === undefined);
   const [error, setError] = useState("");
   const [toastMsg, setToastMsg] = useState("");
 
