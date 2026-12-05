@@ -494,13 +494,22 @@ function ExerciseDetailModalInner({
                 )}
               </div>
 
-              {/* Khoảng trống để chèn video hướng dẫn kỹ thuật */}
-              <div className="ex-modal-video-slot">
+              {/* Video hướng dẫn kỹ thuật */}
+              <div
+                className={`ex-modal-video-slot${
+                  exercise.video_url && /\.(mp4|webm|ogg)(\?.*)?$/i.test(exercise.video_url)
+                    ? " has-video"
+                    : ""
+                }`}
+              >
                 {exercise.video_url ? (
                   /\.(mp4|webm|ogg)(\?.*)?$/i.test(exercise.video_url) ? (
                     <video
                       src={exercise.video_url}
                       controls
+                      loop
+                      playsInline
+                      preload="metadata"
                       className="exercises-media-video"
                     />
                   ) : (
