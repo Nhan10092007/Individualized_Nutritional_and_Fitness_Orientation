@@ -1,5 +1,4 @@
 import {
-  BookOpen,
   Calendar,
   History,
   PlayCircle,
@@ -8,6 +7,7 @@ import {
   X,
 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   Area,
   AreaChart,
@@ -27,9 +27,19 @@ import { progressService } from "../../services/progressService";
 const MODAL_TABS = [
   { key: "overview", label: "Tổng quan", icon: TrendingUp },
   { key: "history", label: "Lịch sử", icon: History },
-  { key: "instructions", label: "Hướng dẫn kỹ thuật", icon: BookOpen },
+  { key: "instructions", label: "Video & Hướng dẫn", icon: PlayCircle },
   { key: "medical", label: "Chống chỉ định y khoa", icon: ShieldAlert },
 ];
+
+function resolveInitialTab(initialTab, hideMedicalTab) {
+  const allowed = hideMedicalTab
+    ? MODAL_TABS.filter((tab) => tab.key !== "medical")
+    : MODAL_TABS;
+  if (allowed.some((tab) => tab.key === initialTab)) {
+    return initialTab;
+  }
+  return "overview";
+}
 
 function formatNumber(value) {
   const num = Number(value || 0);
@@ -43,9 +53,12 @@ function ExerciseDetailModalInner({
   error,
   refreshKey,
   hideMedicalTab,
+  initialTab = "overview",
   onClose,
 }) {
-  const [activeTab, setActiveTab] = useState("overview");
+  const [activeTab, setActiveTab] = useState(() =>
+    resolveInitialTab(initialTab, hideMedicalTab)
+  );
   const [progressData, setProgressData] = useState(null);
   const [progressLoading, setProgressLoading] = useState(false);
 
@@ -633,6 +646,7 @@ export default function ExerciseDetailModal({
   error = "",
   refreshKey = 0,
   hideMedicalTab = false,
+  initialTab = "overview",
   onClose,
 }) {
   useEffect(() => {
@@ -648,7 +662,7 @@ export default function ExerciseDetailModal({
 
   if (!isOpen) return null;
 
-  return (
+  const modalContent = (
     <div
       className="exercises-modal-backdrop"
       role="dialog"
@@ -659,14 +673,20 @@ export default function ExerciseDetailModal({
       }}
     >
       <ExerciseDetailModalInner
-        key={`${exercise?.id || "empty"}-${refreshKey}`}
+        key={`${exercise?.id || "empty"}-${refreshKey}-${initialTab}`}
         exercise={exercise}
         loading={loading}
         error={error}
         refreshKey={refreshKey}
         hideMedicalTab={hideMedicalTab}
+        initialTab={initialTab}
         onClose={onClose}
       />
     </div>
   );
+
+  if (typeof document !== "undefined") {
+    return createPortal(modalContent, document.body);
+  }
+  return modalContent;
 }

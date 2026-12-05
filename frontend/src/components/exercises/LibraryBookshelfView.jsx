@@ -4,6 +4,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Flame,
+  PlayCircle,
   RotateCcw,
   Search,
   ShieldCheck,
@@ -56,6 +57,12 @@ function ExerciseBookCard({ ex, isSelected, onSelect, renderThumbnail }) {
           <span className="badge">
             {INTENSITY_LABELS[ex.intensity_level] || ex.intensity_level}
           </span>
+          {ex.video_url && (
+            <span className="badge exercise-video-badge">
+              <PlayCircle size={11} aria-hidden="true" />
+              <span>Video</span>
+            </span>
+          )}
         </div>
       </div>
     </button>

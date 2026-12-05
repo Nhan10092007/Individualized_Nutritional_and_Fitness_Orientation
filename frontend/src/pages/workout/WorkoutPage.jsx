@@ -10,6 +10,7 @@ import {
   Dumbbell,
   Layers,
   Loader2,
+  PlayCircle,
   RefreshCw,
   ShieldCheck,
   SlidersHorizontal,
@@ -37,7 +38,6 @@ const LEVEL_LABELS = {
 };
 
 const BUBBLE_ANIMATION_MS = 1650;
-const TAB_TRANSITION_MS = 300;
 
 function formatSessionName(sessionName, fallbackSplit) {
   const cleaned = String(sessionName || "")
@@ -179,7 +179,6 @@ export default function WorkoutPage() {
     () => initialCache?.created_at || null
   );
   const [selectedSessionIdx, setSelectedSessionIdx] = useState(0);
-  const [exitingSessionIdx, setExitingSessionIdx] = useState(null);
 
   const [loading, setLoading] = useState(() => initialCache === undefined);
   const [generating, setGenerating] = useState(false);
@@ -200,13 +199,11 @@ export default function WorkoutPage() {
   const exerciseCacheRef = useRef({});
   const activeExerciseReqRef = useRef(0);
   const bubbleTimerRef = useRef(null);
-  const tabTimerRef = useRef(null);
   const swapHighlightTimerRef = useRef(null);
 
   useEffect(() => {
     return () => {
       if (bubbleTimerRef.current) clearTimeout(bubbleTimerRef.current);
-      if (tabTimerRef.current) clearTimeout(tabTimerRef.current);
       if (swapHighlightTimerRef.current) clearTimeout(swapHighlightTimerRef.current);
     };
   }, []);
@@ -222,13 +219,7 @@ export default function WorkoutPage() {
 
   function handleSelectSessionCard(nextIdx) {
     if (nextIdx === selectedSessionIdx) return;
-    if (tabTimerRef.current) clearTimeout(tabTimerRef.current);
-    setExitingSessionIdx(selectedSessionIdx);
     setSelectedSessionIdx(nextIdx);
-    tabTimerRef.current = setTimeout(() => {
-      setExitingSessionIdx(null);
-      tabTimerRef.current = null;
-    }, TAB_TRANSITION_MS);
   }
 
   async function handleOpenExercise(exerciseId) {
@@ -386,7 +377,6 @@ export default function WorkoutPage() {
       setPlan(generatedPlan);
       setHasPlan(Boolean(generatedPlan));
       setCreatedAt(new Date().toISOString());
-      setExitingSessionIdx(null);
       if (generatedPlan?.weekly_schedule?.length) {
         setSelectedSessionIdx(0);
       }
@@ -424,10 +414,6 @@ export default function WorkoutPage() {
       ? selectedSessionIdx
       : 0;
   const selectedSession = weeklySchedule[safeSelectedIdx] || null;
-  const exitingSession =
-    exitingSessionIdx !== null
-      ? weeklySchedule[exitingSessionIdx] || null
-      : null;
   const isGenerateDisabled = generating || isBubbleAnimating || loading;
 
   const avgDuration =
@@ -558,13 +544,24 @@ export default function WorkoutPage() {
 
                     <th scope="row" className="workout-ex-name">
                       <div className="workout-ex-cell-wrap">
-                        <button
-                          type="button"
-                          className="workout-ex-link"
-                          onClick={() => handleOpenExercise(ex.exercise_id)}
-                        >
-                          {displayName}
-                        </button>
+                        <div className="workout-ex-title-row">
+                          <button
+                            type="button"
+                            className="workout-ex-link"
+                            onClick={() => handleOpenExercise(ex.exercise_id)}
+                          >
+                            {displayName}
+                          </button>
+                          <button
+                            type="button"
+                            className="exercise-video-btn"
+                            onClick={() => handleOpenExercise(ex.exercise_id)}
+                            aria-label={`Xem video hướng dẫn ${displayName}`}
+                          >
+                            <PlayCircle size={13} aria-hidden="true" />
+                            <span>Xem video</span>
+                          </button>
+                        </div>
                         {viSubname && (
                           <span className="workout-ex-subname">{viSubname}</span>
                         )}
@@ -995,33 +992,16 @@ export default function WorkoutPage() {
             </div>
           </section>
 
-          {/* Selected Session Detail with 0.3s tab transition */}
+          {/* Selected Session Detail with smooth fast fade */}
           <div className="tab-transition-stage">
-            {exitingSessionIdx !== null && exitingSession && (
-              <div
-                key={`workout-exit-${exitingSessionIdx}`}
-                className="tab-page-pane tab-page-exit"
-                aria-hidden="true"
-              >
-                {renderSessionDetailSection(
-                  exitingSessionIdx,
-                  exitingSession,
-                  false
-                )}
-              </div>
-            )}
             <div
               key={`workout-active-${safeSelectedIdx}`}
-              className={
-                exitingSessionIdx !== null
-                  ? "tab-page-pane tab-page-enter"
-                  : "tab-page-pane"
-              }
+              className="tab-page-pane tab-page-enter"
             >
               {renderSessionDetailSection(
                 safeSelectedIdx,
                 selectedSession,
-                generationKey > 0 && exitingSessionIdx === null
+                generationKey > 0
               )}
             </div>
           </div>
@@ -1033,6 +1013,7 @@ export default function WorkoutPage() {
         exercise={modalExercise}
         loading={modalLoading}
         error={modalError}
+        initialTab="instructions"
         onClose={handleCloseModal}
       />
 

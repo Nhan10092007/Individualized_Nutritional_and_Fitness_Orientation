@@ -24,12 +24,9 @@ export default function Navbar() {
   const location = useLocation();
 
   const [pillStyle, setPillStyle] = useState({ left: 0, width: 0, ready: false });
-  const [isMorphing, setIsMorphing] = useState(false);
 
   const trackRef = useRef(null);
   const itemRefs = useRef({});
-  const prevActivePathRef = useRef(null);
-  const morphTimerRef = useRef(null);
 
   const activeNavTo =
     NAV_ITEMS.find(
@@ -38,74 +35,56 @@ export default function Navbar() {
         location.pathname.startsWith(`${item.to}/`)
     )?.to || "/dashboard";
 
-  const measureActivePill = useCallback(
-    (animateMorph = false) => {
-      const trackEl = trackRef.current;
-      const activeEl = itemRefs.current[activeNavTo];
-      if (!trackEl || !activeEl || activeEl.offsetWidth === 0) {
-        setPillStyle((prev) => (prev.ready ? { ...prev, ready: false } : prev));
-        return;
-      }
+  const measureActivePill = useCallback(() => {
+    const trackEl = trackRef.current;
+    const activeEl = itemRefs.current[activeNavTo];
+    if (!trackEl || !activeEl || activeEl.offsetWidth === 0) {
+      setPillStyle((prev) => (prev.ready ? { ...prev, ready: false } : prev));
+      return;
+    }
 
-      const nextLeft = activeEl.offsetLeft;
-      const nextWidth = activeEl.offsetWidth;
+    const nextLeft = activeEl.offsetLeft;
+    const nextWidth = activeEl.offsetWidth;
 
-      setPillStyle({
-        left: nextLeft,
-        width: nextWidth,
-        ready: true,
+    setPillStyle({
+      left: nextLeft,
+      width: nextWidth,
+      ready: true,
+    });
+
+    if (typeof activeEl.scrollIntoView === "function") {
+      activeEl.scrollIntoView({
+        behavior: "smooth",
+        inline: "center",
+        block: "nearest",
       });
-
-      if (animateMorph) {
-        if (morphTimerRef.current) clearTimeout(morphTimerRef.current);
-        setIsMorphing(true);
-        morphTimerRef.current = setTimeout(() => {
-          setIsMorphing(false);
-          morphTimerRef.current = null;
-        }, 420);
-      }
-
-      if (typeof activeEl.scrollIntoView === "function") {
-        activeEl.scrollIntoView({
-          behavior: "smooth",
-          inline: "center",
-          block: "nearest",
-        });
-      }
-    },
-    [activeNavTo]
-  );
+    }
+  }, [activeNavTo]);
 
   useLayoutEffect(() => {
-    const isRouteChange =
-      prevActivePathRef.current !== null &&
-      prevActivePathRef.current !== activeNavTo;
-    prevActivePathRef.current = activeNavTo;
-
     const rafId = window.requestAnimationFrame(() => {
-      measureActivePill(isRouteChange);
+      measureActivePill();
     });
     return () => window.cancelAnimationFrame(rafId);
   }, [activeNavTo, measureActivePill]);
 
   useEffect(() => {
-    const handleResize = () => measureActivePill(false);
+    const handleResize = () => measureActivePill();
     window.addEventListener("resize", handleResize);
 
     let observer = null;
     if (typeof ResizeObserver !== "undefined" && trackRef.current) {
-      observer = new ResizeObserver(() => measureActivePill(false));
+      observer = new ResizeObserver(() => measureActivePill());
       observer.observe(trackRef.current);
     }
 
     if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(() => measureActivePill(false));
+      document.fonts.ready.then(() => measureActivePill());
     }
 
     return () => {
       window.removeEventListener("resize", handleResize);
       if (observer) observer.disconnect();
-      if (morphTimerRef.current) clearTimeout(morphTimerRef.current);
     };
   }, [measureActivePill]);
 
@@ -123,9 +102,7 @@ export default function Navbar() {
         <nav className="glass-nav-dock" aria-label="Điều hướng chính">
           <div className="glass-nav-track" ref={trackRef}>
             <span
-              className={`glass-nav-pill${pillStyle.ready ? " is-ready" : ""}${
-                isMorphing ? " is-morphing" : ""
-              }`}
+              className={`glass-nav-pill${pillStyle.ready ? " is-ready" : ""}`}
               style={{
                 transform: `translate3d(${pillStyle.left}px, 0, 0)`,
                 width: `${pillStyle.width}px`,
