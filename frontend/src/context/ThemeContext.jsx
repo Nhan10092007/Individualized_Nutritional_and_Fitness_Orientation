@@ -198,7 +198,7 @@ export function ThemeProvider({ children }) {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved != null) {
         const parsed = Number(saved);
-        if (!Number.isNaN(parsed)) return Math.max(0, Math.min(100, Math.round(parsed)));
+        if (!Number.isNaN(parsed)) return parsed >= 45 ? 100 : 0;
       }
     } catch {
       // ignore storage errors
@@ -276,8 +276,16 @@ export function ThemeProvider({ children }) {
   }, [uiMode]);
 
   const setDarkness = useCallback((value) => {
-    const next = Math.max(0, Math.min(100, Math.round(Number(value) || 0)));
+    const next = Number(value) >= 45 ? 100 : 0;
     setDarknessState(next);
+  }, []);
+
+  const setIsDark = useCallback((nextDark) => {
+    setDarknessState(nextDark ? 100 : 0);
+  }, []);
+
+  const toggleTheme = useCallback(() => {
+    setDarknessState((prev) => (prev >= 45 ? 0 : 100));
   }, []);
 
   const setUiMode = useCallback((nextMode) => {
@@ -299,6 +307,8 @@ export function ThemeProvider({ children }) {
       darkness,
       isDark: !isMap3D && darkness >= 45,
       setDarkness,
+      setIsDark,
+      toggleTheme,
       uiMode,
       isMap3D,
       setUiMode,
@@ -306,7 +316,17 @@ export function ThemeProvider({ children }) {
       setMapOverviewOpen,
       openMapOverview,
     }),
-    [darkness, isMap3D, setDarkness, uiMode, setUiMode, mapOverviewOpen, openMapOverview]
+    [
+      darkness,
+      isMap3D,
+      setDarkness,
+      setIsDark,
+      toggleTheme,
+      uiMode,
+      setUiMode,
+      mapOverviewOpen,
+      openMapOverview,
+    ]
   );
 
   return (

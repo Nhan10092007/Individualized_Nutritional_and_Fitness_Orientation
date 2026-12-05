@@ -1,4 +1,4 @@
-import { ChevronDown, Flame, RotateCcw, Search, ShieldCheck, X } from "lucide-react";
+import { ChevronDown, Flame, PlayCircle, RotateCcw, Search, ShieldCheck, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import ExerciseDetailModal from "../../components/exercises/ExerciseDetailModal";
@@ -171,6 +171,7 @@ export default function ExercisesPage() {
         <ExerciseDetailModal
           isOpen={Boolean(selectedExercise)}
           exercise={selectedExercise}
+          initialTab="instructions"
           onClose={handleCloseDetail}
         />
       </>
@@ -346,6 +347,12 @@ export default function ExercisesPage() {
                       {INTENSITY_LABELS[ex.intensity_level] ||
                         ex.intensity_level}
                     </span>
+                    {ex.video_url && (
+                      <span className="badge exercise-video-badge">
+                        <PlayCircle size={12} aria-hidden="true" />
+                        <span>Xem video</span>
+                      </span>
+                    )}
                   </div>
                 </button>
               );
@@ -358,6 +365,7 @@ export default function ExercisesPage() {
       <ExerciseDetailModal
         isOpen={Boolean(selectedExercise)}
         exercise={selectedExercise}
+        initialTab="instructions"
         onClose={handleCloseDetail}
       />
     </div>

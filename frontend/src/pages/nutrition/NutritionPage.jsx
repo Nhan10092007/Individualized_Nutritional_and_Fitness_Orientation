@@ -18,7 +18,6 @@ const DAY_NAMES = {
 };
 
 const BUBBLE_ANIMATION_MS = 1650;
-const TAB_TRANSITION_MS = 300;
 
 function formatVnd(amount) {
   return `${Math.round(Number(amount || 0)).toLocaleString("vi-VN")} đ`;
@@ -47,7 +46,6 @@ export default function NutritionPage() {
     Boolean(initialMealCache?.weekly_plan?.length)
   );
   const [selectedDay, setSelectedDay] = useState("ALL");
-  const [exitingDay, setExitingDay] = useState(null);
 
   const [loading, setLoading] = useState(() => initialMealCache === undefined);
   const [generating, setGenerating] = useState(false);
@@ -61,13 +59,11 @@ export default function NutritionPage() {
   const [successMsg, setSuccessMsg] = useState("");
 
   const bubbleTimerRef = useRef(null);
-  const tabTimerRef = useRef(null);
   const swapHighlightTimerRef = useRef(null);
 
   useEffect(() => {
     return () => {
       if (bubbleTimerRef.current) clearTimeout(bubbleTimerRef.current);
-      if (tabTimerRef.current) clearTimeout(tabTimerRef.current);
       if (swapHighlightTimerRef.current) clearTimeout(swapHighlightTimerRef.current);
     };
   }, []);
@@ -110,13 +106,7 @@ export default function NutritionPage() {
 
   function handleSelectDayTab(nextDay) {
     if (String(nextDay) === String(selectedDay)) return;
-    if (tabTimerRef.current) clearTimeout(tabTimerRef.current);
-    setExitingDay(selectedDay);
     setSelectedDay(nextDay);
-    tabTimerRef.current = setTimeout(() => {
-      setExitingDay(null);
-      tabTimerRef.current = null;
-    }, TAB_TRANSITION_MS);
   }
 
   async function handleConfirmSwap(candidate) {
@@ -167,7 +157,6 @@ export default function NutritionPage() {
       const data = await nutritionService.generateMealPlan(7);
       setPlan(data || null);
       setHasPlan(Boolean(data?.weekly_plan?.length));
-      setExitingDay(null);
       setSelectedDay("ALL");
       setGenerationKey((prev) => prev + 1);
       setIsBubbleAnimating(true);
@@ -205,7 +194,6 @@ export default function NutritionPage() {
   }
 
   const visibleDays = getDaysForFilter(selectedDay);
-  const exitingDays = exitingDay !== null ? getDaysForFilter(exitingDay) : [];
 
   const budgetRemaining = Number(plan?.budget_remaining_vnd || 0);
   const extraBudgetNeeded = Number(plan?.extra_budget_needed_vnd || 0);
@@ -556,29 +544,13 @@ export default function NutritionPage() {
             })}
           </div>
 
-          {/* Daily Meal Cards with 0.3s tab transition & bubble generation transition */}
+          {/* Daily Meal Cards with smooth fast fade & bubble generation transition */}
           <div className="tab-transition-stage">
-            {exitingDay !== null && (
-              <div
-                key={`nutri-exit-${exitingDay}`}
-                className="tab-page-pane tab-page-exit dash-stack"
-                aria-hidden="true"
-              >
-                {renderDayMealCards(exitingDays, false)}
-              </div>
-            )}
             <div
               key={`nutri-active-${selectedDay}`}
-              className={
-                exitingDay !== null
-                  ? "tab-page-pane tab-page-enter dash-stack"
-                  : "tab-page-pane dash-stack"
-              }
+              className="tab-page-pane tab-page-enter dash-stack"
             >
-              {renderDayMealCards(
-                visibleDays,
-                generationKey > 0 && exitingDay === null
-              )}
+              {renderDayMealCards(visibleDays, generationKey > 0)}
             </div>
           </div>
         </div>

@@ -219,6 +219,16 @@
   opacity: 0.85;
 }
 
+.map3d-room-pill-icon {
+  display: none;
+}
+
+@media (min-width: 721px) {
+  .map3d-room-strip.is-overview-hidden-desktop {
+    display: none;
+  }
+}
+
 /* ---------- Floating Bauhaus Hover Bubble on 3D Map ---------- */
 
 .map3d-hover-bubble {
@@ -571,6 +581,55 @@
   box-shadow: 4px 4px 0 #111111 !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
+}
+
+/* Bauhaus Progress Calendar Today & Selected Cell States */
+
+[data-ui-mode="map3d"] .progress-cal-cell.today {
+  background: #fef08a !important;
+  border: 2.5px solid #1d4ed8 !important;
+  box-shadow: 4px 4px 0 #1d4ed8 !important;
+}
+
+[data-ui-mode="map3d"] .progress-cal-cell.today .progress-cal-day-num {
+  color: #1d4ed8 !important;
+  font-weight: 900;
+}
+
+[data-ui-mode="map3d"] .progress-cal-cell.today .progress-cal-today-tag {
+  border-radius: 0 !important;
+  background: #1d4ed8 !important;
+  color: #ffffff !important;
+  border: 1.5px solid #111111 !important;
+  font-weight: 800;
+}
+
+[data-ui-mode="map3d"] .progress-cal-cell.selected:not(.today) {
+  background: #dbeafe !important;
+  border: 2.5px solid #111111 !important;
+  box-shadow: 5px 5px 0 #111111 !important;
+}
+
+[data-ui-mode="map3d"] .progress-cal-cell.today.selected {
+  background: #fde047 !important;
+  border: 2.5px solid #1d4ed8 !important;
+  box-shadow: 5px 5px 0 #1d4ed8 !important;
+}
+
+[data-ui-mode="map3d"] .exercise-video-badge,
+[data-ui-mode="map3d"] .exercise-video-btn {
+  border-radius: 0 !important;
+  background: #fef08a !important;
+  color: #111111 !important;
+  border: 1.5px solid #111111 !important;
+  box-shadow: 2px 2px 0 #111111;
+}
+
+[data-ui-mode="map3d"] .exercise-video-btn:hover {
+  background: #1d4ed8 !important;
+  color: #ffffff !important;
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 #111111;
 }
 
 [data-ui-mode="map3d"] .dash-hero,
@@ -1958,21 +2017,110 @@
   .avatar-studio-col .checkbox-list {
     grid-template-columns: 1fr;
   }
+
+  .avatar-studio-col .profile-bento-kv-grid.cols-2,
+  .avatar-studio-col .profile-bento-kv-grid.cols-3,
+  .avatar-studio-col .profile-metrics-grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.55rem;
+  }
+
+  .avatar-studio-col .profile-kv-tile,
+  .avatar-studio-col .profile-metric-btn {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .avatar-studio-actions {
+    flex-wrap: wrap;
+  }
+
   .map3d-topbar {
     top: 0.6rem;
     left: 0.65rem;
     right: 0.65rem;
-    grid-template-columns: 1fr auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.45rem;
+    z-index: 75;
+  }
+
+  .map3d-topbar-left {
+    min-width: 0;
     gap: 0.45rem;
   }
 
+  .map3d-topbar-right {
+    position: relative;
+    z-index: 85;
+  }
+
   .map3d-topbar-center {
-    grid-column: 1 / -1;
-    justify-content: flex-start;
+    position: fixed;
+    left: 50%;
+    bottom: max(0.7rem, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    width: min(480px, calc(100vw - 1rem));
+    z-index: 65;
+    justify-content: center;
+    pointer-events: auto;
   }
 
   .map3d-room-strip {
     width: 100%;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.18rem;
+    padding: 0.26rem;
+    border-radius: 999px;
+    border: 2px solid #111111;
+    box-shadow: 0 10px 26px rgba(17, 17, 17, 0.24), 4px 4px 0 #111111;
+    overflow: visible;
+  }
+
+  .map3d-room-pill {
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.14rem;
+    height: auto;
+    min-height: 48px;
+    padding: 0.34rem 0.12rem;
+    border-radius: 999px;
+    border: 1.5px solid transparent;
+    background: transparent;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .map3d-room-pill.active {
+    border-color: #111111;
+    box-shadow: 2px 2px 0 #111111;
+  }
+
+  .map3d-room-pill-icon {
+    display: block;
+    flex-shrink: 0;
+  }
+
+  .map3d-room-pill-code {
+    display: none;
+  }
+
+  .map3d-room-pill-label {
+    font-size: 0.58rem;
+    line-height: 1.1;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  [data-ui-mode="map3d"] .account-popover {
+    right: 0;
+    left: auto;
+    width: min(304px, calc(100vw - 1.3rem));
+    max-height: calc(100vh - 5.5rem);
+    overflow-y: auto;
+    z-index: 95;
   }
 
   .map3d-brand-text {
@@ -1985,7 +2133,8 @@
   }
 
   .map3d-wall-stage {
-    padding-top: 7.15rem;
+    padding-top: 4.25rem;
+    padding-bottom: calc(5.75rem + env(safe-area-inset-bottom));
     overflow-x: clip;
   }
 
@@ -2022,7 +2171,7 @@
   }
 
   .avatar-stage-wrap {
-    height: 320px;
+    height: 300px;
   }
 
   .avatar-thought-bubble {
@@ -2053,7 +2202,10 @@
 
 @media (max-width: 480px) {
   .dash-kpi-grid,
-  .workout-kpi-grid {
+  .workout-kpi-grid,
+  .avatar-studio-col .profile-bento-kv-grid.cols-2,
+  .avatar-studio-col .profile-bento-kv-grid.cols-3,
+  .avatar-studio-col .profile-metrics-grid-3 {
     grid-template-columns: 1fr !important;
   }
 }
