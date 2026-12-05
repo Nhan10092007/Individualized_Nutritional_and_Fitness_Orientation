@@ -47,15 +47,31 @@ def evaluate_exercise_rep_notice(
 ) -> Optional[Dict[str, Any]]:
     """
     Tính thông báo chung trên TẤT CẢ các set hợp lệ (reps > 0) của riêng 1 bài tập.
-    CHỈ hiển thị thông báo khi người dùng đã tập ĐỦ số set mục tiêu (`len(valid_sets) >= required_sets`):
-    1. Tất cả các set đều >= rep_max -> gợi ý tăng mức tạ (hoặc tăng độ khó nếu bodyweight).
-    2. Tất cả các set đều <= rep_min -> gợi ý giảm nhẹ mức tạ (hoặc ưu tiên kỹ thuật nếu bodyweight).
-    3. Còn lại -> thông báo khích lệ cố gắng hơn ở buổi tập tới.
+    - Nếu chưa có set nào được ghi nhận (`not sets`) -> trả về None.
+    - Nếu đã ghi nhận nhưng chưa đủ số hiệp hợp lệ (`len(valid_sets) < required_sets`,
+      bao gồm trường hợp tập dưới 3 set hoặc có set nhập 0 rep) -> đề xuất cố gắng hơn để đảm bảo đủ volume.
+    - Nếu đã đủ số hiệp hợp lệ:
+      1. Tất cả các set đều >= rep_max -> gợi ý tăng mức tạ (hoặc tăng độ khó nếu bodyweight).
+      2. Tất cả các set đều <= rep_min -> gợi ý giảm nhẹ mức tạ (hoặc ưu tiên kỹ thuật nếu bodyweight).
+      3. Còn lại -> thông báo khích lệ cố gắng hơn ở buổi tập tới.
     """
-    valid_sets = [s for s in (sets or []) if int(s.get("reps") or 0) > 0]
-    min_required = max(1, int(required_sets or 1))
-    if len(valid_sets) < min_required or rep_min is None or rep_max is None:
+    if not sets or rep_min is None or rep_max is None:
         return None
+
+    valid_sets = [s for s in sets if int(s.get("reps") or 0) > 0]
+    min_required = max(1, int(required_sets or 1))
+    if len(valid_sets) < min_required:
+        return {
+            "status": "encourage",
+            "tone": "info",
+            "title": "Cố gắng hơn nhé!",
+            "message": (
+                f"Bạn mới hoàn thành {len(valid_sets)}/{min_required} hiệp hợp lệ — "
+                "hãy cố gắng tập đủ số hiệp để đảm bảo đủ volume, cố lên!"
+            ),
+            "rep_min": rep_min,
+            "rep_max": rep_max,
+        }
 
     reps_list = [int(s["reps"]) for s in valid_sets]
     has_weight = any(float(s.get("weight_kg") or 0.0) > 0.0 for s in valid_sets)
