@@ -274,8 +274,6 @@
       "Quadriceps"
     ],
     "banned_for": [
-      "lower_back_pain",
-      "herniated_disc",
       "hypertension"
     ],
     "clinical_reasons": "Tạo tải trọng nén và lực cắt cực lớn lên các đĩa đệm cột sống thắt lưng L4-L5; kích hoạt phản xạ Valsalva tăng vọt huyết áp nguy hiểm.",
@@ -309,8 +307,6 @@
       "Shoulders"
     ],
     "banned_for": [
-      "lower_back_pain",
-      "herniated_disc",
       "hypertension"
     ],
     "clinical_reasons": "Tư thế gập người duy trì tải trọng tĩnh lâu dài lên cột sống thắt lưng và nín thở gồng bụng làm tăng huyết áp.",
@@ -434,8 +430,6 @@
       "Shoulders"
     ],
     "banned_for": [
-      "lower_back_pain",
-      "herniated_disc",
       "hypertension"
     ],
     "clinical_reasons": "Tư thế gập người chịu tải lớn tạo áp lực nén cao lên đốt sống thắt lưng và kích hoạt tăng huyết áp tâm thu.",
@@ -467,7 +461,6 @@
       "Triceps"
     ],
     "banned_for": [
-      "shoulder_impingement",
       "hypertension"
     ],
     "clinical_reasons": "Góc đẩy đứng qua đầu với tải trọng lớn chèn ép khoang dưới mỏm cùng vai và tăng áp lực tâm thu tim.",
@@ -614,9 +607,7 @@
       "Biceps",
       "Back"
     ],
-    "banned_for": [
-      "shoulder_impingement"
-    ],
+    "banned_for": [],
     "clinical_reasons": "Chuyển động xoay trong khớp vai kết hợp nâng tay cao có nguy cơ chèn ép khoang dưới mỏm cùng vai.",
     "source": "free-exercise-db"
   },
@@ -985,9 +976,7 @@
       "Shoulders",
       "Chest"
     ],
-    "banned_for": [
-      "shoulder_impingement"
-    ],
+    "banned_for": [],
     "clinical_reasons": "Góc duỗi khớp vai ra sau quá mức chịu tải trọng cơ thể có thể gây căng bao khớp vai trước.",
     "source": "free-exercise-db"
   },
@@ -1021,8 +1010,6 @@
     ],
     "banned_for": [
       "knee_osteoarthritis",
-      "meniscus_tear",
-      "herniated_disc",
       "hypertension"
     ],
     "clinical_reasons": "Gập gối sâu >90 độ tạo tải nén cực đại lên sụn chêm và sụn bánh chè; đòn tạ nén cột sống kích hoạt nín thở Valsalva làm tăng vọt huyết áp.",
@@ -1056,7 +1043,6 @@
     ],
     "banned_for": [
       "knee_osteoarthritis",
-      "wrist_pain",
       "hypertension"
     ],
     "clinical_reasons": "Dồn trọng tâm vào mặt trước đầu gối nén sụn bánh chè; tạ trước ngực kích hoạt nín thở Valsalva tăng gánh tim và vọt huyết áp.",
@@ -1214,8 +1200,6 @@
       "Back"
     ],
     "banned_for": [
-      "lower_back_pain",
-      "herniated_disc",
       "hypertension"
     ],
     "clinical_reasons": "Căng tối đa cơ đùi sau và cột sống chịu tải tĩnh dọc trục; kích hoạt nín thở Valsalva làm tăng huyết áp đột ngột.",
@@ -1303,8 +1287,6 @@
       "Back"
     ],
     "banned_for": [
-      "lower_back_pain",
-      "herniated_disc",
       "hypertension"
     ],
     "clinical_reasons": "Cánh tay đòn dài đặt tạ trên vai tạo mô-men uốn cực lớn tại thắt lưng; tư thế cúi đầu gồng nén làm dồn áp lực máu lên não.",
@@ -1338,8 +1320,6 @@
       "Back"
     ],
     "banned_for": [
-      "lower_back_pain",
-      "herniated_disc",
       "hypertension"
     ],
     "clinical_reasons": "Đòi hỏi lực bộc phát và áp lực tải trọng nén cao lên cột sống, kích hoạt phản xạ Valsalva tăng huyết áp mạnh.",
@@ -1374,8 +1354,6 @@
       "Back"
     ],
     "banned_for": [
-      "groin_strain",
-      "herniated_disc",
       "knee_osteoarthritis",
       "hypertension"
     ],
@@ -1554,7 +1532,6 @@
       "Hamstrings"
     ],
     "banned_for": [
-      "knee_instability",
       "knee_osteoarthritis"
     ],
     "clinical_reasons": "Tải trọng dồn nén toàn bộ lên một bên khớp gối khi bước lên bục gây ma sát mạnh sụn bánh chè và mất ổn định khớp.",
@@ -1803,9 +1780,7 @@
     "video_url": "https://uhfetnzbqnpxjwzrtacm.supabase.co/storage/v1/object/public/Video%20exercise/Russian_Twist.mp4",
     "target_muscle": "Abs",
     "secondary_muscle": [],
-    "banned_for": [
-      "herniated_disc"
-    ],
+    "banned_for": [],
     "clinical_reasons": "Chuyển động vặn xoắn cột sống thắt lưng có tải trọng làm tăng nguy cơ tổn thương vòng sợi đĩa đệm.",
     "source": "free-exercise-db"
   },
@@ -1866,8 +1841,6 @@
       "Back"
     ],
     "banned_for": [
-      "lower_back_pain",
-      "herniated_disc",
       "hypertension"
     ],
     "clinical_reasons": "Đòi hỏi sức mạnh cơ lõi cực lớn chống lực võng lưng; áp lực nén khoang bụng và ngực rất cao gây vọt huyết áp.",
@@ -1948,9 +1921,7 @@
     "video_url": "https://uhfetnzbqnpxjwzrtacm.supabase.co/storage/v1/object/public/Video%20exercise/Cable_Crunch.mp4",
     "target_muscle": "Abs",
     "secondary_muscle": [],
-    "banned_for": [
-      "lower_back_pain"
-    ],
+    "banned_for": [],
     "clinical_reasons": "Gập cột sống dưới tải trọng đối kháng liên tục cần kiểm soát tốt để tránh chèn ép đĩa đệm.",
     "source": "free-exercise-db"
   }
