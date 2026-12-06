@@ -1,4 +1,21 @@
-import { ArrowLeft } from "lucide-react";
+import {
+  ArrowLeft,
+  BookOpen,
+  Dumbbell,
+  LayoutDashboard,
+  TrendingUp,
+  User,
+  Utensils,
+} from "lucide-react";
+
+const ROOM_ICONS = {
+  reception: LayoutDashboard,
+  gym: Dumbbell,
+  library: BookOpen,
+  kitchen: Utensils,
+  bathroom: TrendingUp,
+  locker: User,
+};
 import { useCallback, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
@@ -137,29 +154,39 @@ export default function Map3DShell({ children }) {
         </div>
 
         <div className="map3d-topbar-center">
-          {!isOverview && (
-            <nav className="map3d-room-strip" aria-label="Chuyển nhanh giữa 6 khu vực">
-              {MAP3D_ROOMS.map((room) => {
-                const isActive = activeRoom.id === room.id;
-                return (
-                  <button
-                    key={room.id}
-                    type="button"
-                    className={`map3d-room-pill${isActive ? " active" : ""}`}
-                    style={{
-                      "--pill-accent": room.accentColor,
-                      "--pill-text": room.textOnAccent,
-                    }}
-                    onClick={() => handleQuickSwitchRoom(room)}
-                    title={room.pageLabel}
-                  >
-                    <span className="map3d-room-pill-code">{room.code}</span>
-                    <span className="map3d-room-pill-label">{room.pageLabel}</span>
-                  </button>
-                );
-              })}
-            </nav>
-          )}
+          <nav
+            className={`map3d-room-strip${
+              isOverview ? " is-overview-hidden-desktop" : ""
+            }`}
+            aria-label="Chuyển nhanh giữa 6 khu vực"
+          >
+            {MAP3D_ROOMS.map((room) => {
+              const isActive = !isOverview && activeRoom.id === room.id;
+              const Icon = ROOM_ICONS[room.id] || LayoutDashboard;
+              return (
+                <button
+                  key={room.id}
+                  type="button"
+                  className={`map3d-room-pill${isActive ? " active" : ""}`}
+                  style={{
+                    "--pill-accent": room.accentColor,
+                    "--pill-text": room.textOnAccent,
+                  }}
+                  onClick={() => handleQuickSwitchRoom(room)}
+                  title={room.pageLabel}
+                >
+                  <Icon
+                    size={16}
+                    strokeWidth={isActive ? 2.3 : 1.9}
+                    className="map3d-room-pill-icon"
+                    aria-hidden="true"
+                  />
+                  <span className="map3d-room-pill-code">{room.code}</span>
+                  <span className="map3d-room-pill-label">{room.pageLabel}</span>
+                </button>
+              );
+            })}
+          </nav>
         </div>
 
         <div className="map3d-topbar-right">
