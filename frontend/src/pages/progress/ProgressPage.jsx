@@ -200,6 +200,13 @@ export default function ProgressPage() {
     }
     return map;
   });
+  const [calendarPlannedMap, setCalendarPlannedMap] = useState(() => {
+    const map = {};
+    for (const item of initialCalendarCache?.planned_days || []) {
+      map[item.date] = item;
+    }
+    return map;
+  });
   const [weeklySummary, setWeeklySummary] = useState(
     () => initialWeeklyCache ?? null
   );
@@ -324,6 +331,11 @@ export default function ProgressPage() {
         nextMap[item.logged_date] = item;
       }
       setCalendarDaysMap(nextMap);
+      const nextPlanned = {};
+      for (const item of data?.planned_days || []) {
+        nextPlanned[item.date] = item;
+      }
+      setCalendarPlannedMap(nextPlanned);
     } catch {
       // Lỗi sẽ được hiển thị ở phần tải ngày nếu cần
     }
@@ -407,6 +419,11 @@ export default function ProgressPage() {
           nextMap[item.logged_date] = item;
         }
         setCalendarDaysMap(nextMap);
+        const nextPlanned = {};
+        for (const item of data?.planned_days || []) {
+          nextPlanned[item.date] = item;
+        }
+        setCalendarPlannedMap(nextPlanned);
       } catch {
         // Lỗi tải chi tiết sẽ được hiển thị ở phần ngày đang chọn
       }
@@ -584,7 +601,7 @@ export default function ProgressPage() {
   }
 
   function handleSwitchSession(sessionIndex) {
-    if (!dayData || dayData.session_index === sessionIndex) return;
+    if (!dayData || (!dayData.is_rest_day && dayData.session_index === sessionIndex)) return;
     loadDayDetail(selectedDate, sessionIndex);
   }
 
@@ -864,6 +881,7 @@ export default function ProgressPage() {
               const isSelected = dStr === selectedDate;
               const isToday = dStr === todayStr;
               const dayLog = calendarDaysMap[dStr];
+              const plannedDay = calendarPlannedMap[dStr];
               const pct = dayLog ? Math.round(dayLog.completion_pct || 0) : null;
 
               return (
@@ -903,9 +921,22 @@ export default function ProgressPage() {
                       )}
                     </div>
                   ) : !isDisabledDay ? (
-                    <span className="progress-cal-day-hint">
-                      {isFuture ? "Xem trước" : "Chưa tập"}
-                    </span>
+                    plannedDay?.is_rest_day ? (
+                      <span className="progress-cal-day-hint">Nghỉ</span>
+                    ) : plannedDay?.session_name ? (
+                      <div className="progress-cal-logged-info">
+                        <span className="progress-cal-session-name">
+                          {plannedDay.session_name}
+                        </span>
+                        <span className="progress-cal-day-hint">
+                          {isFuture ? "Xem trước" : "Chưa tập"}
+                        </span>
+                      </div>
+                    ) : (
+                      <span className="progress-cal-day-hint">
+                        {isFuture ? "Xem trước" : "Chưa tập"}
+                      </span>
+                    )
                   ) : (
                     <span className="progress-cal-day-dot" aria-hidden="true" />
                   )}
@@ -1161,7 +1192,9 @@ export default function ProgressPage() {
                   className="progress-session-title"
                 >
                   {dayData?.has_workout_plan
-                    ? `Buổi ${dayData.session_number} — ${dayData.session_name}`
+                    ? dayData?.is_rest_day
+                      ? "Ngày nghỉ phục hồi"
+                      : `Buổi ${dayData.session_number} — ${dayData.session_name}`
                     : "Ghi nhận buổi tập"}
                 </h2>
               </div>
@@ -1203,6 +1236,42 @@ export default function ProgressPage() {
                 >
                   Đi tới Lịch tập luyện
                 </Link>
+              </div>
+            ) : dayData?.is_rest_day ? (
+              <div className="workout-empty" style={{ padding: "1.5rem 1rem" }}>
+                <h3 className="workout-empty-title">
+                  Ngày nghỉ phục hồi
+                </h3>
+                <p className="workout-empty-desc" style={{ maxWidth: 460 }}>
+                  {dayData.rest_day_note ||
+                    "Hôm nay là ngày nghỉ phục hồi theo lịch tập của bạn. Bạn nên nghỉ ngơi, ngủ đủ giấc và giãn cơ nhẹ để cơ bắp phục hồi tối ưu cho buổi tập tiếp theo!"}
+                </p>
+                {(dayData.available_sessions || []).length > 0 && (
+                  <div style={{ marginTop: "0.75rem" }}>
+                    <p
+                      className="page-description"
+                      style={{ marginBottom: "0.5rem", fontSize: "0.85rem" }}
+                    >
+                      Hoặc chọn buổi bên dưới nếu bạn muốn tập bù hôm nay:
+                    </p>
+                    <div
+                      className="progress-session-switcher"
+                      style={{ justifyContent: "center", flexWrap: "wrap" }}
+                    >
+                      {(dayData.available_sessions || []).map((s) => (
+                        <button
+                          key={s.session_index}
+                          type="button"
+                          className="progress-session-pill"
+                          onClick={() => handleSwitchSession(s.session_index)}
+                          title={s.session_name}
+                        >
+                          Buổi {s.session_number} · {s.session_name}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
             ) : (
               <>
