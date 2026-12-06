@@ -30,6 +30,19 @@ function getInteriorLookTarget(room, angle) {
   return [cx + Math.cos(angle) * 4.2, 1.55, cz + Math.sin(angle) * 4.2];
 }
 
+function getResponsiveOverviewCameraPos(width, height) {
+  const [bx, by, bz] = MAP3D_OVERVIEW_CAMERA.position;
+  const aspect = height > 0 ? width / height : 1.6;
+  if (aspect >= 0.95) return [bx, by, bz];
+  const scale = Math.min(1.75, Math.max(1, 0.96 / Math.max(aspect, 0.45)));
+  const [tx, ty, tz] = MAP3D_OVERVIEW_CAMERA.target;
+  return [
+    tx + (bx - tx) * scale,
+    ty + (by - ty) * scale,
+    tz + (bz - tz) * scale,
+  ];
+}
+
 export default function GymMap3DCanvas({
   activeRoomId,
   transitionMode,
@@ -105,7 +118,7 @@ export default function GymMap3DCanvas({
     let currentInteriorRoomId = initialRoom.id;
 
     if (startsInOverview) {
-      camera.position.set(...MAP3D_OVERVIEW_CAMERA.position);
+      camera.position.set(...getResponsiveOverviewCameraPos(width, height));
     } else {
       camera.position.set(...initialRoom.interiorCamPos);
     }
@@ -115,7 +128,7 @@ export default function GymMap3DCanvas({
     controls.dampingFactor = 0.065;
     controls.enablePan = false;
     controls.minDistance = 15;
-    controls.maxDistance = 48;
+    controls.maxDistance = 76;
     controls.minPolarAngle = 0.25;
     controls.maxPolarAngle = Math.PI / 2 - 0.12;
     controls.autoRotate = startsInOverview;
@@ -346,6 +359,7 @@ export default function GymMap3DCanvas({
     domEl.addEventListener("pointerup", handlePointerUp);
     domEl.addEventListener("pointerleave", handlePointerLeave);
 
+    let lastResizeWidth = width;
     const handleResize = () => {
       if (!container) return;
       const nextW = container.clientWidth || window.innerWidth;
@@ -353,6 +367,15 @@ export default function GymMap3DCanvas({
       camera.aspect = nextW / nextH;
       camera.updateProjectionMatrix();
       renderer.setSize(nextW, nextH);
+      if (
+        nextW !== lastResizeWidth &&
+        modeRef.current.transitionMode === "overview" &&
+        !animState.active
+      ) {
+        camera.position.set(...getResponsiveOverviewCameraPos(nextW, nextH));
+        controls.update();
+      }
+      lastResizeWidth = nextW;
     };
 
     const resizeObserver =
@@ -464,8 +487,10 @@ export default function GymMap3DCanvas({
         animState.toTarget.set(...getInteriorLookTarget(room, startAng));
         updateRoomHighlights(room.id, room.id);
       } else {
+        const nextW = container.clientWidth || window.innerWidth;
+        const nextH = container.clientHeight || window.innerHeight;
         animState.duration = 700;
-        animState.toPos.set(...MAP3D_OVERVIEW_CAMERA.position);
+        animState.toPos.set(...getResponsiveOverviewCameraPos(nextW, nextH));
         animState.toTarget.set(...MAP3D_OVERVIEW_CAMERA.target);
         updateRoomHighlights(null, modeRef.current.activeRoomId);
       }

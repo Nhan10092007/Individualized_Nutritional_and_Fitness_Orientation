@@ -12,12 +12,6 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/useAuth";
 import { useTheme } from "../../context/useTheme";
 
-const DARKNESS_PRESETS = [
-  { value: 0, label: "0% Sáng" },
-  { value: 50, label: "50% Dịu" },
-  { value: 100, label: "100% Đen" },
-];
-
 const UI_MODE_OPTIONS = [
   { value: "classic", label: "Cổ điển", icon: LayoutGrid },
   { value: "map3d", label: "Bản đồ", icon: Box },
@@ -32,7 +26,7 @@ function getInitials(fullName) {
 
 export default function AccountMenu({ onNavigateProfile, onMenuAction }) {
   const { user, logout } = useAuth();
-  const { darkness, setDarkness, uiMode, setUiMode } = useTheme();
+  const { isDark, toggleTheme, uiMode, setUiMode } = useTheme();
   const navigate = useNavigate();
 
   const [menuOpen, setMenuOpen] = useState(false);
@@ -105,7 +99,7 @@ export default function AccountMenu({ onNavigateProfile, onMenuAction }) {
           role="dialog"
           aria-label="Thông tin tài khoản và giao diện"
         >
-          {/* Line 1: Username | Line 2: Gmail */}
+          {/* Line 1: Username | Line 2: Gmail + Compact Day/Night Toggle */}
           <div className="account-popover-identity">
             <div className="account-popover-avatar" aria-hidden="true">
               {getInitials(user?.full_name)}
@@ -118,6 +112,27 @@ export default function AccountMenu({ onNavigateProfile, onMenuAction }) {
                 {user?.email || "Chưa cập nhật email"}
               </div>
             </div>
+
+            {uiMode === "classic" && (
+              <button
+                type="button"
+                role="switch"
+                aria-checked={isDark}
+                aria-label={isDark ? "Chuyển sang chế độ Sáng" : "Chuyển sang chế độ Tối"}
+                title={isDark ? "Chế độ Tối — Bấm để chuyển Sáng" : "Chế độ Sáng — Bấm để chuyển Tối"}
+                className={`account-daynight-switch${isDark ? " is-dark" : ""}`}
+                onClick={toggleTheme}
+              >
+                <span className="account-daynight-scenery" aria-hidden="true">
+                  <span className="scenery-dot s1" />
+                  <span className="scenery-dot s2" />
+                  <span className="scenery-dot s3" />
+                </span>
+                <span className="account-daynight-knob" aria-hidden="true">
+                  {isDark ? <Moon size={12} /> : <Sun size={12} />}
+                </span>
+              </button>
+            )}
           </div>
 
           <Link
@@ -136,9 +151,6 @@ export default function AccountMenu({ onNavigateProfile, onMenuAction }) {
           <div className="account-mode-section">
             <div className="account-mode-head">
               <span className="account-mode-title">Chế độ giao diện</span>
-              <span className="account-mode-badge">
-                {uiMode === "map3d" ? "Bản đồ · Bauhaus" : "Cổ điển"}
-              </span>
             </div>
             <div className="account-mode-switcher" role="group" aria-label="Chọn chế độ giao diện">
               {UI_MODE_OPTIONS.map((option) => {
@@ -159,42 +171,6 @@ export default function AccountMenu({ onNavigateProfile, onMenuAction }) {
               })}
             </div>
           </div>
-
-          {/* Smooth Light -> Dark Slider (0% - 100%) — Classic mode only */}
-          {uiMode === "classic" && (
-            <div className="account-theme-section">
-              <div className="account-slider-row">
-                <Sun size={15} className="account-slider-icon" aria-hidden="true" />
-                <input
-                  type="range"
-                  min={0}
-                  max={100}
-                  step={1}
-                  value={darkness}
-                  onChange={(e) => setDarkness(Number(e.target.value))}
-                  className="account-darkness-slider"
-                  style={{ "--slider-pct": `${darkness}%` }}
-                  aria-label="Mức độ tối giao diện từ 0% đến 100%"
-                />
-                <Moon size={15} className="account-slider-icon" aria-hidden="true" />
-              </div>
-
-              <div className="account-preset-row">
-                {DARKNESS_PRESETS.map((preset) => (
-                  <button
-                    key={preset.value}
-                    type="button"
-                    className={`account-preset-btn${
-                      darkness === preset.value ? " active" : ""
-                    }`}
-                    onClick={() => setDarkness(preset.value)}
-                  >
-                    {preset.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
 
           <div className="account-popover-divider" />
 

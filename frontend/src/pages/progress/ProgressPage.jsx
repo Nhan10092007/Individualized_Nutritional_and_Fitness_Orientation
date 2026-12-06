@@ -7,6 +7,7 @@ import {
   ChevronLeft,
   ChevronRight,
   ChevronUp,
+  PlayCircle,
   Plus,
   Save,
   Scale,
@@ -215,9 +216,9 @@ export default function ProgressPage() {
   const [loggedSessionsCount, setLoggedSessionsCount] = useState(() =>
     Number(
       initialLoggedCache?.total_days ??
-        (Array.isArray(initialLoggedCache?.sessions_by_date)
-          ? initialLoggedCache.sessions_by_date.length
-          : 0)
+      (Array.isArray(initialLoggedCache?.sessions_by_date)
+        ? initialLoggedCache.sessions_by_date.length
+        : 0)
     )
   );
 
@@ -266,6 +267,7 @@ export default function ProgressPage() {
   const [modalLoading, setModalLoading] = useState(false);
   const [modalError, setModalError] = useState("");
   const [modalRefreshKey, setModalRefreshKey] = useState(0);
+  const [modalInitialTab, setModalInitialTab] = useState("overview");
 
   // Modal thống kê tổng kết sau buổi tập
   const [summaryModalOpen, setSummaryModalOpen] = useState(false);
@@ -734,7 +736,8 @@ export default function ProgressPage() {
     }
   }
 
-  async function handleOpenExerciseById(exerciseId) {
+  async function handleOpenExerciseById(exerciseId, initialTab = "overview") {
+    setModalInitialTab(initialTab);
     setModalOpen(true);
     setModalExercise(null);
     setModalLoading(true);
@@ -884,6 +887,9 @@ export default function ProgressPage() {
                 >
                   <div className="progress-cal-day-top">
                     <span className="progress-cal-day-num">{dObj.getDate()}</span>
+                    {isToday && (
+                      <span className="progress-cal-today-tag">Hôm nay</span>
+                    )}
                   </div>
                   {dayLog ? (
                     <div className="progress-cal-logged-info">
@@ -1361,15 +1367,31 @@ export default function ProgressPage() {
                           <div className="progress-ex-title-wrap">
                             <span className="progress-ex-index">{idx + 1}</span>
                             <div>
-                              <button
-                                type="button"
-                                className="workout-ex-link progress-ex-name-btn"
-                                onClick={() =>
-                                  handleOpenExerciseById(ex.exercise_id)
-                                }
-                              >
-                                {ex.name_en}
-                              </button>
+                              <div className="progress-ex-name-row">
+                                <button
+                                  type="button"
+                                  className="workout-ex-link progress-ex-name-btn"
+                                  onClick={() =>
+                                    handleOpenExerciseById(ex.exercise_id, "overview")
+                                  }
+                                >
+                                  {ex.name_en}
+                                </button>
+                                <button
+                                  type="button"
+                                  className="exercise-video-btn"
+                                  onClick={() =>
+                                    handleOpenExerciseById(
+                                      ex.exercise_id,
+                                      "instructions"
+                                    )
+                                  }
+                                  aria-label={`Xem video hướng dẫn ${ex.name_en}`}
+                                >
+                                  <PlayCircle size={13} aria-hidden="true" />
+                                  <span>Xem video</span>
+                                </button>
+                              </div>
                               <div className="progress-ex-meta-row">
                                 <span>{ex.name_vi}</span>
                                 <span>·</span>
@@ -1580,6 +1602,7 @@ export default function ProgressPage() {
         loading={modalLoading}
         error={modalError}
         refreshKey={modalRefreshKey}
+        initialTab={modalInitialTab}
         hideMedicalTab
         onClose={() => setModalOpen(false)}
       />
