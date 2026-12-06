@@ -8,8 +8,8 @@ Theo dõi tiến độ tập luyện kiểu Hevy:
 """
 
 import re
-from datetime import date, timedelta
-from typing import Any, Dict, List, Optional
+from datetime import date, timedelta, timezone
+from typing import Any, Dict, List, Optional, Tuple
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import and_, func, tuple_
@@ -51,9 +51,78 @@ def _get_min_month_start(user: User) -> date:
 
 
 def _clean_session_name(raw_name: Optional[str], fallback_split: Optional[str], session_index: int) -> str:
-    """Chuẩn hóa tên buổi tập hiển thị (bỏ hậu tố '- Session X')."""
+    """Chuẩn hóa tên buổi tập hiển thị theo đúng split (Upper/Lower, Push/Pull/Legs, Full Body)."""
+    split_norm = str(fallback_split or raw_name or "").strip().lower()
+    if "upper/lower" in split_norm:
+        return "Upper" if session_index % 2 == 0 else "Lower"
+    if "push/pull/legs" in split_norm:
+        return ("Push", "Pull", "Legs")[session_index % 3]
+    if "full body" in split_norm:
+        return "Full Body"
     cleaned = re.sub(r"\s*[-–]?\s*Session\s*\d*", "", str(raw_name or ""), flags=re.IGNORECASE).strip()
     return cleaned or (fallback_split or f"Buổi {session_index + 1}")
+
+
+def _get_plan_start_date(plan: Optional[WorkoutPlan]) -> Optional[date]:
+    """Ngày bắt đầu chu kỳ lịch tập = ngày gần nhất tạo/sinh lại WorkoutPlan."""
+    if not plan:
+        return None
+    ts = getattr(plan, "updated_at", None) or getattr(plan, "created_at", None)
+    if not ts:
+        return None
+    try:
+        if ts.tzinfo is None:
+            ts = ts.replace(tzinfo=timezone.utc)
+        return ts.astimezone().date()
+    except Exception:
+        return ts.date()
+
+
+def _resolve_planned_session_for_date(
+    logged_date: date,
+    plan: Optional[WorkoutPlan],
+) -> Tuple[Optional[int], bool]:
+    """
+    Ánh xạ ngày `logged_date` vào lịch tập lặp 7 ngày bắt đầu từ ngày sinh lịch (`plan_start_date`):
+    - Buổi 1 (index 0: Upper / Push / Full Body) luôn bắt đầu ngay tại `plan_start_date`.
+    - 3 ngày (Full Body): ngày tập ở offset 0, 2, 4; nghỉ ở 1, 3, 5, 6.
+    - 4 ngày (Upper/Lower): ngày tập ở offset 0 (Upper), 1 (Lower), 3 (Upper), 4 (Lower); nghỉ ở 2, 5, 6.
+    - 6 ngày (Push/Pull/Legs): ngày tập ở offset 0..5 (Push, Pull, Legs x2); nghỉ ở 6.
+    Trả về `(planned_session_index, is_rest_day)`.
+    """
+    schedule = plan.schedule_json if (plan and isinstance(plan.schedule_json, list)) else []
+    k = len(schedule)
+    if k == 0:
+        return None, False
+
+    start_date = _get_plan_start_date(plan)
+    if start_date is None:
+        return 0, False
+
+    delta = (logged_date - start_date).days
+    if delta < 0:
+        return None, False
+
+    offset = delta % 7
+    if k == 3:
+        mapping = {0: 0, 2: 1, 4: 2}
+    elif k == 4:
+        mapping = {0: 0, 1: 1, 3: 2, 4: 3}
+    elif k == 6:
+        mapping = {0: 0, 1: 1, 2: 2, 3: 3, 4: 4, 5: 5}
+    else:
+        mapping = {i: i for i in range(min(k, 7))}
+
+    if offset in mapping:
+        return mapping[offset], False
+    return None, True
+
+
+REST_DAY_NOTE = (
+    "Hôm nay là ngày nghỉ phục hồi theo lịch tập của bạn. "
+    "Bạn nên nghỉ ngơi, ngủ đủ giấc, uống đủ nước và giãn cơ nhẹ "
+    "để cơ bắp phục hồi tối ưu cho buổi tập tiếp theo!"
+)
 
 
 def _serialize_exercise_meta(ex: Exercise, medical_conditions: List[str]) -> Dict[str, Any]:
@@ -213,6 +282,7 @@ def _build_day_response(
     plan: Optional[WorkoutPlan],
     active_session_index: int,
     existing_log: Optional[WorkoutSessionLog],
+    is_rest_day: bool = False,
 ) -> Dict[str, Any]:
     created_date = _get_account_created_date(current_user)
     min_month_start = _get_min_month_start(current_user)
@@ -238,6 +308,8 @@ def _build_day_response(
             "account_created_at": created_date.isoformat(),
             "min_month_start": min_month_start.isoformat(),
             "is_saved": False,
+            "is_rest_day": False,
+            "rest_day_note": None,
             "session_index": 0,
             "session_number": 1,
             "session_name": None,
@@ -433,6 +505,8 @@ def _build_day_response(
         "account_created_at": created_date.isoformat(),
         "min_month_start": min_month_start.isoformat(),
         "is_saved": existing_log is not None,
+        "is_rest_day": is_rest_day,
+        "rest_day_note": REST_DAY_NOTE if is_rest_day else None,
         "session_index": active_session_index,
         "session_number": active_session_index + 1,
         "session_name": session_name,
@@ -502,14 +576,48 @@ def get_progress_calendar(
             }
         )
 
+    planned_days: List[Dict[str, Any]] = []
+    if schedule:
+        cur_date = start_date
+        while cur_date <= end_date:
+            p_idx, p_rest = _resolve_planned_session_for_date(cur_date, plan)
+            if p_idx is not None:
+                p_sess = schedule[p_idx]
+                planned_days.append(
+                    {
+                        "date": cur_date.isoformat(),
+                        "is_rest_day": False,
+                        "session_index": p_idx,
+                        "session_number": p_idx + 1,
+                        "session_name": _clean_session_name(
+                            p_sess.get("session_name"), split_type, p_idx
+                        ),
+                    }
+                )
+            elif p_rest:
+                planned_days.append(
+                    {
+                        "date": cur_date.isoformat(),
+                        "is_rest_day": True,
+                        "session_index": None,
+                        "session_number": None,
+                        "session_name": "Nghỉ",
+                    }
+                )
+            cur_date += timedelta(days=1)
+
+    plan_start_date = _get_plan_start_date(plan)
+
     return {
         "account_created_at": created_date.isoformat(),
         "min_month_start": min_month_start.isoformat(),
+        "plan_start_date": plan_start_date.isoformat() if plan_start_date else None,
         "has_workout_plan": len(schedule) > 0,
         "split_type": split_type,
         "total_weekly_sessions": len(schedule),
         "sessions": _build_available_sessions(schedule, split_type or "") if schedule else [],
         "days": days_payload,
+        "planned_days": planned_days,
     }
 
 
@@ -532,15 +640,28 @@ def get_day_progress(
 
     schedule = plan.schedule_json if (plan and isinstance(plan.schedule_json, list)) else []
     active_index = 0
+    is_rest_day = False
     if schedule:
-        active_index = _resolve_day_session_index(
-            db=db,
-            user_id=current_user.id,
-            logged_date=logged_date,
-            total_sessions=len(schedule),
-            requested_session_index=session_index,
-            existing_log=existing_log,
-        )
+        if session_index is not None and 0 <= session_index < len(schedule):
+            active_index = session_index
+        elif existing_log is not None and 0 <= existing_log.session_index < len(schedule):
+            active_index = existing_log.session_index
+        else:
+            planned_idx, planned_is_rest = _resolve_planned_session_for_date(logged_date, plan)
+            if planned_is_rest:
+                is_rest_day = True
+                active_index = 0
+            elif planned_idx is not None:
+                active_index = planned_idx
+            else:
+                active_index = _resolve_day_session_index(
+                    db=db,
+                    user_id=current_user.id,
+                    logged_date=logged_date,
+                    total_sessions=len(schedule),
+                    requested_session_index=session_index,
+                    existing_log=existing_log,
+                )
 
     return _build_day_response(
         db=db,
@@ -549,6 +670,7 @@ def get_day_progress(
         plan=plan,
         active_session_index=active_index,
         existing_log=existing_log,
+        is_rest_day=is_rest_day,
     )
 
 
